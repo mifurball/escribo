@@ -1,0 +1,83 @@
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* ===== CHANGE THESE FIRST: they restyle the whole site ===== */
+:root {
+  --pink: #f3b3b0;
+  --cream: #fff1d6;
+  --red: #b52e28;
+  --mustard: #e2ab3c;
+  --teal: #1f4a56;
+  --sea: #a5d0c9;
+  --ink: #2b2226;
+  --titles: "Jost", "Futura", "Century Gothic", sans-serif;
+  --reading: "Zilla Slab", "Rockwell", Georgia, serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--pink); color: var(--ink); font: 18px/1.6 var(--reading); overflow-x: clip; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--titles); font-weight: 600; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(34px, 6vw, 52px); }
+h2 { font-size: clamp(28px, 4vw, 40px); }
+h3 { font-size: 23px; }
+p { margin: 0 0 1em; }
+
+/* Menu at the top of every page */
+header { background: var(--teal); color: var(--cream); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 8px max(5vw, 16px); font-family: var(--titles); }
+header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500; font-size: 17px; }
+header .name { gap: 10px; font-weight: 700; font-size: 20px; }
+nav { display: flex; gap: 22px; }
+nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+/* The big picture, and the framed title card below it */
+.scene { width: 100%; height: clamp(330px, 56vw, 620px); object-fit: cover; object-position: 50% 100%; }
+.scene.short { height: clamp(220px, 34vw, 400px); object-position: 50% 50%; }
+.plaque { position: relative; width: min(680px, calc(100% - 32px)); margin: -40px auto 0; padding: 34px 28px 30px; text-align: center; background: var(--cream); border: 3px solid var(--red); outline: 2px solid var(--red); outline-offset: -11px; }
+.plaque p { margin: 12px auto 0; max-width: 32em; }
+.plaque .go { margin-top: 18px; }
+
+/* Link with a round red arrow */
+.go { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font: 600 18px var(--titles); text-decoration: none; }
+.go::after { content: "\2192"; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--red); color: #fff; transition: transform .2s; }
+.go:hover::after { transform: translateX(5px); }
+
+/* Full-width sections */
+.band { padding: clamp(44px, 7vw, 84px) max(5vw, 16px, calc(50vw - 600px)); }
+.band > h2 { text-align: center; margin-bottom: 32px; }
+.night { background: var(--teal); color: var(--cream); }
+.sea { background: var(--sea); }
+
+/* Writings: one large card and two small ones */
+.writings { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card { background: var(--cream); text-decoration: none; display: flex; flex-direction: column; padding: 12px; }
+.card img { width: 100%; height: clamp(220px, 26vw, 310px); object-fit: cover; }
+.card.first { grid-row: span 2; }
+.card.first img { flex: 1 0 320px; height: 320px; }
+.card.first h3 { font-size: clamp(26px, 3vw, 34px); }
+.card div { padding: 18px 10px 8px; }
+.card p { margin: 8px 0 0; }
+.card:hover h3 { color: var(--red); }
+.date { font: 500 15px var(--titles); color: var(--red); }
+.note { text-align: center; font-size: 16px; margin: 24px 0 0; }
+
+/* Picture of the week */
+.picture { display: grid; gap: clamp(24px, 4vw, 56px); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; }
+.picture img { width: 100%; border: 12px solid var(--cream); outline: 3px solid var(--mustard); }
+.picture h2 { margin-bottom: 14px; }
+
+/* The page for one piece of writing, and the About page */
+.sheet { max-width: 720px; margin: 0 auto; padding: 44px 24px 64px; font-size: 20px; }
+/* For poems: keeps your line breaks exactly as typed */
+.poem { white-space: pre-line; text-align: center; font-style: italic; }
+
+footer { background: var(--red); color: var(--cream); text-align: center; padding: 36px 16px; font-family: var(--titles); }
+footer p { margin: 0; }
+
+@media (max-width: 680px) {
+  .writings, .picture { grid-template-columns: minmax(0, 1fr); }
+  .card.first img { flex: none; height: 270px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
