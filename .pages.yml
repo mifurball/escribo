@@ -1,0 +1,114 @@
+# Settings for the writing screen (Pages CMS).
+media:
+  input: art
+  output: /art
+  extensions: [jpg, jpeg, png, webp, gif, svg]
+  rename: safe
+  maxsize: 10MB
+
+content:
+  - name: writings
+    label: Stories and notes
+    type: collection
+    path: _posts/writings
+    filename: "{year}-{month}-{day}-{primary}.md"
+    create: { label: New story or note }
+    view:
+      primary: title
+      fields: [title, kind, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: body
+        label: Your writing
+        type: rich-text
+      - name: kind
+        label: Kind
+        type: select
+        default: Story
+        options: { values: [Story, Notebook] }
+      - name: summary
+        label: One-line teaser
+        description: Optional. Shown under the title on your home page.
+        type: text
+      - name: picture
+        label: Picture
+        description: Optional. Without one, a stand-in drawing is used.
+        type: image
+      - name: picture_description
+        label: Describe the picture
+        description: Optional. Read aloud to visitors who can't see it.
+        type: string
+      - name: date
+        label: Date
+        type: date
+        options: { time: true, timezone: Asia/Ho_Chi_Minh }
+      - name: published
+        label: Show on my website
+        description: Turn off to keep it off your site. The text can still be found in your public GitHub files.
+        type: boolean
+        default: true
+
+  - name: poems
+    label: Poems
+    type: collection
+    path: _posts/poems
+    filename: "{year}-{month}-{day}-{primary}.html"
+    create: { label: New poem }
+    view:
+      primary: title
+      fields: [title, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: body
+        label: Your poem
+        description: Your line breaks and spaces are kept exactly as you type them.
+        type: text
+      - name: summary
+        label: One-line teaser
+        description: Optional. Shown under the title on your home page.
+        type: text
+      - name: picture
+        label: Picture
+        description: Optional. Without one, a stand-in drawing is used.
+        type: image
+      - name: picture_description
+        label: Describe the picture
+        description: Optional. Read aloud to visitors who can't see it.
+        type: string
+      - name: date
+        label: Date
+        type: date
+        options: { time: true, timezone: Asia/Ho_Chi_Minh }
+      - name: published
+        label: Show on my website
+        description: Turn off to keep it off your site. The text can still be found in your public GitHub files.
+        type: boolean
+        default: true
+
+  - name: home
+    label: Home page
+    type: file
+    path: _data/home.yml
+    fields:
+      - { name: tagline, label: Line under your name, type: string }
+      - { name: picture, label: Big opening picture, type: image }
+      - { name: picture_description, label: Describe the opening picture, type: string }
+      - { name: week_picture, label: Picture of the week, type: image }
+      - { name: week_description, label: Describe the picture of the week, type: string }
+      - { name: week_caption, label: Words beside the picture of the week, type: text }
+
+  - name: about
+    label: About me
+    type: file
+    path: about.html
+    fields:
+      - { name: layout, type: string, hidden: true, default: about }
+      - { name: title, label: Heading, type: string }
+      - name: body
+        label: About you
+        type: rich-text
+        options: { format: html }
+      - { name: picture, label: Picture, type: image }
+      - { name: picture_description, label: Describe the picture, type: string }

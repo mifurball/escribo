@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+</head>
+<body>
+  <header>
+    <a class="name" href="{{ '/' | relative_url }}">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path fill="#f3b3b0" d="M0 0h34v34H0z"/><circle cx="17" cy="17" r="8" fill="#b52e28"/><ellipse cx="17" cy="17" rx="14" ry="3.5" fill="none" stroke="#fff1d6" stroke-width="2"/></svg>
+      {{ site.title | escape }}
+    </a>
+    <nav>
+      <a href="{{ '/' | relative_url }}">Home</a>
+      <a href="{{ '/about.html' | relative_url }}">About</a>
+    </nav>
+  </header>
+
+  <main>
+{{ content }}
+  </main>
+
+  <footer>
+    <p>Written and launched by {{ site.title | escape }}</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+---
+layout: default
+---
+{%- capture picture_src -%}src="{{ '/art/' | relative_url }}{%- endcapture -%}
+    <img class="scene short" src="{% include picture.html post=page %}" alt="{{ page.picture_description | escape }}">
+    <div class="plaque">
+      <h1>{{ page.title | escape }}</h1>
+      <p class="date">{{ page.kind | default: "Story" | escape }} · {{ page.date | date: "%-d %B %Y" }}</p>
+    </div>
+    <div class="sheet">
+{% if page.kind == "Poem" %}<div class="poem">{{ content | escape }}</div>
+{% else %}{{ content | replace: 'src="art/', picture_src | replace: 'src="/art/', picture_src }}{% endif %}
+    </div>

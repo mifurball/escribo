@@ -1,0 +1,16 @@
+# Settings for the whole site. You rarely need to touch this file.
+title: aMiu
+description: A small observatory for stories, poems and other curiosities.
+url: https://mifurball.github.io
+# If you ever rename the GitHub repository, change this to match.
+baseurl: /escribo
+timezone: Asia/Ho_Chi_Minh
+# Without this, a piece dated a few hours ahead would stay hidden.
+future: true
+defaults:
+  - scope: { path: "", type: posts }
+    values: { permalink: /posts/:title/ }
+  - scope: { path: _posts/writings, type: posts }
+    values: { layout: writing }
+  - scope: { path: _posts/poems, type: posts }
+    values: { layout: writing, kind: Poem }

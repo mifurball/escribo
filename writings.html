@@ -1,0 +1,10 @@
+---
+layout: default
+title: All writings
+---
+    <section class="band">
+      <h2>All writings</h2>
+      <div class="writings">
+        {% for post in site.posts %}{% include card.html post=post %}{% endfor %}
+      </div>
+    </section>

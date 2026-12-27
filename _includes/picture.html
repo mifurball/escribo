@@ -1,0 +1,10 @@
+{%- comment -%} The piece's own picture, or a stand-in when it has none. {%- endcomment -%}
+{%- assign src = include.post.picture -%}
+{%- if src == nil or src == "" -%}
+  {%- case include.post.kind -%}
+    {%- when "Poem" -%}{%- assign src = "/art/tea.svg" -%}
+    {%- when "Notebook" -%}{%- assign src = "/art/comet.svg" -%}
+    {%- else -%}{%- assign src = "/art/moon.svg" -%}
+  {%- endcase -%}
+{%- endif -%}
+{{- src | relative_url | escape -}}

@@ -1,0 +1,11 @@
+---
+layout: default
+---
+{%- capture picture_src -%}src="{{ '/art/' | relative_url }}{%- endcapture -%}
+    <img class="scene short" src="{{ page.picture | default: '/art/window.svg' | relative_url }}" alt="{{ page.picture_description | escape }}">
+    <div class="plaque">
+      <h1>{{ page.title | escape }}</h1>
+    </div>
+    <div class="sheet">
+{{ content | replace: 'src="art/', picture_src | replace: 'src="/art/', picture_src }}
+    </div>
