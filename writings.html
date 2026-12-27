@@ -1,10 +1,12 @@
 ---
 layout: default
-title: All writings
+title: all writings
 ---
-    <section class="band">
-      <h2>All writings</h2>
-      <div class="writings">
-        {% for post in site.posts %}{% include card.html post=post %}{% endfor %}
-      </div>
-    </section>
+    <div class="read">
+      <h1>all writings</h1>
+      <canvas class="curl" data-draw="curl" aria-hidden="true"></canvas>
+      <ul class="list">
+        {% for post in site.posts %}<li><a href="{{ post.url | relative_url }}"><img src="{% include picture.html post=post %}" alt="" loading="lazy"><div><h2>{{ post.title | escape }}</h2><p>{{ post.kind | default: "Story" | escape }}, {{ post.date | date: "%-d %B %Y" }}</p></div></a></li>
+        {% endfor %}
+      </ul>
+    </div>

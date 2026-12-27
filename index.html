@@ -1,35 +1,47 @@
 ---
 layout: default
+home: true
 ---
 {%- assign home = site.data.home -%}
-    <img class="scene" src="{{ home.picture | default: '/art/hero.svg' | relative_url }}" alt="{{ home.picture_description | escape }}">
-    <div class="plaque">
-      <h1>{{ site.title | escape }}</h1>
-      <p>{{ home.tagline | escape }}</p>
-      {% if site.posts.size > 0 %}<a class="go" href="{{ site.posts.first.url | relative_url }}">Read the latest</a>{% endif %}
-    </div>
-
-    {% if site.posts.size > 0 %}
-    <section class="band">
-      <h2>Latest from the observatory</h2>
-      <div class="writings">
-        {% for post in site.posts limit: 5 %}{% include card.html post=post first=forloop.first %}{% endfor %}
-      </div>
-      {% if site.posts.size > 5 %}<p class="note"><a class="go" href="{{ '/writings.html' | relative_url }}">See everything</a></p>{% endif %}
+{%- comment -%} The photo taped to the rocket: your choice, or the newest piece that has a picture. {%- endcomment -%}
+{%- assign taped = home.picture -%}
+{%- if taped == nil or taped == "" -%}
+  {%- for post in site.posts -%}{%- if post.picture and post.picture != "" -%}{%- assign taped = post.picture -%}{%- break -%}{%- endif -%}{%- endfor -%}
+{%- endif -%}
+    <section class="hero">
+      <h1>{% if site.title == "aMiu" %}<canvas data-draw="name" aria-hidden="true"></canvas><span>aMiu</span>{% else %}{{ site.title | escape }}{% endif %}</h1>
+      <p class="tagline">{{ home.tagline | escape }}</p>
+      <canvas class="rocket" data-photo="{{ taped | default: '/art/crayon-window.png' | relative_url | escape }}" role="img" aria-label="A hand-drawn rocket wrapped in gingham ribbon, slowly turning"></canvas>
+      <a class="cta" href="#open">open it →<canvas data-draw="wave" aria-hidden="true"></canvas></a>
+      <canvas class="bit" data-draw="star" style="left:13%;top:24%;width:44px;height:44px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="star" style="left:24%;top:66%;width:30px;height:30px" aria-hidden="true"></canvas>
+      <canvas class="bit" data-draw="moon" style="right:13%;top:30%;width:58px;height:66px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="star" style="right:23%;top:74%;width:38px;height:38px" aria-hidden="true"></canvas>
     </section>
-    {% endif %}
 
-    <section class="band night">
-      <div class="picture">
-        <img src="{{ home.week_picture | default: '/art/window.svg' | relative_url }}" alt="{{ home.week_description | escape }}">
+    <section class="inside" aria-label="Writings">
+      <div class="ship">
+        <canvas class="nose" data-draw="nose" aria-hidden="true"></canvas>
+        <div class="hull">
+          <canvas class="flap l" data-draw="flapL" aria-hidden="true"></canvas>
+          <canvas class="flap r" data-draw="flapR" aria-hidden="true"></canvas>
+          <canvas class="skin" data-draw="hull" aria-hidden="true"></canvas>
+          <div class="windows">
+            {% for post in site.posts limit: 12 %}{% include window.html post=post i=forloop.index0 %}{% endfor %}
+          </div>
+          {% if site.posts.size > 12 %}<p class="more"><a class="cta" href="{{ '/writings.html' | relative_url }}">all writings →<canvas data-draw="wave" aria-hidden="true"></canvas></a></p>{% endif %}
+          <canvas class="band" data-draw="ribbon" aria-hidden="true"></canvas>
+        </div>
+        <canvas class="base" data-draw="base" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="week">
+        <canvas data-draw="sheet" aria-hidden="true"></canvas>
+        <img src="{{ home.week_picture | default: '/art/crayon-window.png' | relative_url }}" alt="{{ home.week_description | escape }}">
         <div>
-          <h2>Picture of the week</h2>
+          <h2>picture of the week</h2>
           <p>{{ home.week_caption | escape }}</p>
         </div>
       </div>
-    </section>
-
-    <section class="band sea">
-      <h2>Who runs this place?</h2>
-      <p class="note"><a class="go" href="{{ '/about.html' | relative_url }}">Meet the writer</a></p>
+      <footer>written and launched by {{ site.title | escape }}</footer>
     </section>

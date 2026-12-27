@@ -2,9 +2,9 @@
 {%- assign src = include.post.picture -%}
 {%- if src == nil or src == "" -%}
   {%- case include.post.kind -%}
-    {%- when "Poem" -%}{%- assign src = "/art/tea.svg" -%}
-    {%- when "Notebook" -%}{%- assign src = "/art/comet.svg" -%}
-    {%- else -%}{%- assign src = "/art/moon.svg" -%}
+    {%- when "Poem" -%}{%- assign src = "/art/crayon-tea.png" -%}
+    {%- when "Notebook" -%}{%- assign src = "/art/crayon-comet.png" -%}
+    {%- else -%}{%- assign src = "/art/crayon-moon.png" -%}
   {%- endcase -%}
 {%- endif -%}
 {{- src | relative_url | escape -}}

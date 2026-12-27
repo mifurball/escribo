@@ -1,8 +1,0 @@
-        <a class="card{% if include.first %} first{% endif %}" href="{{ include.post.url | relative_url }}">
-          <img src="{% include picture.html post=include.post %}" alt="">
-          <div>
-            <span class="date">{{ include.post.kind | default: "Story" | escape }}</span>
-            <h3>{{ include.post.title | escape }}</h3>
-            {% if include.post.summary and include.post.summary != "" %}<p>{{ include.post.summary | escape }}</p>{% endif %}
-          </div>
-        </a>

@@ -2,10 +2,11 @@
 layout: default
 ---
 {%- capture picture_src -%}src="{{ '/art/' | relative_url }}{%- endcapture -%}
-    <img class="scene short" src="{{ page.picture | default: '/art/window.svg' | relative_url }}" alt="{{ page.picture_description | escape }}">
-    <div class="plaque">
+    <article class="read">
       <h1>{{ page.title | escape }}</h1>
-    </div>
-    <div class="sheet">
+      <canvas class="curl" data-draw="curl" aria-hidden="true"></canvas>
+      <div class="body">
 {{ content | replace: 'src="art/', picture_src | replace: 'src="/art/', picture_src }}
-    </div>
+      </div>
+      {% if page.picture and page.picture != "" %}<div class="photo"><img src="{{ page.picture | relative_url }}" alt="{{ page.picture_description | escape }}"><canvas data-draw="frame" aria-hidden="true"></canvas></div>{% endif %}
+    </article>
