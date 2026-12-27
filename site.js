@@ -85,7 +85,7 @@
       }
     }
   };
-  function ctxFill(p, m, w, h) { const c = p.ctx; c.fillStyle = CREAM; p.shape([...p.bez([m - w * .3, h * .925], [m - w * .12, h * .965, m + w * .1, h * .965, m + w * .28, h * .925]), [m + w * .28, h * .8], [m - w * .3, h * .8]], 42, { fill: CREAM, stroke: null }); p.line(p.bez([m - w * .3, h * .925], [m - w * .12, h * .965, m + w * .1, h * .965, m + w * .28, h * .925]), 42, { w: 3.6 }); p.line(p.bez([m - w * .2, h * .84], [m - w * .16, h * .78, m - w * .1, h * .8, m - w * .09, h * .86]), 40, { w: 3 }); p.line(p.bez([m + w * .08, h * .82], [m + w * .12, h * .76, m + w * .19, h * .79, m + w * .19, h * .85]), 41, { w: 3 }); }
+  function ctxFill(p, m, w, h) { const c = p.ctx; c.fillStyle = CREAM; p.shape([...p.bez([m - w * .3, h * .925], [m - w * .12, h * .965, m + w * .1, h * .965, m + w * .28, h * .925]), [m + w * .28, h * .8], [m + w * .07, h * .75], [m - w * .11, h * .75], [m - w * .3, h * .8]], 42, { fill: CREAM, stroke: null }); p.line(p.bez([m - w * .3, h * .925], [m - w * .12, h * .965, m + w * .1, h * .965, m + w * .28, h * .925]), 42, { w: 3.6 }); p.line(p.bez([m - w * .2, h * .84], [m - w * .16, h * .78, m - w * .1, h * .8, m - w * .09, h * .86]), 40, { w: 3 }); p.line(p.bez([m + w * .08, h * .82], [m + w * .12, h * .76, m + w * .19, h * .79, m + w * .19, h * .85]), 41, { w: 3 }); }
 
   const paint = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h || (el._w === w && el._h === h)) return; el._w = w; el._h = h;
