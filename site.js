@@ -1,6 +1,6 @@
-/* Draws the frames, windows and ribbons around your writing, and opens the nest. */
+/* Draws the tree, the nest and the nuts that hold your writing, and opens the nest. */
 {
-  const { pen, CREAM, RED, INK, TAU } = Crayon;
+  const { pen, BARK, CREAM, RED, INK, TAU } = Crayon;
   const root = document.documentElement;
   const dark = document.body.classList.contains("page");
   const color = dark ? INK : RED;
@@ -18,88 +18,104 @@
       L(6, [280, 60], [268, 60, 272, 42, 285, 51], [292, 66, 280, 101, 304, 101], [324, 100, 331, 72, 331, 50]); L(7, [331, 50], [330, 76, 328, 101, 345, 101], [360, 100, 358, 84, 347, 87]);
     },
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
-    star(p, w, h) { p.shape(p.star(w / 2, h / 2 + 2, w * .4, .15), +(w * 7).toFixed(), { fill: CREAM, w: 2.6 }); },
-    moon(p, w, h) { p.shape(p.bez([w * .62, h * .1], [w * .1, h * .12, w * .06, h * .82, w * .66, h * .9], [w * .36, h * .7, w * .36, h * .32, w * .62, h * .1]), 5, { fill: CREAM, w: 2.8 }); },
-    leaf(p, w, h) { p.leaf(w * .2, h * .72, w * .72, -.65, +(w * 7).toFixed(), w % 2 ? CREAM : "#f0b1a4"); },
+    leaf(p, w, h) { p.birch(w * .2, h * .76, w * .72, -.65, +(w * 7).toFixed(), w % 2 ? "#e8a07f" : "#f4d28c"); },
     acorn(p, w, h) { p.acorn(w / 2, h * .5, w * .32, .3, 5); },
-    // the top of the open nest, with its owner
-    roof(p, w, h) {
-      const m = w / 2, B = h - 4, T = h * .4, rx = w * .485, u = w / 600;
-      for (const [x, y, L, r, f] of [[.1, .7, 74, -2.5, 0], [.17, .57, 70, -2.0, 1], [.9, .7, 74, -.65, 1], [.83, .56, 70, -1.1, 0], [.3, .47, 62, -1.9, 0]]) p.leaf(w * x, h * y, L * u, r, 70 + x * 90, f ? CREAM : "#f0b1a4");
-      const dome = p.ell(m, B, rx, B - T, Math.PI, TAU); p.shape(dome, 1, { fill: "#f8e9df", w: 4 });
-      const { hash } = Crayon, cy = h * .73, r = 78 * u;
-      for (let i = 0; i < 150; i++) {
-        const a = hash(i + .3) * 2 - 1, y = T + 8 + hash(i + .7) * (B - T - 14), half = rx * Math.sqrt(Math.max(0, 1 - ((B - y) / (B - T)) ** 2)), x = m + a * half, L = (26 + hash(i + .1) * 44) * u, sl = (hash(i + .9) - .5) * .8 + a * .35;
-        const q = [[x - L / 2, y - sl * L / 2], [x, y - 4 * u], [x + L / 2, y + sl * L / 2]];
-        if (q.some(([X, Y]) => Math.hypot(X - m, Y - cy) < r + 20 * u || Y > B - 5)) continue;
-        p.line(p.bez(q[0], [q[1][0] - L * .2, q[1][1], q[1][0] + L * .2, q[1][1], ...q[2]]), 100 + i, { w: 1.7 + hash(i) * 1.3, amp: 1 });
+    // the tree that holds the open nest: two limbs that grow up both sides, roots, and a hollow with a sleeper
+    tree(p, w, h, el) {
+      const sw = el.parentElement.offsetWidth, m = w / 2, fh = el.parentElement.querySelector(".foot").offsetHeight, yb = h - fh, u = sw / 640, G = h - 50 * u; p.o.w = Math.max(1.8, 3.2 * u);
+      const grow = q => p.bez(q[0], ...q.slice(1).map((b, i) => { const a = q[i], z = q[i + 2] || b, y = q[i - 1] || a; return [a[0] + (b[0] - y[0]) / 6, a[1] + (b[1] - y[1]) / 6, b[0] - (z[0] - a[0]) / 6, b[1] - (z[1] - a[1]) / 6, ...b]; }));
+      const top = 150 * u, rise = Math.max(3, Math.round((yb - top) / (230 * u)));
+      for (const s of [-1, 1]) {
+        const X = x => m + s * x * u, side = [];
+        for (let i = 1; i <= rise; i++) side.push([X(352 + (hash(i + s) - .5) * 26 - (i === rise ? 46 : 0)), yb - 150 * u - (yb - 150 * u - top) * i / rise]);
+        const c = grow([[X(62), G], [X(56), h - fh * .5], [X(118), yb + 34 * u], [X(270), yb - 42 * u], [X(346), yb - 170 * u], ...side]), n = c.length - 1;
+        // twigs first, so the limb covers where they start
+        for (let i = 0; i < rise * 2; i++) {
+          const [x, y] = c[Math.round(n * (.46 + .52 * i / (rise * 2 - 1)))], out = i % 3 === 2 ? -1 : 1, a = -Math.PI / 2 + s * out * (.7 + hash(i + .2) * .6), L = (70 + hash(i + s) * 60) * u, e = [x + Math.cos(a) * L, y + Math.sin(a) * L];
+          p.line(p.bez([x, y], [x + (e[0] - x) * .25, y + (e[1] - y) * .5, x + (e[0] - x) * .7, y + (e[1] - y) * .7, ...e]), 600 + i * 7 + s, { w: 5 * u + 1 });
+          for (const [k, t] of [[1.1, .45], [-1.1, .6], [.9, .8], [0, 1]]) p.birch(x + (e[0] - x) * t, y + (e[1] - y) * t, (44 + hash(i + k) * 22) * u, a + k, 700 + i * 31 + t * 20 + s * 9, AUTUMN[(i + Math.round(t * 10)) % 5]);
+        }
+        p.limb(c, t => (62 * (1 - t) ** 1.5 + 9) * u, 20 + s * 9, { bark: 1.35 });
+        const [x, y] = c[n]; for (const k of [-.9, -.3, .35, .95]) p.birch(x, y, 62 * u, -Math.PI / 2 - s * .5 + k, 900 + k * 20 + s, AUTUMN[Math.round(k * 5 + 9) % 5]);
       }
-      p.sitting(([x, y]) => [m + (x * 118 + 24) * u, T + 5 * u + y * 118 * u], 300);
-      p.shape(p.ell(m, cy, r + 12 * u), 2, { fill: CREAM, w: 4 }); p.shape(p.ell(m, cy, r), 3, { fill: "#d9735f" });
-      p.ctx.save(); p.ctx.beginPath(); p.ctx.arc(m, cy, r, 0, TAU); p.ctx.clip(); p.squirrel(([x, y]) => [m + x * 138 * u, cy + 10 * u + y * 138 * u], 20); p.ctx.restore();
-      for (const s of [-1, 1]) p.paw(([x, y]) => [m + (s * 36 + x * 170) * u, cy + r - 3 * u + y * 170 * u], 8 + s * 6);
-    },
-    hull(p, w, h) {
-      p.shape([[6, 3], [w - 6, 3], [w - 8, h * .5], [w - 5, h - 3], [6, h - 3], [8, h * .5]], 1, { fill: "#f5f2ea", w: 4, amp: 2.4 });
-    },
-    flapL(p, w, h) { p.shape([[w - 2, 6], [w - 2, h - 8], [5, h - 3], [8, h * .5], [4, 36]], 2, { fill: CREAM, w: 4, amp: 2.4 }); bark(p, w, h, 1); },
-    flapR(p, w, h) { p.shape([[2, 6], [2, h - 8], [w - 5, h - 3], [w - 8, h * .5], [w - 4, 36]], 3, { fill: CREAM, w: 4, amp: 2.4 }); bark(p, w, h, 2); },
-    ribbon(p, w, h) { p.gingham((u, v) => [3 + u * (w - 6), 4 + v * (h - 8) + Math.sin(u * 9) * 1.2], Math.round(w / ((h - 8) / 3)), 3, 5); },
-    // the foot of the tree
-    base(p, w, h) {
-      const m = w / 2, X = (s, x) => m + s * x * w, half = s => p.bez([X(s, .4), 3], [X(s, .385), h * .3, X(s, .39), h * .5, X(s, .44), h * .66], [X(s, .47), h * .74, X(s, .49), h * .76, X(s, .488), h * .82], [X(s, .42), h * .86, X(s, .34), h * .74, X(s, .27), h * .72], [X(s, .22), h * .72, X(s, .2), h * .88, X(s, .13), h * .9], [X(s, .08), h * .9, X(s, .07), h * .76, m, h * .76]);
-      p.shape([...half(1), ...half(-1).reverse()], 1, { fill: CREAM, w: 4 });
-      for (const [x, a, b] of [[-.3, .12, .5], [-.21, .2, .62], [-.1, .1, .4], [.02, .24, .62], [.12, .1, .44], [.22, .26, .6], [.31, .12, .46]]) p.line(p.bez([m + x * w, h * a], [m + (x - .012) * w, h * (a + .1), m + (x + .014) * w, h * (b - .1), m + x * w * 1.03, h * b]), 10 + x * 20, { w: 2.6 });
-      p.shape(p.ell(m - w * .015, h * .5, w * .045, h * .075), 3, { fill: "#f6d9d0", w: 3 }); p.line(p.ell(m - w * .015, h * .5, w * .022, h * .036), 4, { w: 2.4 });
-      const tuft = (x, y, i) => { for (const d of [-1, 0, 1]) p.line([[x + d * 5, y], [x + d * 13, y - (d ? 17 : 24)]], i + d, { w: 2.6, amp: .8 }); };
-      tuft(w * .2, h * .93, 30); tuft(w * .8, h * .92, 34); tuft(w * .55, h * .95, 38);
+      // roots
+      for (const [x, d, i] of [[-40, -270, 0], [-46, -180, 1], [40, 280, 2], [46, 190, 3], [-26, -58, 4], [30, 70, 5]]) p.limb(p.bez([m + x * u, G - 84 * u], [m + (x + d * .12) * u, G - 20 * u, m + (x + d * .5) * u, G - 34 * u, m + (x + d) * u, G + 8 * u]), t => (36 * (1 - t) + 5) * u, 60 + i * 11, { ends: 2, bark: 1.2 });
+      p.shape(p.rect(m - 62 * u, yb - 30 * u, 124 * u, fh * .84), 9, { fill: BARK, stroke: null });
+      p.barkOn((a, b) => [m + b * 84 * u, h - fh * .4 + a * fh * .3], 230, 34, .3, null, .5);
+      p.barkOn((a, b) => [m + b * 66 * u, yb - 10 * u + a * fh * .34], 270, 26, .45, null, .5);
+      p.hollow(m, h - fh * .46, 74 * u, 58 * u, 140, () => p.sleeping(([x, y]) => [m + 6 * u + x * 68 * u, h - fh * .46 + 22 * u + y * 62 * u], 160));
+      // the ground
+      const tuft = (x, y, i) => { for (const d of [-1, 0, 1]) p.line([[x + d * 5 * u, y], [x + d * 13 * u, y - (d ? 17 : 26) * u]], i + d, { w: 2.6, amp: .8 }); };
+      [-300, -205, -92, 8, 112, 214, 318].forEach((x, i) => tuft(m + x * u, G + (8 + i % 3 * 6) * u, 300 + i * 4));
       const cap = (x, y, r, i) => { p.shape([[x - r * .28, y], [x - r * .22, y - r], [x + r * .22, y - r], [x + r * .28, y]], i, { fill: CREAM, w: 3 }); p.shape(p.bez([x - r, y - r * .9], [x - r * .9, y - r * 2.1, x + r * .9, y - r * 2.1, x + r, y - r * .9], [x + r * .4, y - r * .7, x - r * .4, y - r * .7, x - r, y - r * .9]), i + 1, { fill: "#eda193", w: 3 }); for (const [a, b] of [[-.4, 1.25], [.15, 1.5], [.5, 1.15]]) p.shape(p.ell(x + a * r, y - b * r, r * .12), i + 2 + a, { fill: CREAM, stroke: null, amp: .3 }); };
-      cap(w * .68, h * .95, w * .034, 44); cap(w * .725, h * .97, w * .023, 48);
-      p.acorn(w * .34, h * .9, w * .022, -.5, 52); p.acorn(w * .39, h * .93, w * .02, 1.1, 56); p.leaf(w * .27, h * .97, w * .07, -.2, 60);
+      cap(m + 172 * u, G + 12 * u, 24 * u, 330); cap(m + 206 * u, G + 18 * u, 16 * u, 336);
+      p.acorn(m - 150 * u, G + 2 * u, 15 * u, -.5, 340); p.acorn(m - 118 * u, G + 8 * u, 14 * u, 1.1, 346);
+      for (let i = 0; i < 38; i++) { const x = (i / 37 - .5) * (i % 3 ? 330 : 700); p.dry(m + x * u, G + (4 + hash(i + .5) * 20) * u, (32 + hash(i) * 14) * u, (hash(i + .3) < .5 ? 0 : Math.PI) + (hash(i + .2) - .5) * 1.4, 360 + i * 4, DRY[i % 6]); }
+    },
+    // the open nest, seen from above: leaves and twigs outside, soft dry grass inside
+    bowl(p, w, h) {
+      const T = (w - 88) * .083, E = 44 + T * .3, x0 = E, y0 = E, x1 = w - E, y1 = h - E, r = Math.min(w * .3, h * .3), fine = Math.max(.55, Math.min(1, T / 50)); p.o.w = 3.2 * fine;
+      const path = []; // walk round the rim
+      const arc = (cx, cy, a) => { const n = Math.ceil(r * 1.57 / 6); for (let i = 0; i < n; i++) { const t = a + i / n * TAU / 4; path.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r, t]); } };
+      const run = (ax, ay, bx, by, a) => { const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 6); for (let i = 0; i < n; i++) path.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n, a]); };
+      arc(x0 + r, y0 + r, -Math.PI); run(x0 + r, y0, x1 - r, y0, -Math.PI / 2); arc(x1 - r, y0 + r, -Math.PI / 2); run(x1, y0 + r, x1, y1 - r, 0); arc(x1 - r, y1 - r, 0); run(x1 - r, y1, x0 + r, y1, Math.PI / 2); arc(x0 + r, y1 - r, Math.PI / 2); run(x0, y1 - r, x0, y0 + r, Math.PI);
+      const N = path.length, at = (i, d) => { const [x, y, a] = path[((i % N) + N) % N]; d += Math.sin(i / N * TAU * Math.round(N / 60)) * T * .1; return [x + Math.cos(a) * d, y + Math.sin(a) * d, a]; };
+      p.shape(path.map((_, i) => at(i, T * .25)).filter((_, i) => i % 3 === 0), 1, { fill: "#cf8168", stroke: null });
+      const twig = (i, d, spread, id) => { const [x, y, a] = at(i, d), t = a + Math.PI / 2 * (hash(id) < .5 ? 1 : -1) + (hash(id + .3) - .5) * spread, L = T * (.7 + hash(id + .6) * 1.1); p.line(p.bez([x, y], [x + Math.cos(t - .15) * L * .4, y + Math.sin(t - .15) * L * .4, x + Math.cos(t + .1) * L * .7, y + Math.sin(t + .1) * L * .7, x + Math.cos(t) * L, y + Math.sin(t) * L]), id, { w: (1.8 + hash(id + .8) * 1.8) * fine, amp: 1 }); };
+      // sticks poking out, then leaves in rows from the outside in
+      for (let i = 0; i < N; i += 7) twig(i, T * .15, 1.9, 5000 + i);
+      const step = 6 * Math.max(1, 5.2 * T / 74) / 6;
+      [[.12, 1], [-.12, .95], [-.34, .85]].forEach(([d, k], row) => { for (let f = 0; f < N; f += step * (.9 + row * .12)) { const i = Math.round(f), id = 6000 + row * 2000 + i, [x, y, a] = at(i, T * (d + (hash(id) - .5) * .16)), L = T * (.62 + hash(id + .2) * .4) * k, t = a + (hash(id + .5) - .5) * 2.3; hash(id + .7) < .09 ? p.birch(x, y, L, t, id, AUTUMN[id % 5], 0) : p.dry(x, y, L, t, id, DRY[Math.floor(hash(id + .9) * 6)]); } });
+      for (let i = 0; i < N; i += 6) twig(i, -T * (.1 + hash(i) * .3), .9, 12000 + i);
+      // lining
+      const inner = path.map((_, i) => at(i, -T * (.55 + Crayon.noise(77, i * .09) * .07))).filter((_, i) => i % 3 === 0);
+      p.shape(inner, 2, { fill: "#fbf3e4", w: 3 });
+      p.ctx.save(); p.ctx.beginPath(); inner.forEach((q, i) => i ? p.ctx.lineTo(q[0], q[1]) : p.ctx.moveTo(q[0], q[1])); p.ctx.clip();
+      p.ctx.strokeStyle = "#e3b48e"; p.ctx.globalAlpha = .13; for (let i = 1; i < 9; i++) { p.ctx.lineWidth = T * .24 * i; p.ctx.stroke(); } p.ctx.restore();
+      for (let i = 0; i < N * 1.5; i++) { const id = 20000 + i, d = hash(id) ** 1.6, k = hash(id + .4) * N, [x, y, a] = at(Math.floor(k), -T * (.5 + d * .55)), t = a + Math.PI / 2 * (hash(id + .1) < .5 ? 1 : -1) + (hash(id + .3) - .5) * 1.1, L = T * (.4 + hash(id + .6) * .7); p.line(p.bez([x, y], [x + Math.cos(t - .3) * L * .4, y + Math.sin(t - .3) * L * .4, x + Math.cos(t + .3) * L * .7, y + Math.sin(t + .3) * L * .7, x + Math.cos(t) * L, y + Math.sin(t) * L]), id, { w: (1 + hash(id + .8) * 1.1) * fine, amp: .8, color: 0, stroke: hash(id + .2) < .6 ? "#c98a62" : p.o.color }); }
+    },
+    // whoever is home: one on the rim with an acorn, two young ones looking over the edge
+    family(p, w, h) {
+      const u = w / 640; p.o.w = Math.max(1.8, 3.4 * u);
+      p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, 238 * u); p.ctx.clip();
+      for (const [x, y, s, i] of [[236, 178, 112, 20], [164, 192, 104, 120]]) { p.squirrel(([a, b]) => [(x + a * s) * u, (y + b * s) * u], i); }
+      p.sitting(([x, y]) => [(430 + x * 128) * u, (212 + y * 128) * u], 300); p.ctx.restore();
+      for (let i = 0; i < 64; i++) p.dry((84 + (i * 37 % 64) * 7.2) * u, (232 + (i % 4) * 7 + Math.abs((i * 37 % 64) - 32) * .4) * u, 42 * u, -Math.PI / 2 + (hash(i) - .5) * 2.6, 500 + i * 4, DRY[Math.floor(hash(i + .5) * 6)]);
+      for (const [x, y, i] of [[262, 214, 700], [212, 216, 710], [190, 220, 720], [140, 222, 730]]) p.paw(([a, b]) => [(x + a * 130) * u, (y + b * 130) * u], i);
     },
     // frame around a photo on a reading page
     frame(p, w, h) { p.shape(p.rect(7, 13, w - 14, h - 20), 1, { w: 7, amp: 2.6 }); p.gingham((u, v) => [w / 2 - 52 + u * 104, 3 + v * 26 + u * 4 - 2], 12, 3, 9); },
     sheet(p, w, h) { p.shape(p.rect(6, 6, w - 12, h - 12), 1, { fill: CREAM, w: 4, amp: 2.4 }); },
-    curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); p.shape(p.star(w / 2, y + 1, 8, .1), 3, { fill: color, w: 1.5, amp: .4 }); },
-    shutter(p, w, h, el) {
-      const s = el.dataset.side === "r", rd = el.dataset.round;
-      if (rd) { p.shape(s ? [[2, 3], ...p.ell(2, h / 2, w - 4, h / 2 - 4, -Math.PI / 2, Math.PI / 2), [2, h - 3]] : [[w - 2, 3], ...p.ell(w - 2, h / 2, w - 4, h / 2 - 4, -Math.PI / 2, -Math.PI * 1.5), [w - 2, h - 3]], 2, { fill: CREAM, w: 3 }); return; }
-      p.shape(p.rect(2, 2, w - 4, h - 4), 1 + s, { fill: CREAM, w: 3 }); p.line([[3, h * .46], [w - 3, h * .46]], 5 + s, { w: 2.8 });
-    },
-    window(p, w, h, el) {
-      const k = +el.dataset.kind, ctx = p.ctx, x0 = w * .16, x1 = w * .84, y0 = h * .2, y1 = h * .84, m = w / 2;
-      const hole = f => { ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "#000"; const q = f; ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); ctx.fill(); ctx.restore(); };
-      const box = p.rect(x0, y0, x1 - x0, y1 - y0);
-      const cut = q => { hole(q); p.shape(q, 9, { w: 3.2 }); };
-      const sill = () => { p.shape(p.rect(w * .05, y1 + 2, w * .9, h * .055), 11, { fill: CREAM }); p.shape(p.rect(w * .14, y1 + 2 + h * .055, w * .1, h * .035), 12, { fill: CREAM, w: 2.8 }); p.shape(p.rect(w * .76, y1 + 2 + h * .055, w * .1, h * .035), 13, { fill: CREAM, w: 2.8 }); };
-      const flower = (x, y, s, i) => { p.line([[x, y], [x + s * 3, y - 15], [x - s * 2, y - 30]], i, { w: 2.6, amp: 1 }); p.shape(p.ell(x + s * 8, y - 14, 6, 3, 0, TAU, -.6 * s), i + 1, { fill: p.o.color, w: 1.4, amp: .5 }); for (let a = 0; a < 5; a++) p.shape(p.ell(x - s * 2 + Math.cos(a * 1.26) * 5.5, y - 35 + Math.sin(a * 1.26) * 5.5, 4.4), i + 2 + a, { fill: p.o.color, w: 1.2, amp: .4 }); p.shape(p.ell(x - s * 2, y - 35, 2.6), i + 8, { fill: CREAM, w: .1, amp: 0, stroke: null }); };
-      if (k === 0) { // arch with a fan
-        const ry = h * .135, arch = (g, t) => [[x0 - g, y1], [x0 - g, y0], ...p.ell(m, y0, (x1 - x0) / 2 + g, ry + g, Math.PI, TAU), [x1 + g, y0], [x1 + g, y1]];
-        p.shape(arch(w * .06), 1, { fill: CREAM }); p.shape([[x0, y0], ...p.ell(m, y0, (x1 - x0) / 2, ry, Math.PI, TAU)], 2, { fill: CREAM, w: 3 });
-        for (const a of [-1, 0, 1]) p.shape(p.ell(m + a * w * .13, y0 - ry * (a ? .4 : .5), w * .055, ry * .4, 0, TAU, a * .85), 4 + a, { fill: CREAM, w: 2.8 });
-        cut(box); sill();
-      } else if (k === 1) { // porthole
-        const r = w * .34, cy = (y0 + y1) / 2; p.shape(p.ell(m, cy, r + w * .09), 1, { fill: CREAM }); for (let i = 0; i < 10; i++) p.shape(p.ell(m + Math.cos(i * TAU / 10) * (r + w * .046), cy + Math.sin(i * TAU / 10) * (r + w * .046), 2.4), 20 + i, { fill: p.o.color, w: 1, amp: .3 });
-        cut(p.ell(m, cy, r));
-      } else if (k === 2) { // columns and a star plaque
-        p.shape(p.rect(x0 - w * .075, y0, x1 - x0 + w * .15, y1 - y0), 1, { fill: CREAM }); cut(box);
-        for (const s of [0, 1]) { const x = s ? x1 : x0 - w * .075; p.shape(p.rect(x - 2, y0 + h * .13, w * .075 + 4, h * .03), 4 + s, { fill: CREAM, w: 2.8 }); }
-        p.shape(p.rect(w * .04, h * .105, w * .92, h * .09), 2, { fill: CREAM }); p.shape(p.ell(m, h * .15, w * .15, h * .055), 3, { fill: CREAM, w: 2.8 }); p.shape(p.star(m, h * .152, h * .03), 7, { fill: p.o.color, w: 1, amp: .3 }); sill();
-      } else if (k === 3) { // wavy top, flowers on the sill
-        p.shape([[x0 - w * .07, y1], ...p.bez([x0 - w * .07, y0 - h * .07], [w * .3, y0 - h * .12, w * .4, y0 - h * .02, m, y0 - h * .03], [w * .6, y0 - h * .02, w * .7, y0 - h * .12, x1 + w * .07, y0 - h * .07]), [x1 + w * .07, y1]], 1, { fill: CREAM }); cut(box); sill(); el.flowers = 1;
-        flower(w * .1, y1 + 2, 1, 40); flower(w * .9, y1 + 2, -1, 60);
-      } else if (k === 4) { // gingham awning
-        p.shape(p.rect(x0 - w * .06, y0, x1 - x0 + w * .12, y1 - y0), 1, { fill: CREAM }); cut(box); sill();
-        const T = h * .09, B = h * .235; p.gingham((u, v) => [w * .1 + u * w * .8 + (u - .5) * v * w * .16, T + v * (B - T)], 14, 4, 30);
-        for (let i = 0; i < 7; i++) { const a = w * .02 + i * w * .96 / 7, d = w * .96 / 7; p.shape([[a, B], ...p.ell(a + d / 2, B, d / 2, h * .032, Math.PI, 0), [a + d, B]], 34 + i, { fill: i % 2 ? CREAM : "#eda193", w: 2.6, amp: .7 }); }
-      } else { // plain frame with a heart
-        p.shape(p.rect(x0 - w * .07, y0 - h * .05, x1 - x0 + w * .14, y1 - y0 + h * .09), 1, { fill: CREAM }); cut(box);
-        for (const [a, b, c, d] of [[x0, y0, -1, -1], [x1, y0, 1, -1], [x0, y1, -1, 1], [x1, y1, 1, 1]]) p.line([[a, b], [a + c * w * .07, b + d * h * .045]], 5 + a, { w: 2.8 });
-        const hy = y0 - h * .05; p.shape(p.bez([m, hy + 14], [m - 34, hy - 8, m - 14, hy - 26, m, hy - 10], [m + 14, hy - 26, m + 34, hy - 8, m, hy + 14]), 8, { fill: "#eda193", w: 3 });
+    curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); p.acorn(w / 2, y - 1, 7, 0, 3); },
+    // the leaf that covers a nut until you get near it
+    cover(p, w, h, el) { const s = el.dataset.side === "r"; p.birch(w / 2, h * .97, h * .9, -Math.PI / 2, s ? 7 : 3, s ? "#f4d28c" : "#e8a07f"); },
+    // what each piece of writing sits in: a walnut, an acorn or a slice of a log
+    nut(p, w, h, el) {
+      const k = +el.dataset.kind, ctx = p.ctx, z = w / 215; ctx.scale(z, z); h /= z; w = 215; const m = w / 2, c = h * .52;
+      const cut = q => { ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); ctx.fill(); ctx.restore(); p.shape(q, 9, { w: 3 }); };
+      const blob = (rx, ry, b, id, n = 60) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, g = 1 + b * (Math.sin(a * 5 + id) * .5 + Math.sin(a * 9 + id * 2) * .5); return [m + Math.cos(a) * rx * g, c + Math.sin(a) * ry * g]; });
+      if (k === 0) { // half a walnut
+        const q = blob(w * .45, h * .43, .018, 1); q[45][1] -= h * .025; q[15][1] += h * .02;
+        p.shape(q, 1, { fill: "#ecd0b4" });
+        for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + hash(i) * .1, r0 = .375 + hash(i + .2) * .02, r1 = r0 + .025 + hash(i + .5) * .035, t = a + (hash(i + .7) - .5) * .22; p.line(p.bez([m + Math.cos(a) * w * r0, c + Math.sin(a) * h * r0 * .96], [m + Math.cos(t) * w * (r0 + .02), c + Math.sin(t) * h * (r0 + .01) * .96, m + Math.cos(t) * w * r1, c + Math.sin(t) * h * r1 * .96, m + Math.cos(t + .06) * w * r1, c + Math.sin(t + .06) * h * r1 * .96]), 20 + i, { w: 2.2, amp: .8 }); }
+        const e = blob(w * .345, h * .325, .02, 3); for (const y of [15, 45]) e[y][1] += (y === 15 ? -1 : 1) * h * .03; cut(e);
+      } else if (k === 1) { // acorn
+        const body = f => p.bez([m - w * .37 * f, h * .34], [m - w * .4 * f, h * .66, m - w * .2 * f, h * (.62 + .24 * f), m, h * (.7 + .25 * f)], [m + w * .2 * f, h * (.62 + .24 * f), m + w * .4 * f, h * .66, m + w * .37 * f, h * .34]);
+        p.birch(m + w * .06, h * .1, w * .34, -.25, 60, "#f4d28c"); p.shape(body(1), 1, { fill: "#f3e0c4" }); cut(body(.84));
+        p.line(p.bez([m, h * .1], [m - 2, h * .06, m + 4, h * .03, m + 10, h * .005]), 4, { w: 7 });
+        const cap = p.bez([m - w * .45, h * .33], [m - w * .46, h * .14, m - w * .2, h * .07, m, h * .07], [m + w * .2, h * .07, m + w * .46, h * .14, m + w * .45, h * .33], [m + w * .25, h * .41, m - w * .25, h * .41, m - w * .45, h * .33]);
+        p.shape(cap, 2, { fill: "#e8b79c" }); ctx.save(); ctx.beginPath(); cap.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.clip();
+        for (let j = 0; j < 5; j++) for (let i = 0; i < 12; i++) { const x = m + (i - 5.5 + (j % 2) * .5) * w * .082, y = h * (.115 + j * .056) - Math.abs(x - m) * -.06; p.line(p.bez([x - w * .036, y], [x - w * .03, y + h * .045, x + w * .03, y + h * .045, x + w * .036, y]), 70 + j * 12 + i, { w: 2, amp: .6 }); } ctx.restore(); p.shape(cap, 2, {});
+      } else { // slice of a log
+        p.birch(m + w * .2, h * .88, w * .26, .2, 60, "#e8a07f"); p.birch(m + w * .22, h * .87, w * .24, -.5, 66, "#f4d28c");
+        p.shape(blob(w * .46, h * .44, .03, 4), 1, { fill: "#e8b79c" }); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + hash(i) * .1; p.line([[m + Math.cos(a) * w * .425, c + Math.sin(a) * h * .405], [m + Math.cos(a + .05) * w * .452, c + Math.sin(a + .05) * h * .43]], 20 + i, { w: 2.4, amp: .5 }); }
+        p.shape(blob(w * .42, h * .4, .02, 4), 2, { fill: "#fbf0dd", w: 3 }); p.line(blob(w * .393, h * .374, .02, 5), 3, { w: 1.8 }); p.line(blob(w * .368, h * .35, .018, 6), 4, { w: 1.8 });
+        cut(blob(w * .342, h * .325, .014, 6));
       }
     }
   };
-function bark(p, w, h, id) { const { hash } = Crayon; for (let i = 0; i < h / 46; i++) { const x = 18 + hash(i + id * 9) * (w - 36), y = 40 + i * 46 + hash(i + .4) * 20, L = 34 + hash(i + .8) * 60; if (y + L < h - 24) p.line(p.bez([x, y], [x - 4, y + L * .3, x + 4, y + L * .7, x, y + L]), id * 40 + i, { w: 2.4, amp: 1.2 }); } }
+  const { hash } = Crayon;
+  const DRY = ["#ecd0b4", "#e8b79c", "#f3e4d0", "#e39a82", "#deb491", "#ecd0b4"], AUTUMN = ["#f4d28c", "#e8a07f", "#f7dfa8", "#f0b1a4", "#f4d28c"];
 
   const paint = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h || (el._w === w && el._h === h)) return; el._w = w; el._h = h;
@@ -110,9 +126,9 @@ function bark(p, w, h, id) { const { hash } = Crayon; for (let i = 0; i < h / 46
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
 
-  // Shutters swing open while a window is near the middle of the screen
+  // The cover leaves swing aside while a nut is near the middle of the screen
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("ajar", e.isIntersecting)), { rootMargin: "-22% 0px -26% 0px" });
-  document.querySelectorAll(".window").forEach(a => io.observe(a));
+  document.querySelectorAll(".piece").forEach(a => io.observe(a));
 
   // ----- opening and closing the nest (home page only) -----
   const hero = document.querySelector(".hero");

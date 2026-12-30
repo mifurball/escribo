@@ -1,6 +1,6 @@
 /* The crayon: every hand-drawn line on the site comes from here. */
 const Crayon = (() => {
-  const CREAM = "#fbfaf6", RED = "#dc624d", INK = "#1d1b19";
+  const BARK = "#e9d0b8", CREAM = "#fbfaf6", RED = "#dc624d", INK = "#1d1b19";
   const TAU = Math.PI * 2;
   const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   const noise = (id, t) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return (hash(i + id * 57.3) * (1 - u) + hash(i + 1 + id * 57.3) * u) * 2 - 1; };
@@ -45,7 +45,7 @@ const Crayon = (() => {
       trace(q, close);
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
       if (stroke) {
-        ctx.lineJoin = ctx.lineCap = "round"; ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke();
+        ctx.lineJoin = ctx.lineCap = "round"; ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); if (o.fast) return;
         trace(rough(pts, id + 31, close, amp ?? o.amp * .9), close); ctx.lineWidth = w * .45; ctx.stroke();
       }
     }
@@ -96,6 +96,72 @@ const Crayon = (() => {
       line(m([[0, -.95], [.08, -1.35]]), id + 2, { w: o.w });
       if (r > 11) for (const k of [-.45, 0, .45]) line(m([[k - .16, -.62], [k + .1, -.2]]), id + 4 + k, { w: o.w * .5, amp: .4 });
     }
+    // a birch-like leaf: pointed, with small teeth and veins
+    function birch(x, y, L, rot, id, fill = "#f4d28c", detail = 1) {
+      const c = Math.cos(rot), s = Math.sin(rot), m = ([a, b]) => [x + (a * c - b * s) * L, y + (a * s + b * c) * L];
+      const half = [[0, 0], [.08, -.13], [.17, -.22], [.2, -.2], [.3, -.29], [.34, -.26], [.45, -.29], [.49, -.25], [.6, -.24], [.64, -.19], [.75, -.16], [.79, -.11], [.9, -.05], [1.04, 0]];
+      shape([...half, ...half.slice(1, -1).map(([a, b]) => [a, -b]).reverse()].map(m), id, { fill, w: o.w * .7, amp: o.amp * .4 });
+      line([[-.22, .03], [.3, 0], [.88, 0]].map(m), id + 1, { w: o.w * .5, amp: o.amp * .3 });
+      if (detail) for (const a of [.2, .42, .62]) for (const k of [-1, 1]) line([[a, 0], [a + .14, k * (.2 - a * .12)]].map(m), id + 2 + a, { w: o.w * .32, amp: .2 });
+    }
+    // a dry, curled-up leaf, the kind a nest is made of
+    function dry(x, y, L, rot, id, fill = "#ecd0b4") {
+      const c = Math.cos(rot), s = Math.sin(rot), k = hash(id) < .5 ? 1 : -1, f = .75 + hash(id + .4) * .5, m = ([a, b]) => [x + (a * c - b * k * f * s) * L, y + (a * s + b * k * f * c) * L];
+      shape(bez([0, 0], [.12, -.3, .42, -.36, .66, -.24], [.8, -.2, .92, -.1, 1.05, -.14], [.96, .04, .8, .14, .6, .17], [.36, .22, .12, .18, 0, 0]).map(m), id, { fill, w: o.w * .62, amp: o.amp * .4 });
+      line(bez([.02, 0], [.24, -.1, .5, .04, .92, -.08]).map(m), id + 1, { w: o.w * .45, amp: .3 });
+      if (hash(id + .8) < .55) line(bez([.2, -.18], [.4, -.24, .6, -.12, .78, -.16]).map(m), id + 2, { w: o.w * .35, amp: .3 });
+    }
+    // a limb of a tree along a path, with rough bark. hw(u) is half its width at u = 0..1
+    function limb(c, hw, id, { fill = BARK, bark = 1, ends = 0 } = {}) {
+      const n = c.length - 1, A = [], B = [];
+      c.forEach((q, i) => { const a = c[Math.max(0, i - 2)], d = c[Math.min(n, i + 2)], l = Math.hypot(d[0] - a[0], d[1] - a[1]) || 1, w = hw(i / n) * (1 + noise(id + 3, i * .55) * .13), nx = -(d[1] - a[1]) / l, ny = (d[0] - a[0]) / l; A.push([q[0] + nx * w, q[1] + ny * w]); B.push([q[0] - nx * w, q[1] - ny * w]); });
+      shape([...A, ...[...B].reverse()], id, { fill, stroke: null });
+      line(A.slice(ends), id + 1); line(B.slice(ends), id + 2);
+      const at = (u, v) => { const f = Math.max(0, Math.min(n - .001, u * n)), i = Math.floor(f), t = f - i, g = (P, k) => P[i][k] * (1 - t) + P[i + 1][k] * t; return [0, 1].map(k => g(A, k) * (1 + v) / 2 + g(B, k) * (1 - v) / 2); };
+      barkOn(at, id + 5, Math.round(bark * n * .9), Math.min(.12, 7 / n));
+      return at;
+    }
+    // rough bark: broken, wandering ridges. P(u, v) with u along the wood and v across it, -1..1
+    function barkOn(P, id, n, span, skip, wig = 1) {
+      for (let i = 0; i < n; i++) {
+        const v = hash(id + i * 1.7) * 1.8 - .9, u = hash(id + i * 2.3 + .4) ** 1.35, L = span * (.4 + hash(id + i + .6) * 1.1), k = (hash(id + i + .2) - .5) * .22 * wig;
+        if (u + L > 1) continue;
+        const q = []; for (let j = 0; j <= 7; j++) { const t = j / 7, p = P(u + L * t, Math.max(-.95, Math.min(.95, v + k * Math.sin(t * 5 + i)))); if (!p || skip?.(p)) { q.length = 0; break; } q.push(p); }
+        if (q.length < 3) continue;
+        if (i % 4 === 0) { const r = []; for (let j = 7; j >= 0; j--) { const t = j / 7, p = P(u + L * t, Math.max(-.97, Math.min(.97, v + k * Math.sin(t * 5 + i) + .13 * wig * Math.sin(t * Math.PI)))); if (p) r.push(p); } shape([...q, ...r], id + i, { fill: "#d3a384", w: o.w * .5, amp: o.amp * .5 }); }
+        else line(q, id + i, { w: o.w * (.42 + hash(id + i + .9) * .4), amp: o.amp * .6 });
+      }
+    }
+    // a hole in a tree: wood grain swirling round a dark hollow. inside(x, y, r) draws who lives there
+    function hollow(x, y, rx, ry, id, inside) {
+      const ring = (g, k) => Array.from({ length: 48 }, (_, i) => { const a = i / 48 * TAU, w = 1 + g + noise(id + k, i % 48 * .22 + (i > 40 ? 0 : 0)) * (.03 + g * .16) * Math.sin(i / 48 * Math.PI) ** .3; return [x + Math.cos(a) * rx * w, y + Math.sin(a) * ry * w * (Math.sin(a) > 0 ? 1.04 : 1)]; });
+      shape(ring(.5, 1), id, { fill: BARK, stroke: null });
+      [[.52, 0, .55], [.4, 1, .6], [.29, 2, .7], [.18, 3, .6]].forEach(([g, k, w]) => { const q = ring(g, k); for (let j = 0; j < 3; j++) { const a = Math.floor(hash(id + k + j * .3) * 9) + j * 16; line(Array.from({ length: 13 }, (_, i) => q[(a + i) % 48]), id + 4 + k * 3 + j, { w: o.w * w }); } });
+      shape(ring(.1, 4), id + 20, { fill: "#f3e4d0" }); const h = ring(0, 5); shape(h, id + 21, { fill: "#a8452f" });
+      ctx.save(); ctx.beginPath(); h.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.clip(); inside?.(); ctx.restore();
+      line(h, id + 22, { w: o.w * .8 });
+    }
+    // fast asleep, curled up with the tail over its toes. About 2 wide, 1.3 tall
+    function sleeping(m, id, breath = 0) {
+      const d = (q, i, k) => shape(q.map(m), id + i, { w: o.w * .85, amp: o.amp * .5, ...k }), coat = "#eda193", b = 1 + breath * .03;
+      d(bez([-.75, .4], [-.8, -.2, -.3, -.62 * b, .15, -.62 * b], [.7, -.62 * b, 1, -.2, .98, .15], [.95, .5, .5, .58, 0, .58], [-.4, .58, -.7, .55, -.75, .4]), 0, { fill: coat });
+      line(bez([.1, .3], [.1, -.1, .5, -.22, .72, .02]).map(m), id + 1, { w: o.w * .6 });
+      fur(m, id + 60, [[.1, -.5, .2, -.44], [.35, -.46, .45, -.38], [.58, -.34, .66, -.25], [-.1, -.42, .02, -.38], [.25, -.3, .35, -.26], [.75, -.12, .8, 0]]);
+      // head, resting
+      fur(m, id + 80, [[-.05, -.63, -.02, -.8], [-.03, -.62, .03, -.76], [-.08, -.63, -.08, -.77]], .6);
+      d(bez([-.3, -.42], [-.24, -.6, -.12, -.68, -.02, -.66], [-.0, -.5, -.05, -.36, -.14, -.26]), 3, { fill: coat }); d(bez([-.24, -.42], [-.2, -.52, -.13, -.58, -.07, -.58], [-.07, -.48, -.1, -.4, -.16, -.33]), 4, { fill: "#f6d9d0", stroke: null });
+      d(bez([-.02, -.02], [-.1, -.36, -.4, -.46, -.62, -.32], [-.82, -.2, -.96, .02, -.98, .16], [-.98, .28, -.84, .32, -.7, .32], [-.4, .36, -.04, .3, -.02, -.02]), 5, { fill: coat });
+      d(bez([-.95, .2], [-.84, .06, -.66, .1, -.5, .2], [-.4, .3, -.6, .32, -.72, .31], [-.86, .31, -.95, .28, -.95, .2]), 6, { fill: CREAM, stroke: null });
+      line(bez([-.7, -.06], [-.64, .03, -.54, .03, -.46, -.05]).map(m), id + 7, { w: o.w * .9, amp: .3 });
+      d(ell(-.965, .15, .04, .035), 8, { fill: "#b9402f", stroke: null, amp: .2 });
+      line(bez([-.93, .22], [-.86, .25, -.8, .22, -.76, .2]).map(m), id + 9, { w: o.w * .45, amp: .2 });
+      for (const [i, y] of [.1, .22, .34].entries()) line([[-.8, .18], [-1.0, y + .04], [-1.16, y + .1]].map(m), id + 10 + i, { w: o.w * .3, amp: .3 });
+      // tail wrapped round the front
+      const edge = bez([.96, .02], [1.12, .42, .7, .76, .15, .72], [-.25, .7, -.5, .74, -.68, .56], [-.76, .42, -.5, .3, -.25, .36], [.15, .44, .55, .4, .7, .14], [.76, 0, .9, -.08, .96, .02]);
+      const rag = edge.map((p, i) => i % 2 || i > edge.length - 10 ? p : [p[0] + (p[0] - .1) * .045, p[1] + (p[1] - .35) * .12]);
+      d(rag, 14, { fill: "#f0b1a4" });
+      line(bez([.86, .2], [.7, .6, .1, .56, -.5, .5]).map(m), id + 15, { w: o.w * .5 }); line(bez([.6, .42], [.3, .56, 0, .62, -.3, .6]).map(m), id + 16, { w: o.w * .45 });
+    }
     // short fur strokes: pairs of points
     const fur = (m, id, list, w = .45) => list.forEach(([a, b, c, d], i) => line([[a, b], [(a + c) / 2 + .012, (b + d) / 2], [c, d]].map(m), id + i, { w: o.w * w, amp: o.amp * .3 }));
     // looking straight out: wide-set dark eyes, small tufted ears, narrow muzzle
@@ -133,7 +199,7 @@ const Crayon = (() => {
       const tm = ([x, y]) => m([x + sway * y * y, y]);
       // tail: brush of fur up the back, tip flicked outward, with a ragged edge
       const edge = [...bez([-.16, .0], [-.5, .06, -.84, -.02, -.82, -.42], [-.8, -.68, -.8, -.8, -.92, -.94], [-1.0, -1.04, -1.12, -1.1, -1.16, -1.22], [-1.06, -1.5, -.6, -1.56, -.44, -1.2], [-.32, -.92, -.42, -.66, -.36, -.42], [-.33, -.3, -.26, -.22, -.18, -.18])];
-      const rag = edge.map((p, i) => { if (i < 4 || i > edge.length - 8) return p; const a = edge[i - 1], b = edge[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = i % 2 ? .045 : -.012; return [p[0] + (b[1] - a[1]) / l * -k, p[1] + (b[0] - a[0]) / l * k]; });
+      const rag = edge.map((p, i) => { if (i < 4 || i > edge.length - 8) return p; const a = edge[i - 1], b = edge[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = i % 2 ? .03 : -.008; return [p[0] + (b[1] - a[1]) / l * -k, p[1] + (b[0] - a[0]) / l * k]; });
       shape(rag.map(tm), id, { fill: "#f0b1a4", w: o.w * .8, amp: o.amp * .4 });
       [[[-.3, -.06], [-.62, -.08, -.66, -.3, -.64, -.55], [-.62, -.85, -.72, -.95, -.86, -1.12]], [[-.3, -.2], [-.52, -.26, -.54, -.5, -.52, -.7], [-.5, -.96, -.6, -1.12, -.78, -1.24]], [[-.42, -.6], [-.4, -.84, -.42, -1.06, -.58, -1.26]], [[-.72, -.3], [-.74, -.5, -.72, -.66, -.76, -.78]], [[-.88, -1.28], [-.96, -1.3, -1.02, -1.28, -1.07, -1.22]]]
         .forEach((c, i) => line(bez(...c).map(tm), id + 1 + i, { w: o.w * .5 }));
@@ -161,7 +227,7 @@ const Crayon = (() => {
       d(bez([.02, -.62], [.1, -.7, .2, -.68, .3, -.64], [.37, -.65, .4, -.62, .38, -.585], [.3, -.55, .18, -.54, .1, -.5], [.02, -.48, -.02, -.54, .02, -.62]), 40, { fill: coat });
       for (const [i, y] of [-.645, -.612, -.58].entries()) line([[.33, y + .005], [.4, y - .012]].map(m), id + 41 + i, { w: o.w * .5, amp: .2 });
     }
-    return { o, shape, line, ell, rect, bez, star, gingham, flecks, rough, leaf, acorn, squirrel, sitting, paw };
+    return { o, shape, line, ell, rect, bez, star, gingham, flecks, rough, leaf, birch, dry, limb, barkOn, hollow, acorn, squirrel, sitting, sleeping, paw };
   }
-  return { pen, noise, hash, CREAM, RED, INK, TAU };
+  return { pen, noise, hash, BARK, CREAM, RED, INK, TAU };
 })();

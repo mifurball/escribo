@@ -33,7 +33,7 @@ content:
         type: text
       - name: picture
         label: Picture
-        description: Optional. Without one, a stand-in drawing shows in its window.
+        description: Optional. Without one, a stand-in drawing shows in its nut.
         type: image
       - name: picture_description
         label: Describe the picture
@@ -71,7 +71,7 @@ content:
         type: text
       - name: picture
         label: Picture
-        description: Optional. Without one, a stand-in drawing shows in its window.
+        description: Optional. Without one, a stand-in drawing shows in its nut.
         type: image
       - name: picture_description
         label: Describe the picture

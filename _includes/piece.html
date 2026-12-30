@@ -1,0 +1,11 @@
+        {%- assign k = include.i | modulo: 3 %}
+        <a class="piece k{{ k }}" href="{{ include.post.url | relative_url }}">
+          <div class="nut">
+            <img src="{% include picture.html post=include.post %}" alt="">
+            <canvas data-draw="nut" data-kind="{{ k }}" aria-hidden="true"></canvas>
+            <canvas class="cover" data-draw="cover" data-side="l" aria-hidden="true"></canvas>
+            <canvas class="cover" data-draw="cover" data-side="r" aria-hidden="true"></canvas>
+          </div>
+          <h3>{{ include.post.title | escape }}</h3>
+          {% if include.post.summary and include.post.summary != "" %}<p>{{ include.post.summary | escape }}</p>{% endif %}
+        </a>

@@ -3,41 +3,34 @@ layout: default
 home: true
 ---
 {%- assign home = site.data.home -%}
-{%- comment -%} The photo pinned to the nest: your choice, or the newest piece that has a picture. {%- endcomment -%}
-{%- assign taped = home.picture -%}
-{%- if taped == nil or taped == "" -%}
-  {%- for post in site.posts -%}{%- if post.picture and post.picture != "" -%}{%- assign taped = post.picture -%}{%- break -%}{%- endif -%}{%- endfor -%}
-{%- endif -%}
     <section class="hero">
       <h1>{% if site.title == "aMiu" %}<canvas data-draw="name" aria-hidden="true"></canvas><span>aMiu</span>{% else %}{{ site.title | escape }}{% endif %}</h1>
       <p class="tagline">{{ home.tagline | escape }}</p>
-      <canvas class="nest" data-photo="{{ taped | default: '/art/crayon-acorn.png' | relative_url | escape }}" role="img" aria-label="A hand-drawn squirrel's nest in a tree, tied with gingham ribbon and slowly turning. A squirrel looks out of it"></canvas>
+      <canvas class="nest"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn squirrel's nest of dry leaves and twigs, held in the branches of an old tree and slowly turning. A squirrel looks out of it and another sits on top"></canvas>
       <a class="cta" href="#open">open it →<canvas data-draw="wave" aria-hidden="true"></canvas></a>
       <canvas class="bit" data-draw="leaf" style="left:13%;top:24%;width:58px;height:50px" aria-hidden="true"></canvas>
-      <canvas class="bit far" data-draw="star" style="left:24%;top:66%;width:30px;height:30px" aria-hidden="true"></canvas>
-      <canvas class="bit" data-draw="moon" style="right:13%;top:30%;width:58px;height:66px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="leaf" style="left:23%;top:66%;width:43px;height:38px" aria-hidden="true"></canvas>
+      <canvas class="bit" data-draw="leaf" style="right:13%;top:32%;width:51px;height:44px;transform:scaleX(-1)" aria-hidden="true"></canvas>
       <canvas class="bit far" data-draw="acorn" style="right:22%;top:72%;width:44px;height:50px" aria-hidden="true"></canvas>
     </section>
 
     <section class="inside" aria-label="Writings">
-      <div class="ship">
-        <canvas class="roof" data-draw="roof" aria-hidden="true"></canvas>
-        <div class="hull">
-          <canvas class="flap l" data-draw="flapL" aria-hidden="true"></canvas>
-          <canvas class="flap r" data-draw="flapR" aria-hidden="true"></canvas>
-          <canvas class="skin" data-draw="hull" aria-hidden="true"></canvas>
-          <div class="windows">
-            {% for post in site.posts limit: 12 %}{% include window.html post=post i=forloop.index0 %}{% endfor %}
+      <div class="den">
+        <canvas class="tree" data-draw="tree" aria-hidden="true"></canvas>
+        <canvas class="family" data-draw="family" aria-hidden="true"></canvas>
+        <div class="bowl">
+          <canvas data-draw="bowl" aria-hidden="true"></canvas>
+          <div class="pieces">
+            {% for post in site.posts limit: 12 %}{% include piece.html post=post i=forloop.index0 %}{% endfor %}
           </div>
           {% if site.posts.size > 12 %}<p class="more"><a class="cta" href="{{ '/writings.html' | relative_url }}">all writings →<canvas data-draw="wave" aria-hidden="true"></canvas></a></p>{% endif %}
-          <canvas class="band" data-draw="ribbon" aria-hidden="true"></canvas>
         </div>
-        <canvas class="base" data-draw="base" aria-hidden="true"></canvas>
+        <div class="foot"></div>
       </div>
 
       <div class="week">
         <canvas data-draw="sheet" aria-hidden="true"></canvas>
-        <img src="{{ home.week_picture | default: '/art/crayon-window.png' | relative_url }}" alt="{{ home.week_description | escape }}">
+        <img src="{{ home.week_picture | default: '/art/crayon-walnuts.png' | relative_url }}" alt="{{ home.week_description | escape }}">
         <div>
           <h2>picture of the week</h2>
           <p>{{ home.week_caption | escape }}</p>
