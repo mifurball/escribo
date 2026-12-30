@@ -2,10 +2,9 @@
 title: getting started
 kind: Story
 summary: I love yapping
-picture: /art/photo-on-27-12-26-at-11-28.jpg
 picture_description: new haircut
 date: 2026-12-27T11:23+07:00
-published: true
+published: false
 ---
 I have no clue what to do.
 
