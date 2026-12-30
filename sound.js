@@ -106,6 +106,7 @@ const Sound = (() => {
   const FX = {
     squeak(t) { const o = b.tone("sine", 1500, t, .01, .05, .09, .07, b.out); o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(2500, t + .06); o.frequency.exponentialRampToValueAtTime(1800, t + .15); },
     munch(t) { if (nom) { const s = ctx.createBufferSource(), g = ctx.createGain(), len = Math.min(2.4, nom.duration); s.buffer = nom; g.gain.setValueAtTime(.9, t); g.gain.setValueAtTime(.9, t + len * .8); g.gain.linearRampToValueAtTime(0, t + len); s.connect(g); g.connect(b.out); s.start(t, Math.random() * (nom.duration - len), len); return; } for (let i = 0; i < 6; i++) b.hiss(t + i * .13, .06, 1700 + Math.random() * 900, .3); },
+    chomp(t) { b.hiss(t, .09, 900, .7); b.hiss(t + .1, .12, 2600, .45); b.kick(t, .25); for (let i = 0; i < 5; i++) b.hiss(t + .28 + i * .07, .05, 500 + i * 60, .16); },
     grr(t) { for (let i = 0; i < 4; i++) b.hiss(t + i * .09, .05, 700, .5); },
     run(t) { FX.squeak(t); for (let i = 0; i < 10; i++) b.hiss(t + .2 + i * .065, .03, 1100, .28 * (1 - i / 11)); },
     snore(t) { b.hiss(t, .9, 420, .12); }

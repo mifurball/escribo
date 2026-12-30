@@ -72,10 +72,35 @@ function Play({ nut, heart }) {
     if (game && el.dataset.scene) return peek(el);
     const s = life(el), now = performance.now(), [x, y, r] = centre(el), asleep = (mood[el.dataset.scene]?.shut || night()) && now > s.awake; s.hop = now;
     if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("snore"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
-    if (eats(el, now)) { bite(el, x, y - r.width * .26, pick(GRR)); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; say(x, y - r.width * .26, pick(own)); return; }
+    if (eats(el, now)) { warn(el, x, y - r.width * .26, now); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; say(x, y - r.width * .26, pick(own)); return; }
     s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); fx("squeak"); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
   };
   const bite = (el, x, y, text) => { fx(text ? "grr" : "munch"); say(x, y, text || pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
+
+  // Two growls are a warning. A hand that still comes back gets a proper bite: crayon blood over that part of the screen, which soon fades. It is the visitor's finger; he is fine.
+  let hand = [0, 0]; for (const k of ["pointerdown", "pointermove"]) addEventListener(k, e => { hand = [e.clientX, e.clientY]; }, { capture: true, passive: true });
+  const warn = (el, x, y, now) => {
+    const s = life(el); s.grr = now - (s.grred || -1e5) < 7000 ? (s.grr || 0) + 1 : 1; s.grred = now; if (now < s.chew) s.chew = Math.max(s.chew, now + 2600);
+    if (s.grr < 3) { bite(el, x, y, s.grr === 2 ? pick(["LAST warning!", "I will bite!", "I mean it!"]) : pick(GRR)); return; }
+    s.grr = 0; fx("chomp"); say(x, y, pick(["CHOMP!!", "GNASH!!", "CRUNCH!!"])); if (!calm.matches) el.animate([{ transform: "none" }, { transform: "scale(1.07) rotate(-1.5deg)", offset: .25 }, { transform: "scale(1.05) rotate(1.8deg)", offset: .5 }, { transform: "scale(1.07) rotate(-1.2deg)", offset: .7 }, { transform: "none" }], 520);
+    const [cx, cy, box] = centre(el), near = Math.hypot(hand[0] - cx, hand[1] - cy) < box.width * .7; bleed(...(near ? hand : [cx, cy])); setTimeout(() => { if (el.isConnected) { const [a, , q] = centre(el), top = centre(el)[1] - q.width * .26; say(a, top, pick(["told you.", "it was MY dinner.", "sorry. (not sorry)", "you taste salty"])); } }, 1700);
+  };
+  const bleed = (x, y) => {
+    all(".blood", c => c.remove()); const R = Math.min(330, Math.max(210, innerWidth * .3)), W = R * 2.3, H = R * 2.7, k = Math.min(2, devicePixelRatio || 1), c = document.createElement("canvas"), g = c.getContext("2d"), red = ["#c9271f", "#d5352a", "#b81d1a"], rnd = Math.random;
+    c.className = "blood"; c.setAttribute("aria-hidden", "true"); c.width = W * k; c.height = H * k; Object.assign(c.style, { width: W + "px", height: H + "px", left: x - W / 2 + "px", top: y - W / 2 + "px" }); document.body.append(c); const ink = Crayon.pen(g, { color: "#9f1613", w: 2.4, amp: 2.2 }), m = W / 2;
+    // splats: one big one under the finger, a crowd around it, and flicks flying outward. Some of them drip.
+    const blob = (bx, by, br, id) => { const n = Math.max(22, Math.round(br * 1.1)), p = [], arms = Array.from({ length: br > 50 ? 11 : 6 }, (_, i, N = br > 50 ? 11 : 6) => [(i + rnd() * .6) / N * 6.283, .12 + rnd() * rnd() * .75, br > 50 ? .1 + rnd() * .09 : .2 + rnd() * .12]); for (let i = 0; i < n; i++) { const a = i / n * 6.283; let q = .8; for (const [at, tall, wide] of arms) { const d = Math.abs((a - at + 9.425) % 6.283 - 3.1416); q += tall * Math.exp(-((d / wide) ** 2)); } p.push([bx + Math.cos(a) * br * q, by + Math.sin(a) * br * q]); } return { p, x: bx, y: by, r: br, id, fill: red[id % 3], drip: br > 15 && rnd() < .8 ? [0, 1, 2].slice(0, br > 50 ? 3 : 1 + (br > 28)).map(() => [(rnd() - .5) * br * 1.1, br * .5 + rnd() * R * .55, 4 + rnd() * Math.min(7, br * .12)]) : [], at: Math.hypot(bx - m, by - m) / R * 190 }; };
+    const spots = [blob(m, m, R * .3, 1)]; for (let i = 0; i < 24; i++) { const a = i * 2.4 + rnd() * .7, d = R * (.36 + .56 * Math.sqrt(i / 24)); spots.push(blob(m + Math.cos(a) * d, m + Math.sin(a) * d, R * (.05 + rnd() * rnd() * .15), i + 2)); }
+    const flick = Array.from({ length: 34 }, () => { const a = rnd() * 6.28, d = R * (.4 + rnd() * .68), l = 3 + rnd() * 13; return [m + Math.cos(a) * d, m + Math.sin(a) * d, m + Math.cos(a) * (d + l), m + Math.sin(a) * (d + l), 3 + rnd() * 5, d / R * 190]; });
+    const t0 = performance.now(), draw = t => {
+      g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = "round"; for (const [a, b, e, f, w, at] of flick) if (t > at) { g.strokeStyle = red[0]; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(e, f); g.stroke(); }
+      for (const s of spots) for (const [dx, long, w] of s.drip) { const u = Math.min(1, Math.max(0, (t - s.at - 160) / 1700)), l = s.r * .3 + long * (1 - (1 - u) ** 2); if (t < s.at) continue; g.strokeStyle = s.fill; g.lineWidth = w; g.beginPath(); g.moveTo(s.x + dx, s.y); g.lineTo(s.x + dx + Math.sin(l / 23 + s.id) * 1.6, s.y + l); g.stroke(); g.fillStyle = s.fill; g.beginPath(); g.ellipse(s.x + dx, s.y + l, w * .85, w * 1.25, 0, 0, 7); g.fill(); }
+      for (const s of spots) if (t > s.at) { const u = Math.min(1, (t - s.at) / 110), q = s.p.map(([a, b]) => [s.x + (a - s.x) * u, s.y + (b - s.y) * u]); ink.shape(q, s.id, { fill: s.fill }); if (s.r > 14) ink.line(ink.ell(s.x - s.r * .2, s.y - s.r * .2, s.r * .4, s.r * .32, 3.3, 4.6), s.id + 5, { w: 2.6, stroke: "#f08b7c" }); }
+      if (t > 1500) { const u = Math.min(1, (t - 1500) / 160), z = R / 290 * (1.5 - .5 * u); g.save(); g.translate(m, m); g.rotate(-.42); g.scale(z, z); ink.shape([[-52, -17], [-44, -21], [44, -21], [52, -17], [52, 17], [44, 21], [-44, 21], [-52, 17]], 71, { fill: "#f6d3a6", stroke: "#a8683a" }); ink.shape(ink.rect(-19, -20, 38, 40), 72, { fill: "#fff4e2", stroke: "#a8683a", w: 2 }); for (const a of [-42, -33, 33, 42]) for (const b of [-9, 1, 11]) { g.fillStyle = "#c98d58"; g.beginPath(); g.arc(a, b, 1.7, 0, 7); g.fill(); } ink.shape([[0, 10], [-10, -1], [-7, -9], [0, -4], [7, -9], [10, -1]], 73, { fill: "#dc624d", stroke: "#a31512", w: 1.6 }); g.restore(); }   // and a plaster, with love
+    };
+    if (calm.matches) draw(5000); else { const f = now => { if (!c.isConnected) return; draw(now - t0); if (now - t0 < 2100) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    c.animate([{ opacity: 1 }, { opacity: 1, offset: .76 }, { opacity: 0 }], 4200).onfinish = () => c.remove();
+  };
 
   // ----- "Miumiu!": every room gets covered with a cloth, and he is behind one of them -----
   let game = null; const call = document.querySelector(".call"), heard = document.querySelector("#heard");
@@ -104,7 +129,7 @@ function Play({ nut, heart }) {
   alive.forEach(el => {
     eyes.observe(el); const s = life(el); let px, py;
     el.addEventListener("click", () => poke(el));
-    el.addEventListener("pointermove", e => { if (e.pointerType === "touch" || s.out) return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; const t = performance.now(); if (eats(el, t)) { bite(el, x, y - r.width * .26, pick(GRR)); return; } if (s.pets % 4 === 0 && !sleeping(el, t)) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
+    el.addEventListener("pointermove", e => { if (e.pointerType === "touch" || s.out) return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; const t = performance.now(); if (eats(el, t)) { warn(el, x, y - r.width * .26, t); return; } if (s.pets % 4 === 0 && !sleeping(el, t)) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
     el.addEventListener("pointerleave", () => { px = py = undefined; s.petted = 0; });
   });
 
