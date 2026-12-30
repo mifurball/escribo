@@ -7,8 +7,8 @@
   <script>document.documentElement.classList.add("js"); if (location.hash === "#open") document.documentElement.classList.add("open");
     // the pencil only shows on aMiu's own devices: opening /desk/ once switches it on there
     try { if (/\/desk\/$/.test(location.pathname)) localStorage.setItem("amiu-desk", "1"); if (localStorage.getItem("amiu-desk")) document.documentElement.classList.add("mine"); } catch {}</script>
-  <link rel="icon" type="image/png" sizes="96x96" href="{{ '/icon.png' | relative_url }}">{% unless page.desk or page.lost %}
-  <link rel="apple-touch-icon" href="{{ '/icon-big.png' | relative_url }}">
+  <link rel="icon" type="image/png" sizes="96x96" href="{{ '/icon.png' | relative_url }}?v=2">{% unless page.desk or page.lost %}
+  <link rel="apple-touch-icon" href="{{ '/icon-big.png' | relative_url }}?v=2">
   {% include preview.html %}{% endunless %}{% if page.desk or page.lost %}
   <meta name="robots" content="noindex">{% endif %}{% if page.desk %}
   <meta name="apple-mobile-web-app-title" content="escribo">
