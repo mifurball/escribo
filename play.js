@@ -78,9 +78,9 @@ function Play({ nut, heart }) {
   const poke = el => { if (life(el).gone) return; if (!game && life(el).out) { visit(el); return; }
     if (game && el.dataset.scene) return peek(el);
     const s = life(el), now = performance.now(), [x, y, r] = centre(el), asleep = (mood[el.dataset.scene]?.shut || night()) && now > s.awake; s.hop = now;
-    if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("snore"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
-    if (eats(el, now)) { warn(el, x, y - r.width * .26, now); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; say(x, y - r.width * .26, pick(own)); return; }
-    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); fx("squeak"); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
+    if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("snore"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; fx("miu"); say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
+    if (eats(el, now)) { warn(el, x, y - r.width * .26, now); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; fx("miu"); say(x, y - r.width * .26, pick(own)); return; }
+    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } fx("miu"); if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
   };
   const bite = (el, x, y, text) => { fx(text ? "grr" : "munch"); say(x, y, text || pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
 
@@ -131,10 +131,10 @@ function Play({ nut, heart }) {
   function hide() {
     game = { el: pick(rooms), n: 0, over: false }; floors().find(f => f.includes(game.el)).forEach(el => life(el).out = el !== game.el); const kinds = Object.keys(FOUND);
     rooms.forEach((el, i) => { const s = life(el); s.busy = 1; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Lift the cloth in room " + (i + 1)); setTimeout(() => cloth(s, 1, 420, () => { s.hide = el === game?.el ? null : kinds[(i * 3 + Math.floor(Math.random() * 2)) % 5]; }), i * 45); });
-    label("where is he?"); const hint = document.querySelector(".hint"); if (hint) { hint.classList.add("on"); clearTimeout(hint.t); hint.t = setTimeout(() => hint.classList.remove("on"), 5000); } tell((hint ? hint.textContent + " " : "") + "Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); say(r.left + r.width / 2, r.top, "Miumiu!");
+    label("where is he?"); const hint = document.querySelector(".hint"); if (hint) { hint.classList.add("on"); clearTimeout(hint.t); hint.t = setTimeout(() => hint.classList.remove("on"), 5000); } tell((hint ? hint.textContent + " " : "") + "Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); fx("miu"); say(r.left + r.width / 2, r.top, "Miumiu!");
   }
   function clue() {
-    const r = call.getBoundingClientRect(), [x, y] = centre(game.el); say(r.left + r.width / 2, r.top, pick(["Miumiu!", "Miumiuuu!", "MIUMIU!"])); const i = rooms.indexOf(game.el) + 1;
+    const r = call.getBoundingClientRect(), [x, y] = centre(game.el); fx("miu"); say(r.left + r.width / 2, r.top, pick(["Miumiu!", "Miumiuuu!", "MIUMIU!"])); const i = rooms.indexOf(game.el) + 1;
     setTimeout(() => { if (!game || game.over) return; life(game.el).rustle = performance.now() + 1300; const up = y < 90, down = y > innerHeight - 60; say(x, up ? 120 : down ? innerHeight - 90 : y - 30, up ? "↑ chip!" : down ? "↓ chip!" : "chip!", true); tell("You hear him in room " + i); }, 650);
   }
   function peek(el) {
@@ -204,7 +204,7 @@ function Play({ nut, heart }) {
   const P = document.querySelector(".hero") && { el: document.createElement("canvas"), on: null, u: .5, x: 0, y: 0, mode: "sit", next: 0, t0: 0, dir: 1, step: 0, drawn: 0, left: [], hop: 0 };
   if (P) {
     P.S = innerWidth < 760 ? 23 : 33; P.w = P.S * 5.4; P.h = P.S * 3.6; const d = P.d = Math.min(2, devicePixelRatio || 1); P.el.className = "amiu"; P.el.width = P.w * d; P.el.height = P.h * d; P.el.style.width = P.w + "px"; P.el.style.height = P.h + "px"; P.el.setAttribute("aria-hidden", "true"); P.lane = document.createElement("div"); P.lane.className = "lane"; P.lane.append(P.el); main.append(P.lane);
-    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (P.flee || P.smell) return; if (Math.random() < .25 && !swarm && !heist && !calm.matches) return bolt(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
+    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (P.flee || P.smell) return; if (Math.random() < .25 && !swarm && !heist && !calm.matches) return bolt(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { fx("miu"); burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
   }
   const LEDGE = ".hero .word, .hero .cta, .hang, .room, .step, .week, .inside .more .cta";
   const ledges = () => [...document.querySelectorAll(LEDGE)].filter(e => { if (!e.offsetParent || (e.matches(".word") && e.offsetTop > document.querySelector(".word").offsetTop + 9)) return; const r = e.getBoundingClientRect(); return r.top > P.h * .75 && r.top < innerHeight - 40; });
