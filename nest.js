@@ -39,16 +39,15 @@ function Nest(canvas, photo) {
 
   function draw() {
     if (!W) return;
-    const k = Math.min(W / 4.1, H / 5.1), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = H * .5 + S * 2.04 + (still.matches ? 0 : Math.sin(bobT / 1300) * 3);
+    const k = Math.min(W / 4.1, H / 5.25), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = H * .5 + S * 2.12 + (still.matches ? 0 : Math.sin(bobT / 1300) * 3);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const p = pen(ctx, { boil: boil * 101, w: Math.max(2.5, S / 32), amp: Math.max(1.1, S / 72) }), lw = p.o.w;
     const seen = (t, k = -.06) => face(t) > k;
     const br = [...branches].sort((a, b) => face(a.t) - face(b.t));
 
-    // tail, curling up from behind
+    // a squirrel sitting on top
     const tc = Math.cos(rot + .5), tw = (Math.abs(tc) * .55 + .45) * (tc < 0 ? -1 : 1);
     const sway = still.matches ? 0 : Math.sin(bobT / 700) * .05;
-    p.tail(([x, y]) => [cx + S * .86 * (x * tw + sway * y * y * .5), cy - S * (HIGH - .12) * cp + S * .8 * y], 400);
     br.filter(b => face(b.t) < 0).forEach(b => branch(p, b));
 
     // tree trunk
@@ -66,6 +65,8 @@ function Nest(canvas, photo) {
       if (run.length > 2) p.line(run, 500 + i, { w: lw * g.w });
     });
     for (let i = 0; i < 11; i++) { const t = i * TAU / 11 + .28, y = MID - .55 + hash(i + 40) * 1.35; if (seen(t, .1) && !inHole(t, y) && !(Math.abs(t - Math.PI) < .85)) { const [x, yy] = at(t, y, .04); p.leaf(x, yy, S * .3 * (.55 + .45 * face(t)), -.6 + hash(i + 7) * 5, 700 + i * 3, i % 2 ? CREAM : "#f0b1a4"); } }
+
+    p.sitting(([x, y]) => [cx + S * 1.08 * (x + .22) * tw, cy - S * (HIGH - .05) * cp + S * 1.08 * y], 400, sway * .5);
 
     // picture pinned to the back
     let onTop;
@@ -98,9 +99,9 @@ function Nest(canvas, photo) {
       p.shape(ringed, 50, { fill: CREAM }); p.shape(hole, 51, { fill: "#d9735f" });
       ctx.save(); ctx.beginPath(); hole.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.clip();
       const peek = still.matches ? 0 : Math.max(0, Math.sin(bobT / 2600) - .82) * 1.6, tilt = still.matches ? 0 : Math.sin(bobT / 1900) * .05;
-      p.squirrel(([x, y]) => flat(.05)([(x * Math.cos(tilt) - y * Math.sin(tilt)) * .82, (y * Math.cos(tilt) + x * Math.sin(tilt)) * .82 + .1 + peek]), 60, !still.matches && bobT % 3700 < 150);
+      p.squirrel(([x, y]) => flat(.05)([(x * Math.cos(tilt) - y * Math.sin(tilt)) * .92, (y * Math.cos(tilt) + x * Math.sin(tilt)) * .92 + .06 + peek]), 60, !still.matches && bobT % 3700 < 150);
       ctx.restore();
-      for (const s of [-1, 1]) { p.shape(p.ell(s * .2, HR - .02, .095, .075).map(flat(.09)), 96 + s, { fill: "#f0b1a4", w: lw * .8 }); for (const f of [-.03, .03]) p.line([[s * .2 + f, HR], [s * .2 + f, HR + .05]].map(flat(.09)), 98 + s + f * 10, { w: lw * .5, amp: .3 }); }
+      for (const s of [-1, 1]) p.paw(([x, y]) => flat(.09)([s * .22 + x * 1.15, HR - .01 + y * 1.15]), 90 + s * 6);
     }
     // ribbon around the nest
     const BY = 1.42;

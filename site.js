@@ -25,7 +25,6 @@
     // the top of the open nest, with its owner
     roof(p, w, h) {
       const m = w / 2, B = h - 4, T = h * .4, rx = w * .485, u = w / 600;
-      p.tail(([x, y]) => [m + (x * 142 + 78) * u, T + 34 * u + y * 112 * u], 60);
       for (const [x, y, L, r, f] of [[.1, .7, 74, -2.5, 0], [.17, .57, 70, -2.0, 1], [.9, .7, 74, -.65, 1], [.83, .56, 70, -1.1, 0], [.3, .47, 62, -1.9, 0]]) p.leaf(w * x, h * y, L * u, r, 70 + x * 90, f ? CREAM : "#f0b1a4");
       const dome = p.ell(m, B, rx, B - T, Math.PI, TAU); p.shape(dome, 1, { fill: "#f8e9df", w: 4 });
       const { hash } = Crayon, cy = h * .73, r = 78 * u;
@@ -35,10 +34,10 @@
         if (q.some(([X, Y]) => Math.hypot(X - m, Y - cy) < r + 20 * u || Y > B - 5)) continue;
         p.line(p.bez(q[0], [q[1][0] - L * .2, q[1][1], q[1][0] + L * .2, q[1][1], ...q[2]]), 100 + i, { w: 1.7 + hash(i) * 1.3, amp: 1 });
       }
+      p.sitting(([x, y]) => [m + (x * 118 + 24) * u, T + 5 * u + y * 118 * u], 300);
       p.shape(p.ell(m, cy, r + 12 * u), 2, { fill: CREAM, w: 4 }); p.shape(p.ell(m, cy, r), 3, { fill: "#d9735f" });
-      p.ctx.save(); p.ctx.beginPath(); p.ctx.arc(m, cy, r, 0, TAU); p.ctx.clip(); p.squirrel(([x, y]) => [m + x * 126 * u, cy + 15 * u + y * 126 * u], 20); p.ctx.restore();
-      for (const s of [-1, 1]) p.shape(p.ell(m + s * 32 * u, cy + r - 2, 15 * u, 11 * u), 8 + s, { fill: "#f0b1a4", w: 3 });
-      p.acorn(m, cy + r - 8 * u, 16 * u, 0, 12);
+      p.ctx.save(); p.ctx.beginPath(); p.ctx.arc(m, cy, r, 0, TAU); p.ctx.clip(); p.squirrel(([x, y]) => [m + x * 138 * u, cy + 10 * u + y * 138 * u], 20); p.ctx.restore();
+      for (const s of [-1, 1]) p.paw(([x, y]) => [m + (s * 36 + x * 170) * u, cy + r - 3 * u + y * 170 * u], 8 + s * 6);
     },
     hull(p, w, h) {
       p.shape([[6, 3], [w - 6, 3], [w - 8, h * .5], [w - 5, h - 3], [6, h - 3], [8, h * .5]], 1, { fill: "#f5f2ea", w: 4, amp: 2.4 });
