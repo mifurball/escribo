@@ -153,7 +153,7 @@ const Sound = (() => {
   // The very first touch also wakes the sound, so it waits a moment for that
   const miu = (tries = 8) => { if (!MIU || !on || held) return; if (!heard() || !voice) { if (tries) setTimeout(() => miu(tries - 1), 200); return; }
     const now = ctx.currentTime, any = (a, z) => a + Math.random() * (z - a); if (now < spoke) return;
-    const rates = [1, ...Array.from({ length: 6 }, () => any(.94, 1.09))], long = rates.reduce((n, r) => n + voice.duration / r, 0), rest = Math.max(.3, any(6.3, 7) - long), breaths = rates.map(() => any(.2, 1.6) ** 2), all = breaths.slice(1).reduce((n, x) => n + x); let t = now + .02;
+    const rates = [1, ...Array.from({ length: 5 }, () => any(.96, 1.09))], long = rates.reduce((n, r) => n + voice.duration / r, 0), rest = Math.max(.3, any(6.5, 7) - long), breaths = rates.map(() => any(.2, 1.6) ** 2), all = breaths.slice(1).reduce((n, x) => n + x); let t = now + .02;
     rates.forEach((rate, i) => { if (i) t += rest * breaths[i] / all; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = voice; s.playbackRate.value = rate; g.gain.value = MIU_LOUD * (i ? any(.65, 1) : 1); s.connect(g); g.connect(b.out); s.start(t); t += voice.duration / rate; });
     spoke = t + .3; };
   const hold = yes => { if (held === yes) return; held = yes; if (yes) { hush(); setTimeout(show, 900); } else if (on && ctx) play(); };   // the radio asks for silence
