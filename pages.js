@@ -1,0 +1,23 @@
+/* Turns the pages without leaving the site, so the music never has to stop: it fetches the next page and swaps it in.
+   If anything goes wrong, the browser simply opens the page the ordinary way. */
+{
+  const root = document.documentElement, version = d => d.querySelector('script[src*="site.js"]')?.getAttribute("src"), mine = version(document), bare = u => u.origin + u.pathname + u.search;
+  let shown = bare(location), trip = 0; const spots = new Map(); let key = history.state?.key || "first"; history.scrollRestoration = "manual";
+  const turn = async (url, back) => {
+    const me = ++trip; try {
+      const r = await fetch(url.pathname + url.search); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw 0;
+      const d = new DOMParser().parseFromString(await r.text(), "text/html"); if (me !== trip) return; if (!d.querySelector("main") || version(d) !== mine) throw 0;   // the site has been updated: load it afresh
+      if (!back) { spots.set(key, scrollY); key = String(Math.random()); history.pushState({ key }, "", url.href); } else key = history.state?.key || "first";
+      shown = bare(url); root.classList.remove("night", "crickets"); root.classList.toggle("open", url.hash === "#open");
+      document.title = d.title; document.body.className = d.body.className; d.querySelectorAll("script").forEach(s => s.remove());
+      document.body.replaceChildren(...d.body.childNodes); drawSite(); Sound.show?.(); scrollTo(0, back ? spots.get(key) || 0 : 0);
+      const h = document.querySelector("main"); h.tabIndex = -1; h.style.outline = "none"; h.focus({ preventScroll: true });
+    } catch { if (me === trip) back ? location.reload() : location.assign(url.href); }
+  };
+  document.addEventListener("click", e => {
+    const a = e.target.closest?.("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute("download")) return;
+    const url = new URL(a.href); if (url.origin !== location.origin || bare(url) === shown || /\.(?!html$)[a-z0-9]+$/i.test(url.pathname) || !url.pathname.startsWith(new URL(mine, location).pathname.replace(/site\.js.*/, ""))) return;
+    e.preventDefault(); turn(url);
+  });
+  addEventListener("popstate", () => { if (bare(location) !== shown) { spots.set(key, scrollY); turn(new URL(location.href), true); } });
+}

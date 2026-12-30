@@ -110,7 +110,7 @@ function House(canvas, photo) {
       if (acc > Math.max(30, Math.min(90, cost * 2))) { acc = 0; const t = performance.now(); // slower devices draw fewer frames
         const b = still.matches ? 0 : Math.floor(now / 260) % 3; boil = b; if (!still.matches || drag || opening || Math.abs(vel) > 1e-5) { draw(); cost = cost * .8 + (performance.now() - t) * .2; if (!lite && cost > 20 && ++slow > 12) { lite = true; size(); } } }
     }
-    requestAnimationFrame(tick);
+    if (canvas.isConnected) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 
