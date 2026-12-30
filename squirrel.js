@@ -155,6 +155,18 @@ const Squirrel = (p, L = {}) => {
   // pulled-out stuffing: one lumpy cloud, then little curls
   const stuffing = (b, list, id, c, ink) => { for (const k of [1, 0]) list.forEach(([x, y, r], i) => sh(b, ell(x, y, k ? r : r - 1.6, k ? r * .84 : r * .84 - 1.6, 0, TAU, i), id + i, typeof c === "string" ? c : c[i % c.length], k ? { w: w(1.3) } : { stroke: null })); list.forEach(([x, y, r], i) => { for (let j = 0; j < 4; j++) { const X = x + (hash(id + i * 4 + j) - .5) * r * 1.3, Y = y + (hash(id + i * 4 + j + .5) - .3) * r; ln(b, bez([X, Y], [X + 3, Y - 8, X + 13, Y - 7, X + 11, Y + 2]), id + 40 + i * 4 + j, { w: w(.35), stroke: ink }); } }); };
 
+  const shelves = b => { box(b, 40, 166, 420, 216, 1, WOOD); box(b, 58, 184, 384, 84, 2, "#7d5646"); box(b, 58, 286, 384, 96, 3, "#7d5646"); for (const y of [268, 380]) for (let i = 0, x = 66; x < 414; i++) { const W = 16 + hash(i + y) * 14, h = 50 + hash(i + y + .5) * 24; if (hash(i * 3 + y) > .12) box(b, x, y - h, W, h, 10 + i + y, [PLUM, "#f2bd4a", "#e58a79", BLUE, LIME, CREAM][Math.floor(hash(i + y + .2) * 6)], { w: w(.6) }); x += W + 2; } };
+  // the round mesh bed that hangs above the curtains
+  const hoop = (b, inside) => {
+    ln(b, bez([330, -10], [326, 6, 330, 20, 334, 34]), 1, { w: w(1.2) }); sh(b, ell(296, 130, 128, 112), 2, "#e9eef2"); ln(b, ell(296, 130, 128, 112), 3, { stroke: "#77757c", w: w(3) }); const c = ell(330, 200, 146, 140); sh(b, c, 4, "#f4f3ee"); clip(c.map(b), inside);
+    clip(c.map(b), () => { for (let i = -22; i < 24; i++) { hair(b([330 + i * 14 - 150, 50]), b([330 + i * 14 + 150, 350]), "#b9bcc2", .32); hair(b([330 + i * 14 + 150, 50]), b([330 + i * 14 - 150, 350]), "#b9bcc2", .32); } }); ln(b, [...c, c[0]], 90, { stroke: "#77757c", w: w(3.4) }); ln(b, bez([420, 74], [432, 84, 440, 92, 448, 104]), 91, { w: w(1.6) });
+    curtain(b, -6, 206, 5, 60, 110);
+  };
+  // a strip of toilet paper along a line, with its perforations
+  const strip = (b, q, hw, id) => { const N = q.length - 1, nor = i => { const a = q[Math.max(0, i - 1)], c = q[Math.min(N, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [-(c[1] - a[1]) / l * hw, (c[0] - a[0]) / l * hw]; }, A = q.map((c, i) => { const [x, y] = nor(i); return [c[0] + x, c[1] + y]; }), B = q.map((c, i) => { const [x, y] = nor(i); return [c[0] - x, c[1] - y]; }); sh(b, [...A, ...B.slice().reverse()], id, CREAM, { w: w(.7) }); for (let i = 5; i < N - 1; i += 5) ln(b, [A[i], B[i]], id + i, { w: w(.35), stroke: "#d9a79a" }); };
+  // a heap of it, n = how much he has brought home so far, 0 to 1
+  const heap = (b, x, y, W, H, n, id) => { if (n < .04) return; const k = Math.sqrt(n); for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, X = x + u * W * k * .8, h = H * k * (1 - u * u * .6), a = (hash(id + i) - .5) * 1.6; strip(b, bez([X - W * .26 * k, y - 2], [X - W * .24 * k + a * 8, y - h * 1.1, X + W * .2 * k, y - h * 1.35 + a * 8, X + W * .27 * k, y - h * .2]), 10, id + i * 40); } };
+
   const scenes = {
     // napping along the curtain rail
     rail(b) { ln(b, [[4, 150], [496, 150]], 1, { w: w(2.4) }); for (const x of [6, 494]) sh(b, ell(x, 150, 11), 3 + x, "#f4d28c"); lying(S(b, 288, 142, 118), 30); curtain(b, 12, 476, 11, 134, 100); },
@@ -180,7 +192,7 @@ const Squirrel = (p, L = {}) => {
       sh(b, [[250, 190], [430, 176], [446, 232], [262, 250]], 4, "#5d6068"); sh(b, [[276, 168], [408, 158], [424, 212], [286, 226]], 5, "#f2bd4a"); sh(b, [[286, 226], [424, 212], [426, 226], [288, 240]], 6, CREAM, { w: w(.7) }); sh(b, [[276, 168], [316, 165], [327, 222], [286, 226]], 7, "#6f7fc4", { w: w(.7) }); for (const y of [0, 14, 28]) ln(b, [[336, 182 + y], [394 - y, 177 + y]], 8 + y, { w: w(.7) });
       sh(b, bez([60, 196], [50, 170, 160, 160, 170, 186], [180, 222, 170, 236, 110, 238], [60, 238, 54, 222, 60, 196]), 40, CREAM); 
       box(b, 6, 256, 488, 44, 41, WOOD); grain(b, 10, 258, 480, 40, 42, 4); box(b, 22, 300, 456, 62, 50, "#cf9468"); for (const x of [40, 190, 340]) box(b, x, 312, 122, 38, 51 + x, WOOD, { w: w(.7) });
-      flat(S(b, 262, 274, 116, 0), 60);
+      if (!L.gone) flat(S(b, 262, 274, 116, 0), 60);
     },
     // draped over the arm of the desk chair
     armrest(b) {
@@ -298,7 +310,7 @@ const Squirrel = (p, L = {}) => {
     // on top of the door, where nobody can reach him
     door(b) { box(b, 108, 132, 284, 250, 1, WOOD); grain(b, 112, 136, 270, 230, 2, 5); for (const x of [148, 262]) for (const [y, h] of [[172, 84], [272, 120]]) box(b, x, y, 90, h, 3 + x + y, "#cf9468", { w: w(.7) }); sh(b, ell(362, 268, 12), 5, "#f4d28c"); lying(S(b, 262, 128, 118), 20, { tail: [[-1.0, -.24], [-1.4, -.24, -1.62, .1, -1.6, .5], [-1.58, .8, -1.46, 1.0, -1.3, 1.1]] }); },
     // on top of the books
-    bookcase(b) { box(b, 40, 166, 420, 216, 1, WOOD); box(b, 58, 184, 384, 84, 2, "#7d5646"); box(b, 58, 286, 384, 96, 3, "#7d5646"); for (const y of [268, 380]) for (let i = 0, x = 66; x < 414; i++) { const W = 16 + hash(i + y) * 14, h = 50 + hash(i + y + .5) * 24; if (hash(i * 3 + y) > .12) box(b, x, y - h, W, h, 10 + i + y, [PLUM, "#f2bd4a", "#e58a79", BLUE, LIME, CREAM][Math.floor(hash(i + y + .2) * 6)], { w: w(.6) }); x += W + 2; } facing(S(b, 236, 164, 108), 200); },
+    bookcase(b) { shelves(b); facing(S(b, 236, 164, 108), 200); },
     // asleep beside you while you work
     desk(b) {
       sh(b, [[-10, 262], [510, 262], [510, 376], [-10, 376]], 1, WOOD); grain(b, 10, 276, 480, 90, 2, 4); sh(b, [[24, 96], [206, 84], [222, 244], [46, 254]], 6, "#6d6a75"); sh(b, [[40, 110], [194, 100], [207, 230], [58, 238]], 7, "#dcecf0", { w: w(.7) }); for (let i = 0; i < 6; i++) ln(b, [[66 + i * 2, 132 + i * 15], [66 + i * 2 + 50 + hash(i) * 66, 128 + i * 15]], 8 + i, { w: w(.6), stroke: "#7f8db5" });
@@ -335,11 +347,7 @@ const Squirrel = (p, L = {}) => {
       curtain(b, 8, 144, 4, 6, 110); paw(S(b, 152, 214, 130, .9), 170);
     },
     // in the hanging basket, on top of the curtains
-    basket(b) {
-      ln(b, bez([330, -10], [326, 6, 330, 20, 334, 34]), 1, { w: w(1.2) }); sh(b, ell(296, 130, 128, 112), 2, "#e9eef2"); ln(b, ell(296, 130, 128, 112), 3, { stroke: "#77757c", w: w(3) }); const c = ell(330, 200, 146, 140); sh(b, c, 4, "#f4f3ee"); clip(c.map(b), () => { loaf(S(b, 326, 244, 138, -.05), 10); });
-      clip(c.map(b), () => { for (let i = -22; i < 24; i++) { hair(b([330 + i * 14 - 150, 50]), b([330 + i * 14 + 150, 350]), "#b9bcc2", .32); hair(b([330 + i * 14 + 150, 50]), b([330 + i * 14 - 150, 350]), "#b9bcc2", .32); } }); ln(b, [...c, c[0]], 90, { stroke: "#77757c", w: w(3.4) }); ln(b, bez([420, 74], [432, 84, 440, 92, 448, 104]), 91, { w: w(1.6) });
-      curtain(b, -6, 206, 5, 60, 110);
-    },
+    basket(b) { hoop(b, () => loaf(S(b, 326, 244, 138, -.05), 10)); },
     // headfirst down the backpack
     backpack(b) {
       sh(b, bez([60, 376], [40, 240, 50, 90, 110, 30], [180, -6, 330, -6, 396, 30], [456, 90, 466, 240, 446, 376]), 1, "#77707c"); sh(b, bez([112, 376], [100, 260, 110, 130, 150, 76], [200, 50, 310, 50, 356, 76], [396, 130, 406, 260, 394, 376]), 2, "#5f5b66"); clip(bez([112, 376], [100, 260, 110, 130, 150, 76], [200, 50, 310, 50, 356, 76], [396, 130, 406, 260, 394, 376]).map(b), () => { for (let y = 60; y < 376; y += 13) for (let x = 104 + (y % 2) * 7; x < 400; x += 14) hair(b([x, y]), b([x + 3, y + 1]), "#8f8a98", .9); });
@@ -423,6 +431,16 @@ const Squirrel = (p, L = {}) => {
       for (const x of [98, 112, 126, 140]) sh(b, ell(x, top(x) + 22, 7, 12, 0, TAU, .2), 240 + x, SKIN, { w: w(.6) });
       const P = [104, 420], run_ = (a, z, u) => { const x = a + (z - a) * u; run(S(b, x, top(x) + 3, 62, 0, z > a ? 1 : -1), 300, Math.abs(z - a) * u / 105); }, sit = x => facing(S(b, x, top(x) + 3, 70), 300);
       if (q < W) run_(P[0], P[1], q / W); else if (q < W + 900) sit(P[1]); else if (q < W * 2 + 900) run_(P[1], P[0] + 60, (q - W - 900) / W); else if (q < W * 2 + 2300) sit(P[0] + 60); else if (q < W * 2 + 2900) run_(P[0] + 60, 226, (q - W * 2 - 2300) / 600); else lying(S(b, 232, top(224) + 2, 68), 300, { shut: !(L.puff > .2), tongue: 0 });
+    },
+    // where the toilet paper went: a nest on top of the bookshelf
+    shelfnest(b) {
+      const n = L.nest ?? 1; shelves(b); heap(b, 250, 168, 108, 92, n, 500); if (!L.gone) loaf(S(b, 250, 98, 96), 10); heap(b, 250, 172, 124, 30, n, 1000);
+      if (n > .5) { strip(b, bez([150, 158], [120, 170, 128, 210, 116, 240], [108, 264, 126, 280, 118, 310 - (1 - n) * 100]), 10, 1500); strip(b, bez([352, 160], [382, 176, 366, 200, 378, 236 - (1 - n) * 60]), 10, 1560); }
+    },
+    // ...or in his bed, hung up above the curtains
+    hangnest(b) {
+      const n = L.nest ?? 1; hoop(b, () => { heap(b, 330, 318, 126, 130, n, 500); if (!L.gone) loaf(S(b, 330, 232, 112, -.05), 10); heap(b, 330, 344, 140, 76, n, 1000); });
+      if (n > .5) strip(b, bez([392, 306], [420, 318, 440, 300, 446, 330], [450, 350, 436, 356, 442, 376]), 10, 1500);
     }
   };
   // who is asleep, and who has his tongue out, until something happens

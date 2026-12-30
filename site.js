@@ -14,6 +14,7 @@
   const draws = {
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
     snack(p, w, h, el) { const all = Object.keys(SNACKS); Things(p)[el.dataset.snack || all[el.dataset.n % all.length]](w / 2, h * .52, w * .4, 0, 5); },
+    tp(p, w, h) { Things(p).roll(w * .44, h * .52, w * .42, 0, 5); },
     ears(p, w, h) { p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, h * .8); p.ctx.clip(); p.o.w = 2.6; Squirrel(p).face(([x, y]) => [w / 2 + x * w * .8, h * .72 + y * w * .8], 5); p.ctx.restore(); },
     // sun and moon, the bowl of nuts, and the stars that come out at night
     sun(p, w, h) { const m = w / 2; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, r = i % 2 ? .47 : .43; p.line([[m + Math.cos(a) * w * .33, m + Math.sin(a) * w * .33], [m + Math.cos(a) * w * r, m + Math.sin(a) * w * r]], i, { w: 3 }); } p.shape(p.ell(m, m, w * .26), 20, { fill: "#f7d27a", w: 3 }); for (const s of [-1, 1]) { p.shape(p.ell(m + s * w * .09, m - w * .03, w * .02), 21 + s, { fill: color, w: 1 }); p.shape(p.ell(m + s * w * .15, m + w * .05, w * .035, w * .025), 25 + s, { fill: "#f2a093", stroke: null }); } p.line(p.bez([m - w * .06, m + w * .05], [m - w * .03, m + w * .1, m + w * .03, m + w * .1, m + w * .06, m + w * .05]), 30, { w: 2.2 }); },
