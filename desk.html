@@ -13,5 +13,27 @@ desk: true
         <a href="{{ desk }}/collection/writings" target="_blank" rel="noopener">all my stories</a>
         <a href="{{ desk }}/collection/poems" target="_blank" rel="noopener">all my poems</a>
       </div>
+      {% if site.goatcounter and site.goatcounter != "" %}{% assign goat = "https://" | append: site.goatcounter | append: ".goatcounter.com" %}<section class="readers" data-site="{{ goat }}" aria-label="My readers">
+        <h2>my readers</h2>
+        <p class="note" role="status"></p>
+        <form class="ask" hidden>
+          <p>To see your numbers here, make a reading key in <a href="{{ goat }}/user/api" target="_blank" rel="noopener">GoatCounter</a> and paste it once.</p>
+          <input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your reading key" placeholder="paste the key">
+          <button type="submit">show my numbers</button>
+        </form>
+        <div class="numbers" hidden>
+          <p class="when"><button type="button" data-days="7" aria-pressed="true">7 days</button><button type="button" data-days="30" aria-pressed="false">30 days</button><button type="button" data-days="90" aria-pressed="false">90 days</button></p>
+          <p class="sum" aria-live="polite"></p><p class="which"></p>
+          <canvas class="days" role="img"></canvas>
+          <h3>read the most <small>tap one to see its days</small></h3><ul class="read-most"></ul>
+          <h3>came from</h3><ul class="came-from"></ul>
+          <h3>reading from</h3><ul class="places"></ul>
+          <h3>phones and computers</h3><ul class="systems"></ul>
+          <h3>browsers</h3><ul class="browsers"></ul>
+          <h3>screens</h3><ul class="sizes"></ul>
+          <h3>languages</h3><ul class="languages"></ul>
+          <p class="more"><a href="{{ goat }}" target="_blank" rel="noopener">open GoatCounter</a><button class="forget" type="button">forget the key here</button></p>
+        </div>
+      </section>{% endif %}
       <button class="put-away" type="button">put the pencil away on this device</button>
     </div>

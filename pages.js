@@ -9,6 +9,7 @@
   if (visit && !root.classList.contains("mine")) { window.goatcounter = { no_onload: true }; const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = visit; s.onload = () => waiting.splice(0).forEach(v => goatcounter.count(v)); document.head.append(s); }
   count();
   const turn = async (url, back) => {
+    if (/\/desk\/$/.test(url.pathname)) return back ? location.reload() : location.assign(url.href);   // the desk brings its own script
     const me = ++trip; try {
       const r = await fetch(url.pathname + url.search, { cache: "no-cache" }); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw 0;
       const d = new DOMParser().parseFromString(await r.text(), "text/html"); if (me !== trip) return; if (!d.querySelector("main") || version(d) !== mine) throw 0;   // the site has been updated: load it afresh

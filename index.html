@@ -56,6 +56,7 @@ home: true
           <p>{{ home.week_caption | escape }}</p>
         </div>
       </div>
+      {% if site.goatcounter and site.goatcounter != "" %}<p class="visits" data-from="https://{{ site.goatcounter }}.goatcounter.com/counter/TOTAL.json" data-after="100" hidden><canvas data-draw="ticket" aria-hidden="true"></canvas><span></span></p>{% endif %}
       <button class="call" type="button"><canvas data-draw="ears" aria-hidden="true"></canvas><span>Miumiu!</span></button>
       {% if site.data.lines.game %}<p class="hint" aria-hidden="true">{{ site.data.lines.game | escape }}</p>{% endif %}
       <p class="unseen" id="heard" aria-live="polite"></p>

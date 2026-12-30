@@ -13,6 +13,7 @@ const drawSite = () => {
   const draws = {
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
     snack(p, w, h, el) { const all = Object.keys(SNACKS); Things(p)[el.dataset.snack || all[el.dataset.n % all.length]](w / 2, h * .52, w * .4, 0, 5); },
+    ticket(p, w, h) { p.o.w = 3; const r = 9, m = h / 2; p.shape(p.bez([6, 6], [w * .3, 4, w * .7, 7, w - 6, 5], [w - 5, m - r, w - 5, m - r, w - 5, m - r], [w - 5 - r * 1.3, m - r * .6, w - 5 - r * 1.3, m + r * .6, w - 5, m + r], [w - 5, h - 6, w - 5, h - 6, w - 6, h - 6], [w * .7, h - 4, w * .3, h - 7, 6, h - 5], [5, m + r, 5, m + r, 5, m + r], [5 + r * 1.3, m + r * .6, 5 + r * 1.3, m - r * .6, 5, m - r], [6, 6, 6, 6, 6, 6]), 1, { fill: "#fdf3dc" }); Things(p).nut(38, m, 13, -.2, 20); },
     pencil(p, w, h) { const q = (x, y) => [w * .5 + (x * .72 - y * .69) * w, h * .5 + (x * .69 + y * .72) * w], s = l => l.map(a => q(...a)); p.o.w = 2.1; p.shape(s([[-.4, -.1], [.24, -.1], [.24, .1], [-.4, .1]]), 1, { fill: "#f4d28c" }); p.line(s([[-.38, 0], [.22, 0]]), 2, { w: 1.6 }); p.shape(s([[-.52, -.09], [-.4, -.1], [-.4, .1], [-.52, .09]]), 3, { fill: "#e58a79" }); p.shape(s([[.24, -.1], [.46, 0], [.24, .1]]), 4, { fill: "#fdf3dc" }); p.shape(s([[.37, -.04], [.47, 0], [.37, .04]]), 5, { fill: color, w: 1.6 }); },
     crate(p, w, h) { Things(p).crate(w * .5, h * .5, w * .44, 0, 5); },
     tp(p, w, h) { Things(p).roll(w * .44, h * .52, w * .42, 0, 5); },
@@ -127,6 +128,10 @@ const drawSite = () => {
   };
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
+
+  // how many visits so far, once there are more than a hundred (GoatCounter keeps the total up to four hours old)
+  const vis = document.querySelector(".visits");
+  if (vis) fetch(vis.dataset.from, { credentials: "omit" }).then(r => r.ok ? r.json() : 0).then(d => { const n = +String(d.count || "").replace(/\D/g, ""); if (n > +vis.dataset.after) { vis.querySelector("span").textContent = n.toLocaleString("en") + " visits"; vis.hidden = false; } }).catch(() => {});
 
   // the cupboard on the about page: it stands ajar, and a tap opens or shuts it
   const cup = document.querySelector(".cupboard");
