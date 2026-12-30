@@ -1,10 +1,8 @@
-{%- comment -%} The piece's own picture, or a stand-in when it has none. {%- endcomment -%}
+{%- comment -%} The piece's own picture, or one of twelve squirrel drawings when it has none. {%- endcomment -%}
 {%- assign src = include.post.picture -%}
 {%- if src == nil or src == "" -%}
-  {%- case include.post.kind -%}
-    {%- when "Poem" -%}{%- assign src = "/art/crayon-sleep.png" -%}
-    {%- when "Notebook" -%}{%- assign src = "/art/crayon-acorn.png" -%}
-    {%- else -%}{%- assign src = "/art/crayon-hollow.png" -%}
-  {%- endcase -%}
+  {%- assign names = "shelf,lap,dinner,hello,blanket,tube,rail,jumper,curtains,bed,wardrobe,armrest" | split: "," -%}
+  {%- assign n = include.post.date | date: "%j" | plus: 0 | modulo: 12 -%}
+  {%- assign src = "/art/squirrel-" | append: names[n] | append: ".png" -%}
 {%- endif -%}
 {{- src | relative_url | escape -}}

@@ -3,34 +3,43 @@ layout: default
 home: true
 ---
 {%- assign home = site.data.home -%}
+{%- assign year = home.goal_year | append: "" -%}
+{%- assign goal = home.goal | default: 250 | plus: 0 -%}
+{%- assign done = 0 -%}
+{%- for post in site.posts -%}{%- assign y = post.date | date: "%Y" -%}{%- if y == year -%}{%- assign done = done | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign rooms = "rail:napping along the curtain rail|tube:looking out of a paper roll on top of the fridge|hello:saying hello, very close|wardrobe:climbing out of the jumpers in the wardrobe|bed:stretched out on the bed beside a book|shelf:sitting on the shelf above a vase|dinner:eating a squash|blanket:asleep in a ball on a blue blanket|curtains:peeping over the curtains|jumper:sitting in a jumper in a green bag|armrest:asleep on the arm of the desk chair|lap:being petted on a lap" | split: "|" %}
     <section class="hero">
       <h1>{% if site.title == "aMiu" %}<canvas data-draw="name" aria-hidden="true"></canvas><span>aMiu</span>{% else %}{{ site.title | escape }}{% endif %}</h1>
       <p class="tagline">{{ home.tagline | escape }}</p>
-      <canvas class="nest"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn squirrel's nest of dry leaves and twigs, held in the branches of an old tree and slowly turning. A squirrel looks out of it and another sits on top"></canvas>
-      <a class="cta" href="#open">open it →<canvas data-draw="wave" aria-hidden="true"></canvas></a>
-      <canvas class="bit" data-draw="leaf" style="left:13%;top:24%;width:58px;height:50px" aria-hidden="true"></canvas>
-      <canvas class="bit far" data-draw="leaf" style="left:23%;top:66%;width:43px;height:38px" aria-hidden="true"></canvas>
-      <canvas class="bit" data-draw="leaf" style="right:13%;top:32%;width:51px;height:44px;transform:scaleX(-1)" aria-hidden="true"></canvas>
-      <canvas class="bit far" data-draw="acorn" style="right:22%;top:72%;width:44px;height:50px" aria-hidden="true"></canvas>
+      <canvas class="house"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn crooked little house, slowly turning. A squirrel looks out over the half door and another naps on the roof"></canvas>
+      <a class="cta" href="#open">come in →<canvas data-draw="wave" aria-hidden="true"></canvas></a>
+      <canvas class="bit" data-draw="yarn" style="left:12%;top:26%;width:62px;height:62px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="mug" style="left:21%;top:68%;width:52px;height:56px" aria-hidden="true"></canvas>
+      <canvas class="bit" data-draw="key" style="right:12%;top:30%;width:64px;height:42px;transform:rotate(-24deg)" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="nut" style="right:21%;top:70%;width:46px;height:54px" aria-hidden="true"></canvas>
     </section>
 
     <section class="inside" aria-label="Writings">
-      <div class="den">
-        <canvas class="tree" data-draw="tree" aria-hidden="true"></canvas>
-        <canvas class="family" data-draw="family" aria-hidden="true"></canvas>
-        <div class="bowl">
-          <canvas data-draw="bowl" aria-hidden="true"></canvas>
-          <div class="pieces">
-            {% for post in site.posts limit: 12 %}{% include piece.html post=post i=forloop.index0 %}{% endfor %}
-          </div>
-          {% if site.posts.size > 12 %}<p class="more"><a class="cta" href="{{ '/writings.html' | relative_url }}">all writings →<canvas data-draw="wave" aria-hidden="true"></canvas></a></p>{% endif %}
+      <div class="home">
+        <div class="attic">
+          <canvas class="roof" data-draw="roof" aria-hidden="true"></canvas>
+          {% if year != "" %}<canvas class="jar" data-draw="jar" data-n="{{ done }}" data-goal="{{ goal }}" aria-hidden="true"></canvas>
+          <p>{% if done == 0 %}a jar for {{ goal }} entries in {{ year }}{% elsif done >= goal %}the {{ year }} jar is full: {{ done }} entries!{% else %}{{ done }} of {{ goal }} entries in {{ year }}{% endif %}</p>{% endif %}
         </div>
-        <div class="foot"></div>
+        <div class="rooms">
+          {% for room in rooms %}{% assign r = room | split: ":" %}{% assign post = site.posts[forloop.index0] %}<div class="room">
+            <canvas data-draw="room" data-scene="{{ r[0] }}" data-i="{{ forloop.index0 }}" role="img" aria-label="The squirrel, {{ r[1] }}"></canvas>
+            {% if post %}{% include piece.html post=post i=forloop.index0 %}{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <canvas class="step" data-draw="step" aria-hidden="true"></canvas>
+        {% if site.posts.size > 12 %}<p class="more"><a class="cta" href="{{ '/writings.html' | relative_url }}">all {{ site.posts.size }} writings →<canvas data-draw="wave" aria-hidden="true"></canvas></a></p>{% endif %}
       </div>
 
       <div class="week">
         <canvas data-draw="sheet" aria-hidden="true"></canvas>
-        <img src="{{ home.week_picture | default: '/art/crayon-walnuts.png' | relative_url }}" alt="{{ home.week_description | escape }}">
+        <img src="{{ home.week_picture | default: '/art/squirrel-rail.png' | relative_url }}" alt="{{ home.week_description | escape }}">
         <div>
           <h2>picture of the week</h2>
           <p>{{ home.week_caption | escape }}</p>

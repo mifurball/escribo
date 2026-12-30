@@ -1,9 +1,18 @@
-/* Draws the tree, the nest and the nuts that hold your writing, and opens the nest. */
+/* Draws the rooms and the frames that hold your writing, and opens the house. */
 {
-  const { pen, BARK, CREAM, RED, INK, TAU } = Crayon;
+  const { pen, hash, CREAM, RED, INK, TAU } = Crayon;
   const root = document.documentElement;
   const dark = document.body.classList.contains("page");
   const color = dark ? INK : RED;
+
+  const TILE = ["#e58a79", "#f0b1a4", "#e9a08f", "#dc7a6a"];
+  const heart = (p, x, y, r) => p.bez([x, y + r], [x - r * 2, y - r * .3, x - r * .9, y - r * 1.7, x, y - r * .5], [x + r * .9, y - r * 1.7, x + r * 2, y - r * .3, x, y + r]);
+  // an acorn, r = half its width
+  const nut = (p, x, y, r, rot, id, z) => {
+    const c = Math.cos(rot), s = Math.sin(rot), m = q => q.map(([a, b]) => [x + (a * c - b * s) * r, y + (a * s + b * c) * r]), k = { w: z || Math.max(1.6, r * .16), amp: Math.min(1, r * .06) };
+    if (!z) p.line(m([[0, -.7], [.12, -1.25]]), id, { ...k, w: k.w * 1.5 });
+    p.shape(m(p.bez([-.72, -.2], [-.76, .5, -.3, .9, 0, 1.15], [.3, .9, .76, .5, .72, -.2])), id + 1, { fill: "#e9b57f", ...k }); p.shape(m(p.bez([-.92, -.15], [-.95, -.7, -.4, -.86, 0, -.86], [.4, -.86, .95, -.7, .92, -.15], [.4, 0, -.4, 0, -.92, -.15])), id + 2, { fill: "#c07c57", ...k });
+  };
 
   // ----- drawings, chosen with data-draw="name" -----
   const draws = {
@@ -18,104 +27,67 @@
       L(6, [280, 60], [268, 60, 272, 42, 285, 51], [292, 66, 280, 101, 304, 101], [324, 100, 331, 72, 331, 50]); L(7, [331, 50], [330, 76, 328, 101, 345, 101], [360, 100, 358, 84, 347, 87]);
     },
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
-    leaf(p, w, h) { p.birch(w * .2, h * .76, w * .72, -.65, +(w * 7).toFixed(), w % 2 ? "#e8a07f" : "#f4d28c"); },
-    acorn(p, w, h) { p.acorn(w / 2, h * .5, w * .32, .3, 5); },
-    // the tree that holds the open nest: two limbs that grow up both sides, roots, and a hollow with a sleeper
-    tree(p, w, h, el) {
-      const sw = el.parentElement.offsetWidth, m = w / 2, fh = el.parentElement.querySelector(".foot").offsetHeight, yb = h - fh, u = sw / 640, G = h - 50 * u; p.o.w = Math.max(1.8, 3.2 * u);
-      const grow = q => p.bez(q[0], ...q.slice(1).map((b, i) => { const a = q[i], z = q[i + 2] || b, y = q[i - 1] || a; return [a[0] + (b[0] - y[0]) / 6, a[1] + (b[1] - y[1]) / 6, b[0] - (z[0] - a[0]) / 6, b[1] - (z[1] - a[1]) / 6, ...b]; }));
-      const top = 150 * u, rise = Math.max(3, Math.round((yb - top) / (230 * u)));
-      for (const s of [-1, 1]) {
-        const X = x => m + s * x * u, side = [];
-        for (let i = 1; i <= rise; i++) side.push([X(352 + (hash(i + s) - .5) * 26 - (i === rise ? 46 : 0)), yb - 150 * u - (yb - 150 * u - top) * i / rise]);
-        const c = grow([[X(62), G], [X(56), h - fh * .5], [X(118), yb + 34 * u], [X(270), yb - 42 * u], [X(346), yb - 170 * u], ...side]), n = c.length - 1;
-        // twigs first, so the limb covers where they start
-        for (let i = 0; i < rise * 2; i++) {
-          const [x, y] = c[Math.round(n * (.46 + .52 * i / (rise * 2 - 1)))], out = i % 3 === 2 ? -1 : 1, a = -Math.PI / 2 + s * out * (.7 + hash(i + .2) * .6), L = (70 + hash(i + s) * 60) * u, e = [x + Math.cos(a) * L, y + Math.sin(a) * L];
-          p.line(p.bez([x, y], [x + (e[0] - x) * .25, y + (e[1] - y) * .5, x + (e[0] - x) * .7, y + (e[1] - y) * .7, ...e]), 600 + i * 7 + s, { w: 5 * u + 1 });
-          for (const [k, t] of [[1.1, .45], [-1.1, .6], [.9, .8], [0, 1]]) p.birch(x + (e[0] - x) * t, y + (e[1] - y) * t, (44 + hash(i + k) * 22) * u, a + k, 700 + i * 31 + t * 20 + s * 9, AUTUMN[(i + Math.round(t * 10)) % 5]);
-        }
-        p.limb(c, t => (62 * (1 - t) ** 1.5 + 9) * u, 20 + s * 9, { bark: 1.35 });
-        const [x, y] = c[n]; for (const k of [-.9, -.3, .35, .95]) p.birch(x, y, 62 * u, -Math.PI / 2 - s * .5 + k, 900 + k * 20 + s, AUTUMN[Math.round(k * 5 + 9) % 5]);
-      }
-      // roots
-      for (const [x, d, i] of [[-40, -270, 0], [-46, -180, 1], [40, 280, 2], [46, 190, 3], [-26, -58, 4], [30, 70, 5]]) p.limb(p.bez([m + x * u, G - 84 * u], [m + (x + d * .12) * u, G - 20 * u, m + (x + d * .5) * u, G - 34 * u, m + (x + d) * u, G + 8 * u]), t => (36 * (1 - t) + 5) * u, 60 + i * 11, { ends: 2, bark: 1.2 });
-      p.shape(p.rect(m - 62 * u, yb - 30 * u, 124 * u, fh * .84), 9, { fill: BARK, stroke: null });
-      p.barkOn((a, b) => [m + b * 84 * u, h - fh * .4 + a * fh * .3], 230, 34, .3, null, .5);
-      p.barkOn((a, b) => [m + b * 66 * u, yb - 10 * u + a * fh * .34], 270, 26, .45, null, .5);
-      p.hollow(m, h - fh * .46, 74 * u, 58 * u, 140, () => p.sleeping(([x, y]) => [m + 6 * u + x * 68 * u, h - fh * .46 + 22 * u + y * 62 * u], 160));
-      // the ground
-      const tuft = (x, y, i) => { for (const d of [-1, 0, 1]) p.line([[x + d * 5 * u, y], [x + d * 13 * u, y - (d ? 17 : 26) * u]], i + d, { w: 2.6, amp: .8 }); };
-      [-300, -205, -92, 8, 112, 214, 318].forEach((x, i) => tuft(m + x * u, G + (8 + i % 3 * 6) * u, 300 + i * 4));
-      const cap = (x, y, r, i) => { p.shape([[x - r * .28, y], [x - r * .22, y - r], [x + r * .22, y - r], [x + r * .28, y]], i, { fill: CREAM, w: 3 }); p.shape(p.bez([x - r, y - r * .9], [x - r * .9, y - r * 2.1, x + r * .9, y - r * 2.1, x + r, y - r * .9], [x + r * .4, y - r * .7, x - r * .4, y - r * .7, x - r, y - r * .9]), i + 1, { fill: "#eda193", w: 3 }); for (const [a, b] of [[-.4, 1.25], [.15, 1.5], [.5, 1.15]]) p.shape(p.ell(x + a * r, y - b * r, r * .12), i + 2 + a, { fill: CREAM, stroke: null, amp: .3 }); };
-      cap(m + 172 * u, G + 12 * u, 24 * u, 330); cap(m + 206 * u, G + 18 * u, 16 * u, 336);
-      p.acorn(m - 150 * u, G + 2 * u, 15 * u, -.5, 340); p.acorn(m - 118 * u, G + 8 * u, 14 * u, 1.1, 346);
-      for (let i = 0; i < 38; i++) { const x = (i / 37 - .5) * (i % 3 ? 330 : 700); p.dry(m + x * u, G + (4 + hash(i + .5) * 20) * u, (32 + hash(i) * 14) * u, (hash(i + .3) < .5 ? 0 : Math.PI) + (hash(i + .2) - .5) * 1.4, 360 + i * 4, DRY[i % 6]); }
+    // little things that float about while the house turns
+    yarn(p, w, h) { const r = w * .34, x = w * .44, y = h * .42; p.line(p.bez([x + r * .5, y + r * .8], [w * .9, h * .8, w * .5, h * .98, w * .96, h * .92]), 1, { w: 2.6 }); p.shape(p.ell(x, y, r), 2, { fill: "#c3b1e0", w: 3 }); for (const [a, k] of [[.5, .35], [.5, .7], [-.8, .5], [-.8, .15], [1.8, .6]]) p.line(p.ell(x, y, r * .96, r * k, .3, 2.8, a), 3 + a * 7 + k * 9, { w: 1.8, amp: .6 }); },
+    key(p, w, h) { p.line([[w * .42, h * .5], [w * .94, h * .5]], 1, { w: 4 }); for (const x of [.76, .9]) p.line([[w * x, h * .5], [w * x, h * .7]], 2 + x, { w: 3.4 }); p.shape(p.bez([w * .24, h * .78], [-w * .1, h * .4, w * .1, h * .1, w * .24, h * .36], [w * .38, h * .1, w * .58, h * .4, w * .24, h * .78]), 4, { fill: "#f4d28c", w: 3 }); },
+    mug(p, w, h) { p.line(p.ell(w * .7, h * .62, w * .17, h * .15, -1.6, 1.6), 1, { w: 4 }); p.shape(p.bez([w * .16, h * .4], [w * .18, h * .7, w * .2, h * .92, w * .3, h * .94], [w * .4, h * .96, w * .56, h * .96, w * .62, h * .92], [w * .7, h * .8, w * .7, h * .6, w * .72, h * .4]), 2, { fill: "#c9d66e", w: 3 }); for (const x of [.34, .52]) p.line(p.bez([w * x, h * .3], [w * (x - .08), h * .2, w * (x + .08), h * .14, w * x, h * .04]), 3 + x, { w: 2.2 }); },
+    nut(p, w, h) { nut(p, w / 2, h * .5, w * .32, .3, 5); },
+    // the roof, and the attic where every entry of the year becomes a nut in the jar
+    roof(p, w, h, el) {
+      const him = Squirrel(p), u = w / 1000, m = w / 2, T = 150 * u, D = Math.max(20, 58 * Math.sqrt(u)); p.o.w = Math.max(2, 4.2 * u);
+      const L = s => p.bez([m, T], [m + s * w * .1, T + (h - T) * .42, m + s * w * .3, h * .8, m + s * (w / 2 - 6), h - 10]), side = d => L(d);
+      const chim = [m + w * .2, T - 20 * u]; p.shape(p.rect(chim[0], chim[1], 74 * u, h * .5), 1, { fill: "#eab79b" }); for (let i = 0; i < 6; i++) p.line([[chim[0] + (12 + i % 2 * 26) * u, chim[1] + (34 + i * 22) * u], [chim[0] + (36 + i % 2 * 26) * u, chim[1] + (34 + i * 22) * u]], 2 + i, { w: p.o.w * .5 }); p.shape(p.rect(chim[0] - 9 * u, chim[1] - 16 * u, 92 * u, 26 * u), 9, { fill: CREAM });
+      [[36, -44, 11], [58, -76, 15], [30, -114, 19]].forEach(([x, y, r], i) => p.shape(heart(p, chim[0] + x * u, chim[1] + y * u + 26 * u, r * u), 12 + i, { fill: CREAM, w: p.o.w * .7 }));
+      const tri = [...side(-1).reverse(), ...side(1)]; p.shape(tri, 20, { fill: "#fbeec8" });
+      him.clip(tri, () => { for (let y = T; y < h - (el.parentElement.querySelector("p")?.offsetHeight || 0) - 24; y += 34) for (let x = (y / 34 % 2) * 26; x < w; x += 52) p.shape(p.star(x, y, 4.5), 30 + x + y, { fill: "#f6d9d0", w: 1.2, amp: .3 }); });
+      // tiles down both slopes, lowest first
+      for (const s of [-1, 1]) { const q = L(s), n = q.length - 1, at = t => { const f = Math.min(n - .001, Math.max(0, t * n)), i = Math.floor(f), a = q[i], b = q[i + 1], k = f - i, l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, (b[1] - a[1]) / l * -s, (b[0] - a[0]) / l * s]; };
+        const len = q.reduce((r, a, i) => i ? r + Math.hypot(a[0] - q[i - 1][0], a[1] - q[i - 1][1]) : 0, 0), N = Math.round(len / (D * .62));
+        for (let i = N; i >= 0; i--) for (const row of [0, 1]) { const [x, y, nx, ny] = at(Math.min(1, (i + row * .5) / N)), a = Math.atan2(ny, nx) , r = D * .44, cx = x + nx * D * (.62 - row * .55), cy = y + ny * D * (.62 - row * .55); p.shape(p.ell(cx, cy, r * 1.02, r * .86, 0, TAU, a), 100 + i * 5 + row + s * 400, { fill: TILE[Math.floor(hash(i * 3 + row + s) * 4)], w: p.o.w * .8 }); }
+        p.line(q.map(([x, y], i) => { const [, , nx, ny] = at(i / n); return [x - nx * D * .28, y - ny * D * .28]; }).filter((_, i) => i > 1), 90 + s, { w: p.o.w * 4.4 }); p.line(q.map(([x, y], i) => { const [, , nx, ny] = at(i / n); return [x - nx * D * .28, y - ny * D * .28]; }).filter((_, i) => i > 1), 90 + s, { w: p.o.w * 2.6, stroke: CREAM }); }
+      him.lying(([x, y]) => [m - 6 * u + (x + .5) * 104 * u, T + 2 * u + y * 104 * u], 1600, { tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.8, .3], [-1.9, .42, -2.0, .6, -1.96, .82]] });
     },
-    // the open nest, seen from above: leaves and twigs outside, soft dry grass inside
-    bowl(p, w, h) {
-      const T = (w - 88) * .083, E = 44 + T * .3, x0 = E, y0 = E, x1 = w - E, y1 = h - E, r = Math.min(w * .3, h * .3), fine = Math.max(.55, Math.min(1, T / 50)); p.o.w = 3.2 * fine;
-      const path = []; // walk round the rim
-      const arc = (cx, cy, a) => { const n = Math.ceil(r * 1.57 / 6); for (let i = 0; i < n; i++) { const t = a + i / n * TAU / 4; path.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r, t]); } };
-      const run = (ax, ay, bx, by, a) => { const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 6); for (let i = 0; i < n; i++) path.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n, a]); };
-      arc(x0 + r, y0 + r, -Math.PI); run(x0 + r, y0, x1 - r, y0, -Math.PI / 2); arc(x1 - r, y0 + r, -Math.PI / 2); run(x1, y0 + r, x1, y1 - r, 0); arc(x1 - r, y1 - r, 0); run(x1 - r, y1, x0 + r, y1, Math.PI / 2); arc(x0 + r, y1 - r, Math.PI / 2); run(x0, y1 - r, x0, y0 + r, Math.PI);
-      const N = path.length, at = (i, d) => { const [x, y, a] = path[((i % N) + N) % N]; d += Math.sin(i / N * TAU * Math.round(N / 60)) * T * .1; return [x + Math.cos(a) * d, y + Math.sin(a) * d, a]; };
-      p.shape(path.map((_, i) => at(i, T * .25)).filter((_, i) => i % 3 === 0), 1, { fill: "#cf8168", stroke: null });
-      const twig = (i, d, spread, id) => { const [x, y, a] = at(i, d), t = a + Math.PI / 2 * (hash(id) < .5 ? 1 : -1) + (hash(id + .3) - .5) * spread, L = T * (.7 + hash(id + .6) * 1.1); p.line(p.bez([x, y], [x + Math.cos(t - .15) * L * .4, y + Math.sin(t - .15) * L * .4, x + Math.cos(t + .1) * L * .7, y + Math.sin(t + .1) * L * .7, x + Math.cos(t) * L, y + Math.sin(t) * L]), id, { w: (1.8 + hash(id + .8) * 1.8) * fine, amp: 1 }); };
-      // sticks poking out, then leaves in rows from the outside in
-      for (let i = 0; i < N; i += 7) twig(i, T * .15, 1.9, 5000 + i);
-      const step = 6 * Math.max(1, 5.2 * T / 74) / 6;
-      [[.12, 1], [-.12, .95], [-.34, .85]].forEach(([d, k], row) => { for (let f = 0; f < N; f += step * (.9 + row * .12)) { const i = Math.round(f), id = 6000 + row * 2000 + i, [x, y, a] = at(i, T * (d + (hash(id) - .5) * .16)), L = T * (.62 + hash(id + .2) * .4) * k, t = a + (hash(id + .5) - .5) * 2.3; hash(id + .7) < .09 ? p.birch(x, y, L, t, id, AUTUMN[id % 5], 0) : p.dry(x, y, L, t, id, DRY[Math.floor(hash(id + .9) * 6)]); } });
-      for (let i = 0; i < N; i += 6) twig(i, -T * (.1 + hash(i) * .3), .9, 12000 + i);
-      // lining
-      const inner = path.map((_, i) => at(i, -T * (.55 + Crayon.noise(77, i * .09) * .07))).filter((_, i) => i % 3 === 0);
-      p.shape(inner, 2, { fill: "#fbf3e4", w: 3 });
-      p.ctx.save(); p.ctx.beginPath(); inner.forEach((q, i) => i ? p.ctx.lineTo(q[0], q[1]) : p.ctx.moveTo(q[0], q[1])); p.ctx.clip();
-      p.ctx.strokeStyle = "#e3b48e"; p.ctx.globalAlpha = .13; for (let i = 1; i < 9; i++) { p.ctx.lineWidth = T * .24 * i; p.ctx.stroke(); } p.ctx.restore();
-      for (let i = 0; i < N * 1.5; i++) { const id = 20000 + i, d = hash(id) ** 1.6, k = hash(id + .4) * N, [x, y, a] = at(Math.floor(k), -T * (.5 + d * .55)), t = a + Math.PI / 2 * (hash(id + .1) < .5 ? 1 : -1) + (hash(id + .3) - .5) * 1.1, L = T * (.4 + hash(id + .6) * .7); p.line(p.bez([x, y], [x + Math.cos(t - .3) * L * .4, y + Math.sin(t - .3) * L * .4, x + Math.cos(t + .3) * L * .7, y + Math.sin(t + .3) * L * .7, x + Math.cos(t) * L, y + Math.sin(t) * L]), id, { w: (1 + hash(id + .8) * 1.1) * fine, amp: .8, color: 0, stroke: hash(id + .2) < .6 ? "#c98a62" : p.o.color }); }
+    jar(p, w, h, el) {
+      const n = +el.dataset.n, goal = Math.max(1, +el.dataset.goal), him = Squirrel(p), J = Math.min(h * .8, w * .5), x = w * .29, y0 = h - 8, top = y0 - J * 1.12; p.o.w = Math.max(2, w / 90);
+      const glass = p.bez([x - J * .34, top], [x - J * .34, top + J * .1, x - J * .5, top + J * .1, x - J * .5, top + J * .3], [x - J * .5, y0 - J * .3, x - J * .5, y0 - J * .1, x - J * .46, y0 - 2], [x - J * .2, y0 + 3, x + J * .2, y0 + 3, x + J * .46, y0 - 2], [x + J * .5, y0 - J * .1, x + J * .5, y0 - J * .3, x + J * .5, top + J * .3], [x + J * .5, top + J * .1, x + J * .34, top + J * .1, x + J * .34, top]);
+      p.shape(glass, 1, { fill: "#e6f2f4" });
+      // the nuts lie in rows, sized so the jar is full on the day the goal is reached
+      const r = Math.min(J * .13, Math.sqrt(J * J * .86 / (goal * 3.1))), cols = Math.floor(J * .94 / (r * 1.9)); p.o.fast = r < 9;
+      him.clip(glass, () => { for (let i = 0; i < Math.min(n, goal * 1.1); i++) { const j = Math.floor(i / cols), k = i % cols; nut(p, x - (cols - 1) * r * .95 + k * r * 1.9 + (j % 2 ? r * .5 : -r * .4), y0 - r * 1.05 - j * r * 1.62 + (hash(i) - .5) * r * .4, r * .92, (hash(i + .5) - .5) * 2.4, 40 + i * 3, 1); } });
+      p.o.fast = false; p.shape(glass, 1, {}); p.line([[x - J * .4, top + J * .34], [x - J * .4, top + J * .62]], 3, { w: p.o.w * 1.5, stroke: CREAM });
+      p.gingham((a, b) => [x - J * .4 + a * J * .8 + (b - .5) * (a - .5) * J * .14, top - J * .13 + b * J * .2 + Math.sin(a * 9) * J * .012 * b], 9, 3, 7); p.shape(p.ell(x, top - J * .12, J * .38, J * .06), 8, { fill: "#eda193" });
+      him.facing(([a, b]) => [w * .6 + a * h * .4, y0 + b * h * .4], 300);
     },
-    // whoever is home: one on the rim with an acorn, two young ones looking over the edge
-    family(p, w, h) {
-      const u = w / 640; p.o.w = Math.max(1.8, 3.4 * u);
-      p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, 238 * u); p.ctx.clip();
-      for (const [x, y, s, i] of [[236, 178, 112, 20], [164, 192, 104, 120]]) { p.squirrel(([a, b]) => [(x + a * s) * u, (y + b * s) * u], i); }
-      p.sitting(([x, y]) => [(430 + x * 128) * u, (212 + y * 128) * u], 300); p.ctx.restore();
-      for (let i = 0; i < 64; i++) p.dry((84 + (i * 37 % 64) * 7.2) * u, (232 + (i % 4) * 7 + Math.abs((i * 37 % 64) - 32) * .4) * u, 42 * u, -Math.PI / 2 + (hash(i) - .5) * 2.6, 500 + i * 4, DRY[Math.floor(hash(i + .5) * 6)]);
-      for (const [x, y, i] of [[262, 214, 700], [212, 216, 710], [190, 220, 720], [140, 222, 730]]) p.paw(([a, b]) => [(x + a * 130) * u, (y + b * 130) * u], i);
+    // one room of the house: wallpaper, floor and whatever he is up to in there
+    room(p, w, h, el) {
+      const i = +el.dataset.i, him = Squirrel(p), f = Math.max(12, w * .045), k = w / 500, wall = ["#f8ead8", "#dcecf0", "#f9e0d8", "#eef0d2", "#ece4f2", "#fbeec8"][i % 6]; p.o.w = Math.max(2, 5.4 * k);
+      p.shape(p.rect(2, 2, w - 4, h - 4), 1, { fill: wall });
+      p.ctx.globalAlpha = .42; const d = Math.max(34, w / 8.4), t = el.parentElement.querySelector(".piece h3"), t0 = t ? t.offsetTop + t.offsetParent.offsetTop - 12 : 0, t1 = t ? t.offsetParent.offsetTop + t.offsetParent.offsetHeight + 8 : 0;   // no pattern behind the words
+      for (let b = 0, y = d * .5; y < h - f; y += d * .92, b++) if (y < t0 || y > t1) for (let x = (b % 2) * d / 2 + d * .3; x < w - 6; x += d) { const q = 900 + x + b * 9; i % 3 === 0 ? p.shape(heart(p, x, y, d * .1), q, { w: 1.6, amp: .3 }) : i % 3 === 1 ? p.shape(p.star(x, y, d * .11), q, { w: 1.4, amp: .3 }) : p.line([[x, y - d * .16], [x, y + d * .16]], q, { w: 1.8, amp: .6 }); }
+      p.ctx.globalAlpha = 1;
+      p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(4, 0, w - 8, h - f); p.ctx.clip(); him.scenes[el.dataset.scene](([x, y]) => [x * k, h - f - (360 - y) * k]); p.ctx.restore();
+      p.shape(p.rect(2, h - f, w - 4, f - 2), 5, { fill: "#dba77f" }); for (let x = w * .13; x < w; x += w * .19) p.line([[x + hash(x) * 14, h - f], [x + hash(x) * 14, h - 2]], 60 + x, { w: p.o.w * .5 });
+      p.shape(p.rect(2, 2, w - 4, h - 4), 1, {});
+    },
+    // the ground floor step, the rug and the flowerpots
+    step(p, w, h) {
+      const u = Math.min(1, w / 760), m = w / 2; p.o.w = Math.max(2.2, 4 * u);
+      p.shape(p.rect(4, 3, w - 8, h * .3), 1, { fill: "#eab79b" }); for (let x = 20, i = 0; x < w - 40; i++) { const l = 40 + hash(i) * 44; p.shape(p.ell(x + l / 2, h * .18, l / 2 - 4, h * .085), 3 + i, { fill: i % 3 ? "#f3d6c0" : "#e8a693", w: p.o.w * .6 }); x += l; }
+      p.gingham((a, b) => [m + (a - .5) * (300 + b * 90) * u, h * .3 + b * h * .5], 16, 5, 60); for (let i = 0; i <= 26; i++) { const x = m + (i / 26 - .5) * 390 * u; p.line([[x, h * .8], [x + (hash(i) - .5) * 6, h * .9]], 80 + i, { w: p.o.w * .6 }); }
+      for (const s of [-1, 1]) for (const [d, z, c] of [[300, 1, "#f4d28c"], [356, .74, "#c3b1e0"]]) { const x = m + s * d * u, y = h * .92, r = 24 * u * z + 4; if (x < 14 || x > w - 14) continue; p.line(p.bez([x, y - r * 1.5], [x - r * .3, y - r * 2, x + r * .2, y - r * 2.6, x, y - r * 3]), 120 + x, { w: p.o.w * .8 }); for (let a = 0; a < 6; a++) p.shape(p.ell(x + Math.cos(a * 1.05) * r * .5, y - r * 3.1 + Math.sin(a * 1.05) * r * .5, r * .33), 130 + a + x, { fill: c, w: p.o.w * .6 }); p.shape(p.ell(x, y - r * 3.1, r * .24), 140 + x, { fill: p.o.color, w: 1 }); p.shape([[x - r, y - r * 1.6], [x + r, y - r * 1.6], [x + r * .7, y], [x - r * .7, y]], 150 + x, { fill: "#e58a79" }); }
+    },
+    // what each piece of writing hangs in: a frame on a string, an embroidery hoop or a taped-up card
+    hang(p, w, h, el) {
+      const k = +el.dataset.kind, m = w / 2, cut = q => { p.ctx.save(); p.ctx.globalCompositeOperation = "destination-out"; p.ctx.beginPath(); q.forEach((a, i) => i ? p.ctx.lineTo(...a) : p.ctx.moveTo(...a)); p.ctx.closePath(); p.ctx.fill(); p.ctx.restore(); }, z = w / 200;
+      if (k === 0) { p.line([[w * .16, h * .2], [m, h * .035], [w * .84, h * .2]], 1, { w: 2.4 }); p.shape(p.ell(m, h * .035, 4 * z), 2, { fill: "#f4d28c", w: 2 }); p.shape(p.rect(w * .04, h * .17, w * .92, h * .8), 3, { fill: "#dba77f" }); for (let i = 0; i < 22; i++) { const a = i / 22 * 4, s = Math.floor(a), t = a - s, [x, y] = [[t, .035], [.963, t], [1 - t, .965], [.037, 1 - t]][s]; p.shape(p.ell(w * (.04 + .92 * x), h * (.17 + .8 * y), 2.4 * z), 6 + i, { fill: "#f4d28c", w: 1.2, amp: .2 }); } const q = p.rect(w * .115, h * .237, w * .77, h * .666); cut(q); p.shape(q, 30, { w: 3 }); }
+      else if (k === 1) { const c = h * .54, r = w * .46; p.shape(p.rect(m - 9 * z, h * .02, 18 * z, h * .075), 1, { fill: "#f4d28c", w: 2.6 }); p.shape(p.ell(m, c, r), 2, { fill: "#f0c98f" }); p.line(p.ell(m, c, r * .93), 3, { w: 1.8 }); const q = p.ell(m, c, r * .85); cut(q); p.shape(q, 5, { w: 2.8 }); }
+      else { const q = p.rect(w * .12, h * .15, w * .76, h * .62), o = []; for (const [a, b] of [[[.05, .08], [.95, .08]], [[.95, .08], [.95, .96]], [[.95, .96], [.05, .96]], [[.05, .96], [.05, .08]]]) for (let i = 0; i < 8; i++) for (const t of [0, .5]) { const v = (i + t) / 8, out = t ? .016 : -.008; o.push([w * (a[0] + (b[0] - a[0]) * v + (b[1] - a[1]) * out * 1.1), h * (a[1] + (b[1] - a[1]) * v - (b[0] - a[0]) * out * 1.1)]); } p.shape(o, 1, { fill: CREAM, amp: .6 }); cut(q); p.shape(q, 3, { w: 3 }); p.shape(heart(p, m, h * .87, 8 * z), 4, { fill: "#eda193", w: 2 }); p.gingham((a, b) => [m + (a - .5) * 66 * z + b * 3, h * .035 + b * h * .09 - a * 5], 7, 2, 8); }
     },
     // frame around a photo on a reading page
     frame(p, w, h) { p.shape(p.rect(7, 13, w - 14, h - 20), 1, { w: 7, amp: 2.6 }); p.gingham((u, v) => [w / 2 - 52 + u * 104, 3 + v * 26 + u * 4 - 2], 12, 3, 9); },
     sheet(p, w, h) { p.shape(p.rect(6, 6, w - 12, h - 12), 1, { fill: CREAM, w: 4, amp: 2.4 }); },
-    curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); p.acorn(w / 2, y - 1, 7, 0, 3); },
-    // the leaf that covers a nut until you get near it
-    cover(p, w, h, el) { const s = el.dataset.side === "r"; p.birch(w / 2, h * .97, h * .9, -Math.PI / 2, s ? 7 : 3, s ? "#f4d28c" : "#e8a07f"); },
-    // what each piece of writing sits in: a walnut, an acorn or a slice of a log
-    nut(p, w, h, el) {
-      const k = +el.dataset.kind, ctx = p.ctx, z = w / 215; ctx.scale(z, z); h /= z; w = 215; const m = w / 2, c = h * .52;
-      const cut = q => { ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); ctx.fill(); ctx.restore(); p.shape(q, 9, { w: 3 }); };
-      const blob = (rx, ry, b, id, n = 60) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, g = 1 + b * (Math.sin(a * 5 + id) * .5 + Math.sin(a * 9 + id * 2) * .5); return [m + Math.cos(a) * rx * g, c + Math.sin(a) * ry * g]; });
-      if (k === 0) { // half a walnut
-        const q = blob(w * .45, h * .43, .018, 1); q[45][1] -= h * .025; q[15][1] += h * .02;
-        p.shape(q, 1, { fill: "#ecd0b4" });
-        for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + hash(i) * .1, r0 = .375 + hash(i + .2) * .02, r1 = r0 + .025 + hash(i + .5) * .035, t = a + (hash(i + .7) - .5) * .22; p.line(p.bez([m + Math.cos(a) * w * r0, c + Math.sin(a) * h * r0 * .96], [m + Math.cos(t) * w * (r0 + .02), c + Math.sin(t) * h * (r0 + .01) * .96, m + Math.cos(t) * w * r1, c + Math.sin(t) * h * r1 * .96, m + Math.cos(t + .06) * w * r1, c + Math.sin(t + .06) * h * r1 * .96]), 20 + i, { w: 2.2, amp: .8 }); }
-        const e = blob(w * .345, h * .325, .02, 3); for (const y of [15, 45]) e[y][1] += (y === 15 ? -1 : 1) * h * .03; cut(e);
-      } else if (k === 1) { // acorn
-        const body = f => p.bez([m - w * .37 * f, h * .34], [m - w * .4 * f, h * .66, m - w * .2 * f, h * (.62 + .24 * f), m, h * (.7 + .25 * f)], [m + w * .2 * f, h * (.62 + .24 * f), m + w * .4 * f, h * .66, m + w * .37 * f, h * .34]);
-        p.birch(m + w * .06, h * .1, w * .34, -.25, 60, "#f4d28c"); p.shape(body(1), 1, { fill: "#f3e0c4" }); cut(body(.84));
-        p.line(p.bez([m, h * .1], [m - 2, h * .06, m + 4, h * .03, m + 10, h * .005]), 4, { w: 7 });
-        const cap = p.bez([m - w * .45, h * .33], [m - w * .46, h * .14, m - w * .2, h * .07, m, h * .07], [m + w * .2, h * .07, m + w * .46, h * .14, m + w * .45, h * .33], [m + w * .25, h * .41, m - w * .25, h * .41, m - w * .45, h * .33]);
-        p.shape(cap, 2, { fill: "#e8b79c" }); ctx.save(); ctx.beginPath(); cap.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.clip();
-        for (let j = 0; j < 5; j++) for (let i = 0; i < 12; i++) { const x = m + (i - 5.5 + (j % 2) * .5) * w * .082, y = h * (.115 + j * .056) - Math.abs(x - m) * -.06; p.line(p.bez([x - w * .036, y], [x - w * .03, y + h * .045, x + w * .03, y + h * .045, x + w * .036, y]), 70 + j * 12 + i, { w: 2, amp: .6 }); } ctx.restore(); p.shape(cap, 2, {});
-      } else { // slice of a log
-        p.birch(m + w * .2, h * .88, w * .26, .2, 60, "#e8a07f"); p.birch(m + w * .22, h * .87, w * .24, -.5, 66, "#f4d28c");
-        p.shape(blob(w * .46, h * .44, .03, 4), 1, { fill: "#e8b79c" }); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + hash(i) * .1; p.line([[m + Math.cos(a) * w * .425, c + Math.sin(a) * h * .405], [m + Math.cos(a + .05) * w * .452, c + Math.sin(a + .05) * h * .43]], 20 + i, { w: 2.4, amp: .5 }); }
-        p.shape(blob(w * .42, h * .4, .02, 4), 2, { fill: "#fbf0dd", w: 3 }); p.line(blob(w * .393, h * .374, .02, 5), 3, { w: 1.8 }); p.line(blob(w * .368, h * .35, .018, 6), 4, { w: 1.8 });
-        cut(blob(w * .342, h * .325, .014, 6));
-      }
-    }
+    curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); nut(p, w / 2, y - 1, 7, 0, 3); },
   };
-  const { hash } = Crayon;
-  const DRY = ["#ecd0b4", "#e8b79c", "#f3e4d0", "#e39a82", "#deb491", "#ecd0b4"], AUTUMN = ["#f4d28c", "#e8a07f", "#f7dfa8", "#f0b1a4", "#f4d28c"];
 
   const paint = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h || (el._w === w && el._h === h)) return; el._w = w; el._h = h;
@@ -126,18 +98,25 @@
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
 
-  // The cover leaves swing aside while a nut is near the middle of the screen
-  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("ajar", e.isIntersecting)), { rootMargin: "-22% 0px -26% 0px" });
-  document.querySelectorAll(".piece").forEach(a => io.observe(a));
+  // Finding one piece among many: type a few letters on the "all writings" page
+  const find = document.querySelector(".find input");
+  if (find) {
+    const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"), rows = [...document.querySelectorAll(".list li")].map(el => [el, plain(el.textContent)]);
+    find.closest(".find").hidden = false;
+    find.addEventListener("input", () => {
+      const q = plain(find.value.trim()); let n = 0; rows.forEach(([el, t]) => { el.hidden = !t.includes(q); n += !el.hidden; });
+      document.querySelectorAll(".month").forEach(m => m.hidden = !m.querySelector("li:not([hidden])")); document.querySelector(".none").hidden = !!n;
+    });
+  }
 
-  // ----- opening and closing the nest (home page only) -----
+  // ----- opening and closing the house (home page only) -----
   const hero = document.querySelector(".hero");
   if (hero) {
-    const cv = hero.querySelector(".nest"), nest = window.nest = Nest(cv, cv.dataset.photo);
-    const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) nest.reset(); };
+    const cv = hero.querySelector(".house"), house = window.house = House(cv, cv.dataset.photo);
+    const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) house.reset(); };
     const isOpen = () => location.hash === "#open";
     let busy = false;
-    const open = e => { e?.preventDefault(); if (busy) return; busy = true; hero.classList.add("leaving"); nest.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
+    const open = e => { e?.preventDefault(); if (busy) return; busy = true; hero.classList.add("leaving"); house.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
     cv.addEventListener("open", open);
     hero.querySelector(".cta").addEventListener("click", open);
     addEventListener("hashchange", () => show(isOpen()));
