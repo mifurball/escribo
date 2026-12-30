@@ -1,6 +1,6 @@
 /* The squirrel of the house, drawn from his own photos. Squirrel(p) gives his poses; scenes are the places he was caught in.
    m() places a drawing: it turns a point of the drawing into a point on the page. y runs down. */
-// L is how he is right now: shut (eyes), look [x, y], tongue, puff (full cheeks), breath, sway (tail), hop, all about -1 to 1
+// L is how he is right now: shut (eyes), look [x, y], tongue, puff (full cheeks), breath, sway (tail), hop, sniff (nose), whisk (whiskers), ear [left, right], flick (tail), fright, all about -1 to 1
 const Squirrel = (p, L = {}) => {
   const { ctx, o, shape, line, ell, bez, rect, gingham } = p, { hash, CREAM, TAU } = Crayon;
   const COAT = "#bf9a6d", BACK = "#94714d", DARK = "#4b3324", PALE = "#f8e6c4", GOLD = "#e6be7c", HAND = "#a98668", EAR = "#ec9f7c", NOSE = "#c4705f";
@@ -15,9 +15,11 @@ const Squirrel = (p, L = {}) => {
     const xs = q.map(a => a[0]), ys = q.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     clip(Q, () => { for (let i = 0; i < n; i++) { const x = x0 + hash(id + i * 1.31) * (x1 - x0), y = y0 + hash(id + i * 2.17 + .5) * (y1 - y0), a = dir(x, y) + (hash(id + i + .3) - .5) * .7, L = len * (.6 + hash(id + i + .8) * .8); hair(m([x, y]), m([x + Math.cos(a) * L, y + Math.sin(a) * L]), [DARK, BACK, GOLD, DARK, GOLD][i % 5], i % 5 === 2 ? .42 : .36); } });
   }
-  // a brush of a tail along a path
-  function tail(m, path, hw, id, n = 150) { if (L.gone) return;
-    if (L.sway) path = path.map(([x, y], i) => { const u = (i / (path.length - 1)) ** 2 * L.sway * hw; return [x + u * .7, y - u * 1.3]; });
+  // his nerves: a nose that never rests, ears that turn by themselves, and all of him stiff when something moves
+  const sn = L.sniff || 0, wh = L.whisk || 0, [e0, e1] = L.ear || [0, 0], scare = L.fright || 0, tilt = (q, e, base, k = .3, up = .05) => q.map(([x, y]) => { const h = Math.max(0, -y - base) / k; return [x + e * .08 * h, y - Math.abs(e) * up * h]; });
+  // a brush of a tail along a path. It stands on end when he is frightened
+  function tail(m, path, hw, id, n = 150) { if (L.gone) return; const wag = (L.sway || 0) + (L.flick || 0) * 1.7; hw *= 1 + scare * .45;
+    if (wag) path = path.map(([x, y], i) => { const u = (i / (path.length - 1)) ** 2 * wag * hw; return [x + u * .7, y - u * 1.3]; });
     const N = path.length - 1, A = [], R = [], nor = i => { const a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
     const wide = u => hw * (.55 + .45 * Math.sin(Math.min(1, u * 1.25) * Math.PI * .6)) * (u > .86 ? Math.sqrt(Math.max(0, 1 - ((u - .86) / .15) ** 2)) : 1);
     path.forEach((c, i) => { const [a, b] = nor(i), k = wide(i / N) * (1 + (i % 2 ? .08 : -.05)); A.push([c[0] - b * k, c[1] + a * k]); R.push([c[0] + b * k, c[1] - a * k]); });
@@ -26,18 +28,18 @@ const Squirrel = (p, L = {}) => {
   }
   // one long side stripe: dark, pale, dark
   const stripes = (m, q, k, id) => { if (L.gone) return; const off = d => q.map(([x, y]) => m([x, y + d])); for (const d of [-1, 1]) line(off(d * k), id + d, { stroke: DARK, w: size(m) * k * 1.15, amp: .5 }); line(off(0), id + 3, { stroke: PALE, w: size(m) * k * .75, amp: .4 }); };
-  function eye(m, id, shut, [dx, dy] = [0, 0]) { if (L.gone) return;
+  function eye(m, id, shut, [dx, dy] = [0, 0]) { if (L.gone) return; if (scare && !shut) m = at(m, 0, 0, 1 + scare * .2);
     if (shut) { shape(ell(0, 0, .1, .075).map(m), id, { fill: PALE, stroke: null, amp: .2 }); line(bez([-.085, -.01], [-.04, .045, .04, .045, .085, -.01]).map(m), id + 1, { stroke: DARK, w: w(.9), amp: .2 }); return; }
     shape(bez([-.12, .01], [-.09, -.1, .06, -.13, .115, -.02], [.1, .1, -.07, .12, -.12, .01]).map(m), id, { fill: PALE, stroke: null, amp: .2 }); m = at(m, dx, dy);
     shape(bez([-.085, .01], [-.06, -.075, .05, -.09, .083, -.01], [.07, .075, -.05, .085, -.085, .01]).map(m), id + 1, { fill: "#2b1b16", stroke: null, amp: .1 }); shape(ell(.02, -.032, .021).map(m), id + 2, { fill: CREAM, stroke: null, amp: 0 });
   }
-  const whiskers = (m, list, id) => !L.gone && list.forEach((c, i) => line(bez(...c).map(m), id + i, { stroke: DARK, w: w(.3), amp: .2 }));
+  const whiskers = (m, list, id) => !L.gone && list.forEach((c, i) => line(bez(...c).map(([x, y], j, q) => m([x, y + wh * .05 * (j / (q.length - 1)) * (i % 2 ? 1 : .7)])), id + i, { stroke: DARK, w: w(.3), amp: .2 }));
 
   // his face, looking at you: broad flat head, round ears out to the sides, eyes far apart, pale muzzle
   function face(m, id, k = {}) { if (L.gone) return;
     const { shut, look, tongue, puff } = { look: [0, 0], tongue: 0, puff: 0, ...L, ...k }, [lx, ly] = look, C = .1 + puff * .15;
     for (const s of [-1, 1]) {
-      const f = q => q.map(([x, y]) => m([x * s - lx * .02, y - ly * .02]));
+      const f = q => tilt(q, s < 0 ? e0 : e1, .25).map(([x, y]) => m([x * s - lx * .02, y - ly * .02]));
       shape(f(bez([.21, -.32], [.24, -.48, .34, -.58, .44, -.56], [.52, -.51, .49, -.3, .36, -.2])), id + 1 + s, { fill: COAT, w: w(.8), amp: o.amp * .4 });
       shape(f(bez([.28, -.31], [.29, -.42, .35, -.51, .42, -.5], [.46, -.45, .43, -.32, .36, -.24])), id + 5 + s, { fill: EAR, stroke: null, amp: .3 });
     }
@@ -49,31 +51,32 @@ const Squirrel = (p, L = {}) => {
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = s * (.26 + hash(id + i) * (.06 + C)), y = .24 + hash(id + i + .4) * .13; hair(m([x, y]), m([x + s * .05, y + .025]), i % 3 ? GOLD : BACK, .36); }
     for (const s of [-1, 1]) { const g = s * 1.05, c = Math.cos(g), n = Math.sin(g), X = lx * .026, Y = ly * .022; eye(at(M, s * .265, -.07, 1, g, s), id + 20 + s * 4, shut, [s * (X * c + Y * n), Y * c - X * n]); }
     if (tongue > .05) { shape(bez([-.075, .33], [-.07, .4, .07, .4, .085, .33]).map(M), id + 35, { fill: "#a8483f", stroke: DARK, w: w(.4), amp: .1 }); shape(bez([-.035, .34], [-.04, .37 + tongue * .1, .0, .39 + tongue * .13, .03, .37 + tongue * .12], [.07, .36 + tongue * .08, .06, .35, .055, .34]).map(M), id + 36, { fill: "#f08a7c", stroke: DARK, w: w(.35), amp: .1 }); }
-    shape(bez([-.075, .19], [-.05, .13, .05, .13, .075, .19], [.06, .25, .02, .265, 0, .265], [-.02, .265, -.06, .25, -.075, .19]).map(M), id + 30, { fill: NOSE, stroke: DARK, w: w(.4), amp: .2 });
-    line([[0, .265], [0, .315]].map(M), id + 31, { stroke: DARK, w: w(.45), amp: .1 }); line(bez([-.1, .325], [-.05, .355, -.02, .345, 0, .315], [.02, .345, .05, .355, .1, .325]).map(M), id + 32, { stroke: DARK, w: w(.45), amp: .1 });
+    const nose = q => q.map(([x, y]) => M([x * (1 + sn * .17), y - .02 * sn + (y - .265) * sn * -.1]));
+    shape(nose(bez([-.075, .19], [-.05, .13, .05, .13, .075, .19], [.06, .25, .02, .265, 0, .265], [-.02, .265, -.06, .25, -.075, .19])), id + 30, { fill: NOSE, stroke: DARK, w: w(.4), amp: .2 }); if (L.sniff !== undefined) for (const x of [-.034, .034]) shape(ell(0, 0, .013, .009 + Math.max(0, sn) * .007).map(([a, b]) => nose([[x + a, .222 + b]])[0]), id + 33 + x, { fill: DARK, stroke: null, amp: 0 });
+    line([[0, .265 - .02 * sn], [0, .315]].map(M), id + 31, { stroke: DARK, w: w(.45), amp: .1 }); line(bez([-.1, .325], [-.05, .355, -.02, .345, 0, .315], [.02, .345, .05, .355, .1, .325]).map(M), id + 32, { stroke: DARK, w: w(.45), amp: .1 });
     const yawn = k.yawn ?? 0; if (yawn > .05) { const Y = at(M, 0, .19), a = .08 + yawn * .07, d = .05 + yawn * .3; shape(bez([0, .08], [a, .08, a * 1.35, .1 + d * .5, a, .08 + d], [a * .5, .14 + d, -a * .5, .14 + d, -a, .08 + d], [-a * 1.35, .1 + d * .5, -a, .08, 0, .08]).map(Y), id + 60, { fill: "#f0a094", stroke: DARK, w: w(.6), amp: .2 }); shape(ell(0, .1 + d * .5, a * .56, d * .4).map(Y), id + 61, { fill: "#4b2420", stroke: null, amp: .2 }); shape(ell(0, .06 + d * .92, a * .6, d * .17).map(Y), id + 62, { fill: "#f08a7c", stroke: DARK, w: w(.35), amp: .1 }); for (const s of [-.035, .035]) shape(rect(s - .018, .1, .036, .06).map(Y), id + 63 + s, { fill: CREAM, stroke: null, amp: 0 }); }
     for (const s of [-1, 1]) whiskers(M, [[[s * .13, .24], [s * .3, .18, s * .5, .14, s * .74, .02]], [[s * .13, .27], [s * .3, .25, s * .54, .25, s * .78, .18]], [[s * .12, .3], [s * .28, .33, s * .5, .37, s * .7, .38]]], id + 40 + s * 4);
   }
   // his head from the side, nose to the right
   function profile(m, id, k = {}) { if (L.gone) return;
-    const { shut, tongue, puff } = { tongue: 0, puff: 0, ...L, ...k }, C = puff * .12;
-    shape(bez([-.16, -.3], [-.14, -.42, -.09, -.48, -.03, -.47], [.02, -.42, 0, -.34, -.03, -.27]).map(m), id, { fill: EAR, w: w(.7), amp: .3 });
+    const { shut, tongue, puff } = { tongue: 0, puff: 0, ...L, ...k }, C = puff * .12; if (sn) m = at(m, 0, 0, 1, sn * -.028);
+    shape(tilt(bez([-.16, -.3], [-.14, -.42, -.09, -.48, -.03, -.47], [.02, -.42, 0, -.34, -.03, -.27]), e0, .28).map(m), id, { fill: EAR, w: w(.7), amp: .3 });
     fur(m, bez([-.52, -.08], [-.42, -.28, -.2, -.36, .02, -.3], [.22, -.24, .4, -.1, .53, .03], [.58, .08, .56, .15, .5, .17], [.44, .23, .34, .24, .24, .26], [.14, .42 + C, -.2, .5 + C, -.44, .4], [-.6, .26, -.58, .04, -.52, -.08]), id + 1, { n: 100, len: .075, dir: (x, y) => Math.PI + y * 1.4 });
     shape(bez([.5, .16], [.42, .08, .28, .1, .14, .18], [-.04, .2, -.22, .2, -.36, .36], [-.14, .45 + C, .08, .36 + C, .22, .25], [.34, .245, .45, .22, .5, .16]).map(m), id + 2, { fill: PALE, stroke: null, amp: .3 });
-    shape(bez([-.4, -.16], [-.48, -.38, -.4, -.56, -.27, -.57], [-.12, -.55, -.11, -.32, -.19, -.17], [-.26, -.1, -.36, -.1, -.4, -.16]).map(m), id + 3, { fill: COAT, w: w(.8), amp: .4 }); shape(bez([-.34, -.2], [-.4, -.36, -.35, -.48, -.27, -.49], [-.19, -.46, -.18, -.32, -.24, -.2]).map(m), id + 4, { fill: EAR, stroke: null, amp: .3 });
+    shape(tilt(bez([-.4, -.16], [-.48, -.38, -.4, -.56, -.27, -.57], [-.12, -.55, -.11, -.32, -.19, -.17], [-.26, -.1, -.36, -.1, -.4, -.16]), e1, .2).map(m), id + 3, { fill: COAT, w: w(.8), amp: .4 }); shape(tilt(bez([-.34, -.2], [-.4, -.36, -.35, -.48, -.27, -.49], [-.19, -.46, -.18, -.32, -.24, -.2]), e1, .2).map(m), id + 4, { fill: EAR, stroke: null, amp: .3 });
     eye(at(m, .1, -.08, 1.05, .15), id + 6, shut);
     if (tongue > .05) shape(bez([.4, .19], [.4, .24 + tongue * .1, .46, .24 + tongue * .12, .48, .17]).map(m), id + 9, { fill: "#f08a7c", stroke: DARK, w: w(.4), amp: .1 });
-    shape(ell(.515, .055, .045, .042).map(m), id + 10, { fill: NOSE, stroke: DARK, w: w(.4), amp: .2 }); line(bez([.52, .12], [.46, .17, .38, .16, .32, .17]).map(m), id + 11, { stroke: DARK, w: w(.45), amp: .2 });
+    shape(ell(.515 + sn * .008, .055 - sn * .022, .045 * (1 + sn * .14), .042 * (1 + sn * .1)).map(m), id + 10, { fill: NOSE, stroke: DARK, w: w(.4), amp: .2 }); line(bez([.52, .12], [.46, .17, .38, .16, .32, .17]).map(m), id + 11, { stroke: DARK, w: w(.45), amp: .2 });
     whiskers(m, [[[.4, .1], [.48, .02, .56, -.08, .62, -.2]], [[.4, .12], [.52, .12, .64, .08, .76, .02]], [[.38, .14], [.5, .22, .6, .26, .7, .28]]], id + 12);
   }
   // his head from above, nose to the right
   function crown(m, id, k = {}) { if (L.gone) return;
     const { shut, puff } = { puff: 0, ...L, ...k };
-    for (const s of [-1, 1]) { shape(bez([-.36, s * .24], [-.42, s * .4, -.32, s * .5, -.2, s * .46], [-.12, s * .4, -.12, s * .3, -.16, s * .24]).map(m), id + s, { fill: EAR, w: w(.8), amp: .4 }); }
+    for (const s of [-1, 1]) { shape(bez([-.36, s * .24], [-.42, s * .4, -.32, s * .5, -.2, s * .46], [-.12, s * .4, -.12, s * .3, -.16, s * .24]).map(([x, y]) => m([x + (s < 0 ? e0 : e1) * .22 * Math.max(0, Math.abs(y) - .24), y])), id + s, { fill: EAR, w: w(.8), amp: .4 }); }
     const h = bez([-.5, 0], [-.54, .3, -.34, .42 + puff * .1, -.08, .37 + puff * .1], [.14, .33 + puff * .08, .3, .15, .44, .11], [.53, .1, .56, .05, .56, 0]);
     fur(m, [...h, ...h.map(([x, y]) => [x, -y]).reverse()], id + 14, { n: 90, len: .08, dir: (x, y) => Math.PI + y * -1.5 });
     for (const s of [-1, 1]) eye(at(m, .08, s * .19, .95, s * .4), id + 20 + s * 4, shut);
-    shape(bez([.38, .1], [.5, .11, .56, .06, .56, 0], [.56, -.06, .5, -.11, .38, -.1], [.42, -.04, .42, .04, .38, .1]).map(m), id + 28, { fill: PALE, stroke: null, amp: .2 }); shape(ell(.545, 0, .035, .05).map(m), id + 29, { fill: NOSE, stroke: DARK, w: w(.4), amp: .1 });
+    shape(bez([.38, .1], [.5, .11, .56, .06, .56, 0], [.56, -.06, .5, -.11, .38, -.1], [.42, -.04, .42, .04, .38, .1]).map(m), id + 28, { fill: PALE, stroke: null, amp: .2 }); shape(ell(.545 + sn * .012, 0, .035 * (1 + sn * .14), .05 * (1 + sn * .2)).map(m), id + 29, { fill: NOSE, stroke: DARK, w: w(.4), amp: .1 });
     for (const s of [-1, 1]) whiskers(m, [[[.38, s * .1], [.4, s * .2, .42, s * .3, .38, s * .42]], [[.42, s * .1], [.48, s * .2, .54, s * .28, .56, s * .38]]], id + 32 + s * 3);
   }
   // a hand with long fingers, pointing down

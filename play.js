@@ -6,8 +6,8 @@ function Play({ nut, heart }) {
   const fx = n => typeof Sound !== "undefined" && Sound.fx(n);   // his noises, when the music is on
   const pt = { x: innerWidth / 2, y: innerHeight / 2, t: -1e9, v: 0 };   // where you are
   const stop = new AbortController(), on = (el, ev, f, o) => el.addEventListener(ev, f, { signal: stop.signal, ...o });
-  on(window, "pointermove", e => { const now = performance.now(), dt = now - pt.t; if (e.pointerType !== "touch" && dt > 0 && dt < 80) { pt.v = pt.v * .6 + Math.hypot(e.clientX - pt.x, e.clientY - pt.y) / dt * .4; if (pt.v > 2.5) danger(e.clientX, e.clientY); } else pt.v = 0; pt.x = e.clientX; pt.y = e.clientY; pt.t = now; }, { passive: true });
-  on(window, "pointerdown", e => { pt.x = e.clientX; pt.y = e.clientY; pt.t = performance.now(); }, { passive: true });
+  on(window, "pointermove", e => { const now = performance.now(), dt = now - pt.t; if (e.pointerType !== "touch" && dt > 0 && dt < 80) { pt.v = pt.v * .6 + Math.hypot(e.clientX - pt.x, e.clientY - pt.y) / dt * .4; if (pt.v > 2.2) danger(e.clientX, e.clientY); else if (pt.v > 1.1) flinch(e.clientX, e.clientY); } else pt.v = 0; pt.x = e.clientX; pt.y = e.clientY; pt.t = now; }, { passive: true });
+  on(window, "pointerdown", e => { flinch(e.clientX, e.clientY, true); pt.x = e.clientX; pt.y = e.clientY; pt.t = performance.now(); }, { passive: true });
 
   // ----- little things that fly about -----
   const sprite = (kind, s, i = 0) => {
@@ -32,7 +32,7 @@ function Play({ nut, heart }) {
   const PERCH = { rail: [288, 142], curtains: [306, 142], shelf: [206, 194], bookcase: [236, 164], door: [262, 128], tube: [214, 140], shelfnest: [250, 110] };   // high places, and where his feet are
   if (!PERCH[deck[0]] && !PERCH[deck[1]]) { const i = deck.findIndex(s => PERCH[s]); [deck[1], deck[i]] = [deck[i], deck[1]]; }   // one of them is always near the top
   rooms.forEach((el, i) => put(el, deck[i % deck.length]));   // he is never where you left him
-  const lives = new Map(), life = el => { if (!lives.has(el)) lives.set(el, { seed: Math.random() * 9e3, see: false, look: [0, 0], puff: 0, fed: 0, awake: 0, tongue: 0, hop: 0, pet: 0, petted: 0, chew: 0, cover: 0 }); return lives.get(el); };
+  const lives = new Map(), life = el => { if (!lives.has(el)) lives.set(el, { seed: Math.random() * 9e3, see: false, look: [0, 0], puff: 0, fed: 0, awake: 0, tongue: 0, hop: 0, pet: 0, petted: 0, chew: 0, cover: 0, fright: 0 }); return lives.get(el); };
   // there is only one of him on each floor: the other rooms are the way he left them, until he comes by
   const EMPTY = "rail curtains tube dinner bed armrest jumper shelf blanket towel quilt door bookcase mat log basket backpack fuzzy tent mirror wardrobe fruit nest chewer drawer sunbath crickets thief".split(" ");
   const free = list => pick(list.filter(d => !rooms.some(r => r.dataset.scene === d))), tag = el => { if (!game) el.setAttribute("aria-label", life(el).out ? "An empty room. Amiu is somewhere else on this floor" : "Amiu, " + WHERE[el.dataset.scene]); };
@@ -52,13 +52,20 @@ function Play({ nut, heart }) {
   const mood = Squirrel(pen(document.createElement("canvas").getContext("2d"))).mood;
   const centre = el => { const r = el.getBoundingClientRect(), y = el.dataset.scene ? r.bottom - r.width * .42 : r.top + r.height * .5; return [r.left + r.width / 2, y, r]; };
   const gape = t => t < 700 ? Math.sin(t / 700 * Math.PI / 2) : t < 2100 ? 1 : t < 2700 ? 1 - (t - 2100) / 600 : 0;   // a yawn, then a rest
+  // a real squirrel is never quite still: he sniffs and sniffs, an ear turns, the tail flicks. Asleep, only a dream goes through his nose. And then something moves, and all of him freezes
+  const nerves = (now, seed = 0, asleep = false, fright = 0) => {
+    if (calm.matches) return {}; const t = now + seed, twitch = (q, T, L = 300) => (q %= T) < L ? Math.sin(q / L * Math.PI * 2) : 0;
+    if (now < fright) return { sniff: 0, whisk: Math.sin(now / 22) * .25, ear: [.9, .9], flick: 0, fright: 1, sway: 0, breath: Math.sin(now / 45), shut: false };
+    const fresh = now - fright < 1600, k = asleep ? (t % 6100 < 1100 ? .4 : .06) : fresh ? 1 : .5 + .5 * Math.min(1, Math.max(0, Math.sin(t / 620) * 1.6 + .7));
+    return { sniff: Math.sin(t / (fresh ? 36 : 47)) * k, whisk: Math.sin(t / 39 + 1) * k, ear: asleep ? [twitch(t, 7300), 0] : [twitch(t, 2900), twitch(t + 1700, 3700)], flick: asleep ? 0 : fresh ? Math.sin(now / 55) : t % 5300 < 640 ? Math.sin((t % 5300) / 640 * Math.PI * 6) : 0 };
+  };
   const how = (el, s, now) => {
     const m = mood[el.dataset.scene] || {}, k = calm.matches ? 0 : 1, [x, y] = centre(el), t = now + s.seed, near = now - pt.t < 5000;
     let g = near ? [(pt.x - x) / 230, (pt.y - y) / 200] : [Math.sin(t / 1900) * .9, Math.sin(t / 2700) * .4]; const l = Math.hypot(...g); if (l > 1) g = g.map(v => v / l);
     s.look = s.look.map((v, i) => v + (g[i] - v) * .35);
     const eating = now < s.chew, asleep = (m.shut || night()) && now > s.awake;
     return { t: k ? t : undefined, clock: vietnam(), look: s.look, shut: now < s.pet || (asleep && !eating) || (k && t % 4100 < 150), breath: k * Math.sin(t / (asleep ? 900 : 520)), sway: k * Math.sin(t / (now < s.pet || now < s.awake ? 130 : 620)), hop: k * Math.max(0, Math.sin(Math.min(1, (now - s.hop) / 420) * Math.PI)) * (now - s.hop < 420 ? 1 : 0),
-      tongue: now < s.tongue ? 1 : asleep || eating ? 0 : m.tongue ? .55 + .45 * Math.sin(t / 380) : 0, puff: eating ? .5 + s.fed * .17 + k * .3 * Math.sin(now / 70) : Math.min(1, s.fed * .34), yawn: eating || asleep ? 0 : k ? gape(t % 6200) : 1, cover: s.cover, night: night(), dusk: root.classList.contains("night"), wide: now < s.awake || now < s.chew, hide: s.hide, gone: s.gone || s.out, nest: s.nest, rustle: k * (now < s.rustle ? Math.sin(now / 45) : 0) };
+      tongue: now < s.tongue ? 1 : asleep || eating ? 0 : m.tongue ? .55 + .45 * Math.sin(t / 380) : 0, puff: eating ? .5 + s.fed * .17 + k * .3 * Math.sin(now / 70) : Math.min(1, s.fed * .34), yawn: eating || asleep ? 0 : k ? gape(t % 6200) : 1, cover: s.cover, night: night(), dusk: root.classList.contains("night"), wide: now < s.awake || now < s.chew, hide: s.hide, gone: s.gone || s.out, nest: s.nest, rustle: k * (now < s.rustle ? Math.sin(now / 45) : 0), ...nerves(now, s.seed, asleep && !eating, s.fright) };
   };
   const drop = (el, s) => { if (s.busy) return; s.busy = 1; const t0 = performance.now(), T = calm.matches ? 1 : 520; const f = now => { const u = (now - t0) / T; s.cover = u < 1 ? u : u < 1.6 ? 1 : 2.6 - u; if (u >= 1.2 && s.busy === 1) { s.busy = 2; s.fed = 0; const used = rooms.map(r => r.dataset.scene); put(el, pick(deck.filter(d => !used.includes(d)))); } if (u < 2.6) requestAnimationFrame(f); else { s.cover = 0; s.busy = 0; s.hop = performance.now(); } }; requestAnimationFrame(f); };   // a cloth comes down, and he is somewhere else
   const YUM = { nut: ["for later!", "to the stash!"], corn: ["CORN!!", "corn corn corn"], cucumber: ["crunch crunch", "so fresh!"], watermelon: ["slurp!", "drippy!"], rambutan: ["hairy. yum.", "peel it for me?"], mango: ["mmmango!", "sticky paws"], potato: ["nom nom nom", "sweet!"], cake: ["so fluffy!", "cake!!"], rice: ["one grain at a time", "nom nom"], bottle: ["sluuurp!", "SUGAR!!", "more! more!"] };
@@ -175,7 +182,7 @@ function Play({ nut, heart }) {
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); const p = pen(ctx, { color: INK, w: 1.9, amp: .6, boil: calm.matches ? 0 : Math.floor(now / 260) % 3 * 101 }), y = h - 9;
     const X = R.px = S * 2.1 + (w - S * 4.7) * R.x, hop = now - R.hop < 420 ? Math.sin((now - R.hop) / 420 * Math.PI) * h * .3 : 0;
     p.line(Array.from({ length: Math.ceil(w / 14) + 1 }, (_, i) => [i * 14, y + 2 + Math.sin(i * .7) * 1.2]), 1, { w: 1.6 }); const T = Things(p), tail = X - S * 1.5 * R.dir; p.shape([[S * .8, y - 6], ...Array.from({ length: 9 }, (_, i) => [S * .8 + (Math.max(S * .9, tail) - S * .8) * i / 8, y - 6 - Math.sin(i * 1.3) * 1.5]), ...Array.from({ length: 9 }, (_, i) => [S * .8 + (Math.max(S * .9, tail) - S * .8) * (8 - i) / 8, y])], 3, { fill: CREAM, w: 1.1 }); for (let x = S * 1.5; x < tail - 6; x += S * .9) p.line([[x, y - 6], [x, y]], 40 + Math.round(x), { w: .8 }); T.roll(S * .55, y - S * .5, S * .5, 0, 4); if (!ate) T[R.food](w - S * .8, y - S * .5, S * .5, 0, 5);
-    const him = Squirrel(p, { shut: !fast && (now - Math.max(R.moved, pt.t, R.hop, R.end + 3000) > 9000 || now % 3900 < 150), puff: ate ? .6 + (now - R.end < 2600 ? .35 * Math.sin(now / 70) : .4) : 0, sway: calm.matches ? 0 : Math.sin(now / 300) }), m = him.at(q => q, X, y - hop, S * .8, 0, R.dir);
+    const him = Squirrel(p, { shut: !fast && (now - Math.max(R.moved, pt.t, R.hop, R.end + 3000) > 9000 || now % 3900 < 150), puff: ate ? .6 + (now - R.end < 2600 ? .35 * Math.sin(now / 70) : .4) : 0, sway: calm.matches ? 0 : Math.sin(now / 300), ...nerves(now, 900) }), m = him.at(q => q, X, y - hop, S * .8, 0, R.dir);
     fast ? him.run(m, 20, R.step) : him.lying(m, 20, { tail: [[-1.05, -.3], [-1.5, -.4, -1.3, -1.0, -1.7, -1.1], [-1.9, -1.14, -2.0, -1.0, -1.96, -.86]] });
   }
 
@@ -273,12 +280,25 @@ function Play({ nut, heart }) {
   function danger(x, y) {
     const now = performance.now(); if (calm.matches || offering || game || heist || swarm || P?.smell || now < scared || !here()) return;
     const r = P && P.on && !P.flee && !P.el.style.visibility && !night() && now - Math.max(pt.t, P.seen || 0) < 25000 && P.el.getBoundingClientRect();
-    if (r && r.bottom > 0 && r.top < innerHeight && (x === undefined || Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 170)) { scared = now + 12000; return bolt(x); }
+    if (r && r.bottom > 0 && r.top < innerHeight && (x === undefined || Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 170)) { scared = now + 7000; return bolt(x); }
     if (x === undefined) return;
     const el = rooms.find(el => { const [a, b, q] = centre(el); return life(el).see && !life(el).out && Math.hypot(a - x, b - y) < q.width * .3; }); if (!el) return; const s = life(el); if (s.busy || s.cover || sleeping(el, now) || now < s.awake) return;
-    scared = now + 12000; s.busy = 1; s.hop = now; fx("run"); const [a, b, q] = centre(el); say(a, b - q.width * .26, pick(["!!!", "eek!", "danger!"]));
+    scared = now + 7000; s.busy = 1; s.hop = now; fx("run"); const [a, b, q] = centre(el); say(a, b - q.width * .26, pick(["!!!", "eek!", "danger!"]));
     setTimeout(() => { if (!game) cloth(s, 1, 130, () => setTimeout(() => { if (!game) cloth(s, 0, 900, () => { s.busy = 0; const [a, b, q] = centre(el); if (s.see) say(a, b - q.width * .26, pick(["...is it gone?", "phew.", "I wasn't scared."])); }); }, 1900)); }, 260);
   }
+  // smaller frights, many times a day: a tap close by, a quick hand, or nothing at all. He freezes, listens, and then either forgets it or is suddenly somewhere else
+  let jumpy = performance.now() + 5000; const HUH = ["!", "?!", "what was that?", "did you hear that?", "hm?!", "who's there?"];
+  function flinch(x, y, tap) {
+    const now = performance.now(), why = x !== undefined; if (calm.matches || offering || game || heist || swarm || P?.smell || P?.flee || now < jumpy || !here()) return;
+    const near = why ? (a, b, q) => { const d = Math.hypot(a - x, b - y); return d < q + (tap ? 170 : 40) && !(tap && d < q); } : () => true, small = P && P.on && P.mode === "sit" && !P.el.style.visibility && !night() && now - Math.max(pt.t, P.seen || 0) < 25000 && P.el.getBoundingClientRect();
+    if (small && small.bottom > 0 && small.top < innerHeight && near(small.left + small.width / 2, small.top + small.height / 2, small.width * .4) && (why || Math.random() < .4)) {
+      jumpy = now + 3500; P.fright = now + 700 + Math.random() * 700; P.hop = now; P.next = P.fright + 150; P.leap = true; if (Math.random() < .5) say(small.left + small.width / 2, small.top + 14, pick(HUH)); return;
+    }
+    const el = pick(rooms.filter(el => { const s = life(el), [a, b, q] = centre(el); return s.see && b > 40 && b < innerHeight - 20 && !s.out && !s.busy && !s.gone && s.cover < .05 && !sleeping(el, now) && now > s.awake && now > s.pet && now > s.chew && near(a, b, q.width * .3); })); if (!el) return;
+    const s = life(el), [a, b, q] = centre(el), ms = 700 + Math.random() * 900; jumpy = now + 3500; s.fright = now + ms; s.hop = now; if (Math.random() < .5) say(a, b - q.width * .26, pick(HUH)); if (why && Math.random() < .5) fx("squeak");
+    if (!eats(el, now) && Math.random() < (why && !tap ? .12 : .4)) setTimeout(() => { const f = floors().find(f => f.includes(el)), to = f && pick(f.filter(e => life(e).out)); if (to && !game && !s.out && !s.busy && performance.now() > s.chew && performance.now() > s.awake) visit(to, el); }, ms);
+  }
+  let spook = performance.now() + 8000;
   function bolt(x = pt.x) {
     const r = P.el.getBoundingClientRect(), c = r.left + r.width / 2, right = c >= x, now = performance.now(), to = scrollX + (right ? innerWidth + P.w : -P.w); say(c, r.top + 14, pick(["!!!", "EEK!", "danger!"]));
     fx("run"); P.flee = { t0: now + 160, a: [P.x, P.y], b: to, T: Math.abs(to - P.x) / 1.15 }; P.dir = right ? 1 : -1; P.mode = "sit"; P.nap = 0;
@@ -312,7 +332,7 @@ function Play({ nut, heart }) {
     }
     const hop = pose === "run" ? Math.abs(Math.sin(C.run / 62)) * 13 : C.greet ? Math.abs(Math.sin((now - C.t0) / 170)) * 16 * Math.max(0, 1 - (now - C.t0) / 1500) : 0;
     P.el.style.visibility = ""; P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8 - hop).toFixed(1)}px)`;
-    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { puff: pose === "sit" && !C.greet ? .6 + .35 * Math.sin(now / 60) : C.stage === "back" ? .8 : 0, sway: Math.sin(now / 110) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k];
+    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { puff: pose === "sit" && !C.greet ? .6 + .35 * Math.sin(now / 60) : C.stage === "back" ? .8 : 0, sway: Math.sin(now / 110), ...nerves(now, 0) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k];
     pose === "run" ? him.run(him.at(m, 0, -.35, 1, C.slope * .7), 20, C.run / (k * 2.4)) : him.facing(him.at(m, -.3, 0, 1.15), 20, { tongue: C.greet ? .6 : 0 });
   }
   const seenAt = { get: () => { try { return +localStorage.getItem("amiu-seen") || 0; } catch { return 0; } }, set: () => { try { localStorage.setItem("amiu-seen", Date.now()); } catch {} } }, AWAY = 30 * 60000;   // half an hour away counts as coming home
@@ -349,7 +369,7 @@ function Play({ nut, heart }) {
     if (P.mode === "sit" && now - P.drawn < 70) return; P.drawn = now;
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: calm.matches ? 0 : Math.floor(now / 260) % 3 * 101 }), nap = idle && P.mode === "sit", q = Math.max(0, 1 - (now - P.hop) / 220) * .22;
     let look = [(pt.x - P.x + scrollX) / 200, (pt.y - P.y + scrollY) / 200]; const l = Math.hypot(...look); if (l > 1) look = look.map(v => v / l);
-    const him = Squirrel(p, { look, shut: nap || (now + 900) % 3700 < 150, sway: calm.matches ? 0 : Math.sin(now / 330), breath: calm.matches ? 0 : Math.sin(now / (nap ? 900 : 500)) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * (1 + q) * P.dir, P.h - 8 + b * k * (1 - q)];
+    const him = Squirrel(p, { look, shut: nap || (now + 900) % 3700 < 150, sway: calm.matches ? 0 : Math.sin(now / 330), breath: calm.matches ? 0 : Math.sin(now / (nap ? 900 : 500)), ...nerves(now, 400, nap, P.fright || 0) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * (1 + q) * P.dir, P.h - 8 + b * k * (1 - q)];
     if (air) him.run(him.at(m, 0, -.5, 1, tilt), 20, .02); else if (P.mode === "run") him.run(m, 20, P.step); else if (nap || P.on.matches(".hang, .cta")) him.lying(him.at(m, .3, 0, .9), 20); else him.facing(him.at(m, -.3, 0, 1.15), 20);
     if (nap && now - (P.zz || 0) > 2600) { P.zz = now; const r = P.el.getBoundingClientRect(); say(r.left + r.width * .8, r.top + r.height * .5, "z z z", true); }
   }
@@ -364,7 +384,7 @@ function Play({ nut, heart }) {
     const t0 = performance.now(), b = calm.matches ? 0 : Math.floor(now / 260) % 3 * 101;
     for (let i = 0; i < alive.length && performance.now() - t0 < 4; i++) { const el = alive[turn = (turn + 1) % alive.length], s = life(el); if (!s.see || !el._stage || now - (s.drawn || 0) < (calm.matches ? 120 : 60)) continue; s.drawn = now; el._stage(how(el, s, now), b); }
     if (track && acc2 > 40) { runner(now, acc2); acc2 = 0; }
-    settle(now); roam(now);
+    settle(now); roam(now); if (now > spook) { spook = now + 7000 + Math.random() * 9000; flinch(); }   // sometimes it is only the fridge
     if (P) parkour(now, dt);
     if (calm.matches) return;
     if (hangs.length) { const d = Math.max(-60, Math.min(60, scrollY - sy0)); sy0 = scrollY; for (const h of hangs) { h.v += d * .012 * h.g; if (Math.abs(h.a) + Math.abs(h.v) < .02) { if (h.a) { h.a = h.v = 0; h.el.style.transform = ""; } continue; } h.v += -h.a * .028 * h.g; h.v *= .965; h.a = Math.max(-16, Math.min(16, h.a + h.v)); h.el.style.transform = `rotate(${h.a.toFixed(2)}deg)`; } }

@@ -30,7 +30,7 @@ function House(canvas, photo) {
     if (!W) return;
     const k = Math.min(W / 3.7, HH / 4.5), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = HH * .5 + S * 1.86 + (still.matches ? 0 : Math.sin(bobT / 1300) * 1.5);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, HH);
-    const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = (p.o.fast = lite, p.o.w), dark = document.documentElement.classList.contains("night"), him = Squirrel(p, { look, puff: Math.min(1, full + (performance.now() < chew ? .3 * Math.sin(bobT / 70) : 0)), tongue: performance.now() < want ? 1 : 0, sway: still.matches ? 0 : Math.sin(bobT / 420), breath: still.matches ? 0 : Math.sin(bobT / 560) }), { bez, ell } = p;
+    const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = (p.o.fast = lite, p.o.w), dark = document.documentElement.classList.contains("night"), him = Squirrel(p, { look, puff: Math.min(1, full + (performance.now() < chew ? .3 * Math.sin(bobT / 70) : 0)), tongue: performance.now() < want ? 1 : 0, sway: still.matches ? 0 : Math.sin(bobT / 420), breath: still.matches ? 0 : Math.sin(bobT / 560), ...(still.matches ? {} : { sniff: Math.sin(bobT / 47) * (.6 + .4 * Math.sin(bobT / 620)), whisk: Math.sin(bobT / 39), ear: [bobT % 2900 < 300 ? Math.sin(bobT % 2900 / 300 * TAU) : 0, bobT % 3700 < 300 ? Math.sin(bobT % 3700 / 300 * TAU) : 0] }) }), { bez, ell } = p;
     const blink = !still.matches && bobT % 3700 < 150, sway = still.matches ? 0 : Math.sin(bobT / 900);
 
     // the rug it stands on
