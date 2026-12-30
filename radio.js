@@ -57,7 +57,7 @@ for (const [x, y, id] of [[L.hr + 1, Math.max(L.hr + 1, up), 8], [W - L.hr - 2, 
     } });
   }).catch(() => open && lost());
   const shut = () => { try { yt?.destroy(); } catch {} yt = null; $(".tv").innerHTML = '<div id="tv"></div>'; };
-  const off = () => { if (!open) return; open = playing = false; set.hidden = true; sw.setAttribute("aria-expanded", false); box.classList.remove("lit"); shut(); say(""); at = [0, 0]; set.style.translate = ""; if (typeof Sound !== "undefined") Sound.hold?.(false); };
+  const off = () => { if (!open) return; open = playing = false; set.hidden = true; set.classList.remove("held"); sw.setAttribute("aria-expanded", false); box.classList.remove("lit"); shut(); say(""); at = [0, 0]; set.style.translate = ""; if (typeof Sound !== "undefined") Sound.hold?.(false); };
   const turnOn = () => { open = true; bad = 0; set.hidden = false; resize(size); put(0, 0); sw.setAttribute("aria-expanded", true); box.classList.add("lit"); say("finding a station..."); big(); requestAnimationFrame(dance); tuneIn(); if (!calm.matches) set.animate([{ transform: "translateY(30px) rotate(3deg) scale(.7)", opacity: 0 }, { transform: "translateY(-6px) rotate(-1deg) scale(1.03)", opacity: 1, offset: .7 }, { transform: "none" }], 420); $(".go").focus({ preventScroll: true }); };
   sw.addEventListener("click", () => { if (open) { off(); sw.focus({ preventScroll: true }); } else turnOn(); });
   $(".go").addEventListener("click", () => yt?.playVideo && (playing ? yt.pauseVideo() : yt.playVideo())); $(".on").addEventListener("click", () => yt?.nextVideo?.()); $(".back").addEventListener("click", () => yt?.previousVideo?.()); $(".shut-it").addEventListener("click", () => { off(); sw.focus({ preventScroll: true }); });
@@ -74,6 +74,8 @@ for (const [x, y, id] of [[L.hr + 1, Math.max(L.hr + 1, up), 8], [W - L.hr - 2, 
     h.addEventListener("pointermove", e => { if (!pull) return; const dx = (e.clientX - pull[0]) * sx, dy = (e.clientY - pull[1]) * sy / (sx ? 1 : .74), n = pull[2] + (Math.abs(dx) > Math.abs(dy) ? dx : dy); if (n < MIN - 12) smallest(); if (Math.max(MIN, Math.round(n)) !== L.s) to(n, sx, sy); });
     for (const k of ends) h.addEventListener(k, () => { if (pull) keep(); pull = null; });
   }
+  // YouTube's player would swallow the mouse as it passes over, so it looks away while a hand is on the case or a handle
+  for (const h of [c, ...set.querySelectorAll(".stretch, .edge")]) { const held = on => set.classList.toggle("held", !!(on || grab || pull)); h.addEventListener("pointerenter", () => held(true)); h.addEventListener("pointerdown", () => held(true)); h.addEventListener("pointerleave", () => held(false)); for (const k of ends) h.addEventListener(k, () => held(false)); }
   $(".stretch").addEventListener("keydown", e => { const d = { ArrowUp: 20, ArrowLeft: 20, ArrowDown: -20, ArrowRight: -20 }[e.key]; if (d) { e.preventDefault(); if (L.s === MIN && d < 0) smallest(); to(L.s + d); keep(); } });
   addEventListener("resize", () => { at = [0, 0]; set.style.translate = ""; if (open) { resize(size); put(0, 0); big(); } });
   draw(); document.fonts?.ready.then(draw); return { draw, off };
