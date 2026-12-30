@@ -31,13 +31,18 @@ const Sound = (() => {
       horn(note, t, len, v) { const o = tone("sawtooth", hz(note), t, .05, Math.max(.05, len - .25), .22, v * .3), w = ctx.createOscillator(), g = ctx.createGain(); tone("sine", hz(note), t, .04, Math.max(.05, len - .25), .25, v * .5); w.frequency.value = 5.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(11, t + .7); w.connect(g); g.connect(o.detune); w.start(t); w.stop(t + len + .5); },
       vibes(note, t, len, v) { const g = ctx.createGain(), w = ctx.createOscillator(), q = ctx.createGain(); g.gain.value = .8; q.gain.value = .2; w.frequency.value = 5; w.connect(q); q.connect(g.gain); g.connect(music); w.start(t); w.stop(t + len + 2.4); tone("sine", hz(note), t, .004, 0, len + 1.6, v, g); tone("sine", hz(note + 24), t, .003, 0, .35, v * .18, g); },
       strum(note, t, len, v) { const every = .085, n = len < .4 ? 1 : Math.floor((len - .1) / every); for (let i = 0; i < n; i++) { const at = t + i * every + Math.random() * .008, g = v * (i ? .5 + .2 * Math.sin(i / n * Math.PI) : 1); tone("triangle", hz(note), at, .004, 0, .22, g); tone("sine", hz(note + 12), at, .003, 0, .12, g * .35); } },   // tiny quick strings that shiver on the long notes
+      // a small upright piano; a wooden guitar played with the fingers; a bass that wants to be the singer; and a guitar under water
+      piano(note, t, len, v) { const d = Math.max(.5, 2.6 - (note - 48) * .03); tone("triangle", hz(note), t, .004, Math.min(.12, len * .3), Math.min(d, len + .55), v * .8); tone("sine", hz(note) * 2.002, t, .003, 0, d * .45, v * .3); tone("sine", hz(note) * 3.01, t, .002, 0, d * .22, v * .13); tone("square", hz(note), t, .002, 0, .05, v * .07); },
+      pluck(note, t, len, v) { tone("triangle", hz(note), t, .003, 0, 1.5, v); tone("sawtooth", hz(note), t, .002, 0, .28, v * .22); tone("sine", hz(note + 19), t, .002, 0, .3, v * .12); },
+      slap(note, t, len, v) { const hold = Math.max(.04, len * .5 - .05); tone("triangle", hz(note), t, .006, hold, .3, v); tone("sine", hz(note), t, .006, hold, .35, v * .6); tone("sawtooth", hz(note), t, .003, 0, .22, v * .3); },
+      wobble(note, t, len, v) { const hold = Math.max(.1, len - .3); for (const [k, g] of [["triangle", .8], ["sine", .4]]) { const o = tone(k, hz(note), t, .07, hold, 1, v * g), w = ctx.createOscillator(), q = ctx.createGain(); w.frequency.value = 3.1; q.gain.value = 26; w.connect(q); q.connect(o.detune); w.start(t); w.stop(t + hold + 1.2); } },
       organ(note, t, len, v) { for (const [k, g] of [[0, 1], [12, .5], [19, .22]]) tone("sine", hz(note + k), t, .012, Math.max(.02, len - .04), .07, v * g); },
       bass(note, t, len, v) { tone("sine", hz(note), t, .012, Math.max(.02, len * .5), .3, v); tone("triangle", hz(note + 12), t, .008, 0, Math.max(.15, len * .7), v * .28); },
       kick(t, v) { const o = tone("sine", 105, t, .004, .01, .17, v); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(46, t + .1); },
       hiss(t, len, f, v) { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0), s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2; s.buffer = b; q.type = "bandpass"; q.frequency.value = f; q.Q.value = 1.4; g.gain.value = v; s.connect(q); q.connect(g); g.connect(out); s.start(t); }
     };
   }
-  const LEAD = { flute: .085, guitar: .15, choir: .13, horn: .1, vibes: .12, strum: .19 };   // how loud each one sings
+  const LEAD = { flute: .085, guitar: .15, choir: .13, horn: .1, vibes: .12, strum: .19, piano: .15, pluck: .2, slap: .115, wobble: .098 };   // how loud each one sings
   // how the band plays. t is where the bar begins, up are four notes in the middle, low is the bass
   const GROOVE = {
     // wooden bars on the off-beats, and a bass that walks to the post office and back
@@ -72,6 +77,35 @@ const Sound = (() => {
       [0, 7, 0, 7].forEach((k, j) => b.bass(low + k, t + j * beat, .3 * beat, j % 2 ? .13 : .18)); for (const at of [.5, 1.5, 2.5, 3.5]) up.slice(0, 3).forEach(k => b.strum(k, t + at * beat, .1, .05)); up.slice(1).forEach(k => b.choir(k, t, 4 * beat, i > 7 && i < 12 ? .045 : .024));
       if (i % 2) [0, 1, 2, 3].forEach(j => b.box(up[3 - j] + 12, t + (2 + j / 2) * beat, .07)); if (turn === 1) up.concat(up).forEach((k, j) => b.box(k + (j > 3 ? 0 : 12), t + j / 2 * beat, .085));
       for (const at of [1, 3]) b.hiss(t + at * beat, .07, 3000, .045); if (i % 4 === 3) for (let j = 0; j < 4; j++) b.hiss(t + (3 + j / 4) * beat, .04, 3000, .02 + j * .008); b.kick(t, .1);
+    },
+    // three o'clock, ice in the glass, a crackly record
+    lofi(b, { beat }, i, turn, t, low, up) {
+      const sw = .6; b.bass(low, t, 1.3 * beat, .15); b.bass(low + (i % 2 ? 7 : 12), t + (1 + sw) * beat, .5 * beat, .09); b.bass(low + 7, t + 2.5 * beat, beat, .11); up.forEach((k, j) => { b.vibes(k, t + j * .018, 1.6 * beat, .034); b.vibes(k, t + (2 + sw) * beat + j * .012, .8 * beat, .024); });
+      b.kick(t, .2); b.kick(t + (1 + sw) * beat, .11); b.kick(t + 2.5 * beat, .15); for (const at of [1.04, 3.04]) { b.hiss(t + at * beat, .15, 1700, .12); b.hiss(t + at * beat, .06, 5200, .04); } for (let j = 0; j < 4; j++) { b.hiss(t + j * beat, .03, 6500, .018); b.hiss(t + (j + sw) * beat, .03, 6500, .012); } for (let j = 0; j < 5; j++) b.hiss(t + Math.random() * 4 * beat, .012, 3000 + Math.random() * 3000, .02);
+      if (turn === 1) [3, 1, 2, 0].forEach((k, j) => Math.random() < .7 && b.piano(up[k] + 12, t + (j + (j % 2 ? sw : 0)) * beat, .6 * beat, .06));
+    },
+    // the bass has the tune, everybody else claps along
+    strut(b, { beat }, i, turn, t, low, up) {
+      if (turn === 1) [[0, 0, .6], [.75, 0, .3], [1.5, 7, .5], [2.5, 12, .4], [3, 10, .4], [3.5, 7, .4]].forEach(([at, k, l]) => b.slap(low + k, t + at * beat, l * beat, .13)); else b.bass(low, t, .8 * beat, .06);
+      for (const at of [.5, 1.75, 2.5, 3.75]) up.slice(1).forEach(k => b.pluck(k, t + at * beat, .1, .024)); up.slice(0, 3).forEach(k => b.organ(k, t, 3.6 * beat, .009)); if (turn === 1) [0, 1.5, 3].forEach((at, j) => b.vibes(up[(j + i) % 4] + 12, t + at * beat, beat, .07));
+      b.kick(t, .2); b.kick(t + 1.75 * beat, .1); b.kick(t + 2.5 * beat, .16); for (const at of [1, 3]) { b.hiss(t + at * beat, .1, 1800, .13); b.hiss(t + (at + .012) * beat, .06, 3200, .06); } for (let j = 0; j < 8; j++) b.hiss(t + j / 2 * beat, .03, 6800, j % 2 ? .024 : .014);
+    },
+    // rain outside, somebody practising at the back
+    cafe(b, { beat }, i, turn, t, low, up) {
+      [0, 4, 7, i % 2 ? 6 : 9].forEach((k, j) => b.bass(j === 1 ? low + (up.some(n => (n - low) % 12 === 3) ? 3 : 4) : j === 3 ? low + (i % 2 ? 5 : 10) : low + k, t + j * beat, .8 * beat, .13)); for (const at of i % 2 ? [.66, 2.66] : [1, 2.66]) up.slice(1).forEach((k, j) => b.piano(k, t + at * beat + j * .006, .5 * beat, .035));
+      for (let j = 0; j < 4; j++) { b.hiss(t + j * beat, .3, 3600, .016); if (j % 2) { b.hiss(t + j * beat, .05, 6000, .022); b.hiss(t + (j + .66) * beat, .04, 6000, .013); } } if (turn === 1) [0, .66, 1, 2, 2.66, 3].forEach((at, j) => Math.random() < .8 && b.piano(up[[0, 1, 3, 2, 3, 1][j]] + 12, t + at * beat, .6 * beat, .085));
+    },
+    // one guitar, a thumb and two fingers
+    folk(b, { beat }, i, turn, t, low, up) {
+      [0, 7, 12, 7].forEach((k, j) => b.pluck(low + 12 + k - (k > 7 ? 12 : 0), t + j * beat, beat, j % 2 ? .1 : .145)); [[.5, 2], [1.5, 3], [2, 1], [2.5, 2], [3.5, 3]].forEach(([at, k]) => (turn === 1 || Math.random() < .85) && b.pluck(up[k] + (turn === 1 && at > 2 ? 12 : 0), t + at * beat + Math.random() * .012, beat, .088)); b.pad(low, t, 4 * beat, .035); if (turn === 1) up.slice(1).forEach(k => b.choir(k, t, 4 * beat, .03));
+    },
+    // a piano with a few teeth missing
+    rag(b, { beat }, i, turn, t, low, up) {
+      [0, 1, 2, 3].forEach(j => { b.piano(low + (j % 2 ? 7 : 12), t + j * beat, .4 * beat, .1); b.bass(low + (j % 2 ? 7 : 0), t + j * beat, .3 * beat, .07); up.slice(0, 3).forEach(k => b.piano(k, t + (j + .5) * beat, .25 * beat, .036)); }); if (turn === 1) [[0, 0], [.25, 2], [.75, 3], [1, 2], [1.5, 1], [2, 3], [2.25, 2], [2.75, 1], [3, 2]].forEach(([at, k]) => b.box(up[k] + 12, t + at * beat, .085));
+    },
+    // everything a little under water
+    dream(b, { beat }, i, turn, t, low, up) {
+      const long = 4 * beat; b.pad(low, t, long, .06); up.forEach((k, j) => b.wobble(k, t + j * .09, long * .8, .024)); [0, 1, 1.5, 2.5, 3].forEach((at, j) => Math.random() < .8 && b.guitar(up[(j * 3 + i) % 4] + (turn === 1 ? 12 : 0), t + (at + .02) * beat, 1.2 * beat, .045)); if (turn === 1) up.slice(1).forEach(k => b.choir(k, t, long, .04)); b.kick(t, .1); b.kick(t + 2.5 * beat, .07); for (const at of [1, 3]) b.hiss(t + at * beat, .22, 1500, .035);
     }
   };
   // three times round, never quite the same: first one has the tune, then it is only the house humming, then another has it

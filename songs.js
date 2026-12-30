@@ -1,6 +1,6 @@
 /* The songs of the house. All of them were written for this site, so the names are its own.
-   chords: one a bar. tune: note:how many beats, bar by bar, r is a rest. lead: who plays the tune the first and the last time round (harp, box, flute, guitar, choir, horn, vibes or strum).
-   groove: how the rest of the band plays (village, haze, winter, soul, lounge or storybook); without one, a harp wanders over the chords. */
+   chords: one a bar. tune: note:how many beats, bar by bar, r is a rest. lead: who plays the tune the first and the last time round (harp, box, flute, guitar, choir, horn, vibes, strum, piano, pluck, slap or wobble).
+   groove: how the rest of the band plays (village, haze, winter, soul, lounge, storybook, lofi, strut, cafe, folk, rag or dream); without one, a harp wanders over the chords. */
 const SONGS = [
   { name: "Down the Laneway", bpm: 62, lead: ["harp", "flute"],
     voices: [[41,57,60,64,67],[38,57,60,65,69],[46,58,62,65,69],[48,55,60,65,67],[41,57,60,64,67],[45,55,60,64,67],[46,58,62,65,72],[48,58,60,65,67],[43,58,62,65,69],[48,58,62,65,67],[45,55,60,64,67],[38,57,60,64,65],[43,58,62,65,69],[46,57,62,65,69],[48,58,60,65,67],[41,57,60,64,67]],
@@ -40,5 +40,23 @@ const SONGS = [
     tune: "G4:1 E5:2 D5:1 | B4:3 r:1 | r:.5 C5:.5 F5:1 E5:1 C5:1 | A4:3 r:1 | D5:1 G5:2 E5:1 | C#5:3 r:1 | r:.5 D5:.5 F5:1 A5:2 | G5:1 F5:1 D5:2 | E5:2 C5:1 A4:1 | Ab4:1 C5:1 D5:2 | B4:1 D5:1 G5:2 | G5:1 E5:1 C#5:2 | F5:1 E5:1 C5:1 A4:1 | B4:1 D5:1 F5:2 | E5:4 | r:4" },
   { name: "The Toilet Paper Robbery", bpm: 104, groove: "storybook", lead: ["strum", "box"],
     chords: "Gm Gm D7 D7 Gm Cm7 D7 Gm Bb F Ebmaj7 Bb Cm7 Gm D7 Gm",
-    tune: "G4:.5 Bb4:.5 D5:1 r:.5 D5:.5 Eb5:.5 D5:.5 | Bb4:1 G4:1 r:2 | F#4:.5 A4:.5 C5:1 r:.5 C5:.5 D5:.5 C5:.5 | A4:1 F#4:1 r:2 | G4:.5 A4:.5 Bb4:.5 C5:.5 D5:1 G5:1 | Eb5:2 C5:1 r:1 | D5:.5 C5:.5 A4:.5 F#4:.5 A4:1 D5:1 | G4:2 r:2 | F5:1 D5:.5 F5:.5 Bb5:2 | A5:.5 G5:.5 F5:1 C5:2 | G5:1 Eb5:.5 G5:.5 F5:1 Eb5:1 | D5:3 r:1 | Eb5:.5 D5:.5 C5:1 G4:1 C5:1 | Bb4:.5 A4:.5 G4:1 D5:2 | C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:1 A4:1 | G4:2 r:2" }
+    tune: "G4:.5 Bb4:.5 D5:1 r:.5 D5:.5 Eb5:.5 D5:.5 | Bb4:1 G4:1 r:2 | F#4:.5 A4:.5 C5:1 r:.5 C5:.5 D5:.5 C5:.5 | A4:1 F#4:1 r:2 | G4:.5 A4:.5 Bb4:.5 C5:.5 D5:1 G5:1 | Eb5:2 C5:1 r:1 | D5:.5 C5:.5 A4:.5 F#4:.5 A4:1 D5:1 | G4:2 r:2 | F5:1 D5:.5 F5:.5 Bb5:2 | A5:.5 G5:.5 F5:1 C5:2 | G5:1 Eb5:.5 G5:.5 F5:1 Eb5:1 | D5:3 r:1 | Eb5:.5 D5:.5 C5:1 G4:1 C5:1 | Bb4:.5 A4:.5 G4:1 D5:2 | C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:1 A4:1 | G4:2 r:2" },
+  { name: "Iced Coffee, Slow Fan", bpm: 76, groove: "lofi", lead: ["piano", "vibes"],
+    chords: "Fmaj9 Em7 Am9 Am9 Dm9 G9 Cmaj9 Cmaj9 Fmaj9 E7 Am9 D9 Dm9 G9 Cmaj9 C6",
+    tune: "r:.5 A4:.5 C5:1 G4:2 | r:1 B4:.5 D5:.5 G4:2 | C5:.5 B4:.5 G4:1 E4:2 | r:4 | r:.5 F4:.5 A4:1 C5:1 E5:1 | D5:1.5 B4:.5 A4:2 | G4:1 E4:1 D4:2 | r:2 E4:1 G4:1 | A4:.5 C5:.5 E5:1 D5:1 C5:1 | B4:1 G#4:1 E4:2 | r:.5 C5:.5 B4:.5 A4:.5 G4:2 | F#4:1 A4:1 C5:2 | A4:1 F4:1 E4:2 | F4:1 A4:1 B4:2 | G4:3 r:1 | r:4" },
+  { name: "Somebody on the Bookshelf", bpm: 96, groove: "strut", lead: ["slap", "slap"],
+    chords: "Am9 D9 Gmaj9 Cmaj9 F#m7 B7 Em7 Em7 Am9 D9 Bm7 E7 Am9 B7 Em7 Em7",
+    tune: "A2:.75 A2:.25 C3:.5 E3:.5 G3:1 E3:1 | D3:.75 D3:.25 F#3:.5 A3:.5 C4:1 A3:1 | G2:.75 G2:.25 B2:.5 D3:.5 F#3:1 D3:1 | C3:1 E3:.5 G3:.5 B3:1 G3:1 | F#2:.75 F#2:.25 A2:.5 C#3:.5 E3:2 | B2:1 Eb3:.5 F#3:.5 A3:1 F#3:1 | E3:.5 G3:.5 B3:.5 D4:.5 B3:1 G3:1 | E3:2 r:1 B2:.5 D3:.5 | A2:.75 A2:.25 E3:.5 G3:.5 A3:1 C4:1 | D4:.5 C4:.5 A3:1 F#3:1 D3:1 | B2:1 D3:.5 F#3:.5 A3:2 | E3:.5 G#3:.5 B3:1 D4:1 B3:1 | C4:1 A3:.5 G3:.5 E3:2 | Eb3:.5 F#3:.5 A3:1 B3:1 A3:1 | G3:.5 E3:.5 D3:.5 B2:.5 E3:2 | r:4" },
+  { name: "Table by the Window", bpm: 84, groove: "cafe", lead: ["piano", "piano"],
+    chords: "Fm7 Bb7 Ebmaj7 Cm7 Fm7 Bb7 Gm7 C7 Abmaj7 Abm6 Gm7 C7 Fm7 Bb7 Ebmaj7 Bb7",
+    tune: "r:1 C5:.5 Eb5:.5 C5:1 Ab4:1 | D5:1.5 C5:.5 Bb4:2 | G4:.5 Bb4:.5 D5:1 C5:1 Bb4:1 | G4:3 r:1 | r:.5 Ab4:.5 C5:.5 Eb5:.5 G5:2 | F5:1 D5:1 Ab4:2 | Bb4:1.5 D5:.5 F5:2 | E5:1 Bb4:1 G4:2 | C5:1 Eb5:1 G5:1.5 F5:.5 | Eb5:1 B4:1 Ab4:2 | Bb4:1 D5:1 F5:2 | E5:1 D5:.5 C5:.5 Bb4:2 | Ab4:1 C5:1 Eb5:1 C5:1 | D5:1 F5:1 Ab4:2 | G4:4 | r:4" },
+  { name: "Two Stops from Home", bpm: 98, groove: "folk", lead: ["pluck", "harp"],
+    chords: "C C F C Am7 F C G Am7 Em7 F C F G C C",
+    tune: "E4:1 G4:1 C5:2 | B4:.5 A4:.5 G4:3 | A4:1 C5:1 A4:1 F4:1 | G4:3 r:1 | C5:1 E5:1 D5:1 C5:1 | A4:2 F4:2 | G4:1 E4:1 D4:1 C4:1 | D4:3 r:1 | E5:1.5 D5:.5 C5:2 | B4:1 G4:1 E4:2 | F4:1 A4:1 C5:2 | G4:3 r:1 | A4:1 C5:1 D5:1 C5:1 | B4:1 A4:1 G4:2 | C5:4 | r:4" },
+  { name: "Corn Kernel Rag", bpm: 88, groove: "rag", lead: ["piano", "piano"],
+    chords: "C G7 C C7 F C D7 G7 C C7 F Fm6 C A7 G7 C",
+    tune: "G4:.25 C5:.5 E5:.25 G5:.5 E5:.5 C5:.5 D5:.5 E5:1 | D5:.25 B4:.5 G4:.25 B4:.5 D5:.5 F5:1 D5:1 | E5:.25 G5:.5 E5:.25 C5:.5 G4:.5 A4:.5 B4:.5 C5:1 | Bb4:.5 C5:.5 E5:.5 G5:.5 Bb5:1 G5:1 | A5:.25 F5:.5 C5:.25 A4:.5 C5:.5 F5:1 A5:1 | G5:.25 E5:.5 C5:.25 G4:.5 C5:.5 E5:2 | F#5:.25 D5:.5 A4:.25 C5:.5 D5:.5 F#5:.5 E5:.5 D5:1 | B4:.5 D5:.5 G5:1 F5:.5 D5:.5 B4:1 | G4:.25 C5:.5 E5:.25 G5:.5 E5:.5 C5:.5 D5:.5 E5:1 | E5:.25 G5:.5 Bb5:.25 G5:.5 E5:.5 C5:1 Bb4:1 | A4:.5 C5:.5 F5:.5 A5:.5 G5:.5 F5:.5 C5:1 | Ab4:.5 C5:.5 D5:.5 F5:.5 Ab5:1 F5:1 | G5:.25 E5:.5 C5:.25 E5:.5 G5:.5 E5:1 C5:1 | C#5:.5 E5:.5 G5:.5 E5:.5 A5:1 G5:1 | F5:.25 D5:.5 B4:.25 G4:.5 A4:.5 B4:.5 D5:.5 F5:1 | E5:.5 G4:.5 C5:1 r:2" },
+  { name: "Moon in the Fish Tank", bpm: 62, groove: "dream", lead: ["wobble", "wobble"],
+    chords: "Emaj9 C#m7 Amaj7 Am6 Emaj9 G#m7 Amaj7 Bsus F#m7 Am6 Emaj7 C#m7 F#m7 B7 Emaj9 Emaj9",
+    tune: "r:1 G#4:1 B4:2 | E5:1.5 C#5:.5 B4:2 | r:1 C#5:1 E5:1 G#5:1 | F#5:2 E5:2 | B4:1 Eb5:1 F#5:2 | Eb5:1 B4:3 | C#5:1 A4:1 G#4:2 | F#4:4 | r:1 A4:1 C#5:2 | C5:1 E5:1 F#5:2 | G#5:1.5 F#5:.5 E5:2 | C#5:4 | A4:1 C#5:1 E5:1 C#5:1 | B4:1 A4:1 F#4:2 | G#4:4 | r:4" }
 ];
