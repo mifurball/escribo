@@ -311,7 +311,6 @@ const Squirrel = (p, L = {}) => {
     // on top of the door, where nobody can reach him
     door(b) { box(b, 108, 132, 284, 250, 1, WOOD); grain(b, 112, 136, 270, 230, 2, 5); for (const x of [148, 262]) for (const [y, h] of [[172, 84], [272, 120]]) box(b, x, y, 90, h, 3 + x + y, "#cf9468", { w: w(.7) }); sh(b, ell(362, 268, 12), 5, "#f4d28c"); lying(S(b, 262, 128, 118), 20, { tail: [[-1.0, -.24], [-1.4, -.24, -1.62, .1, -1.6, .5], [-1.58, .8, -1.46, 1.0, -1.3, 1.1]] }); },
     // on top of the books
-    cupboard(b) { lying(S(b, 262, 172 + (L.cover || 0) * 150, 128), 20, { tail: [[-1.0, -.24], [-1.2, -.12, -1.4, -.1, -1.52, -.22], [-1.64, -.36, -1.62, -.5, -1.56, -.64]] }); },
     bookcase(b) { shelves(b); facing(S(b, 236, 164, 108), 200); },
     // asleep beside you while you work
     desk(b) {
