@@ -13,6 +13,7 @@ const drawSite = () => {
   const draws = {
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
     snack(p, w, h, el) { const all = Object.keys(SNACKS); Things(p)[el.dataset.snack || all[el.dataset.n % all.length]](w / 2, h * .52, w * .4, 0, 5); },
+    pencil(p, w, h) { const q = (x, y) => [w * .5 + (x * .72 - y * .69) * w, h * .5 + (x * .69 + y * .72) * w], s = l => l.map(a => q(...a)); p.o.w = 2.6; p.shape(s([[-.4, -.1], [.24, -.1], [.24, .1], [-.4, .1]]), 1, { fill: "#f4d28c" }); p.line(s([[-.38, 0], [.22, 0]]), 2, { w: 1.6 }); p.shape(s([[-.52, -.09], [-.4, -.1], [-.4, .1], [-.52, .09]]), 3, { fill: "#e58a79" }); p.shape(s([[.24, -.1], [.46, 0], [.24, .1]]), 4, { fill: "#fdf3dc" }); p.shape(s([[.37, -.04], [.47, 0], [.37, .04]]), 5, { fill: color, w: 1.6 }); },
     crate(p, w, h) { Things(p).crate(w * .5, h * .5, w * .44, 0, 5); },
     tp(p, w, h) { Things(p).roll(w * .44, h * .52, w * .42, 0, 5); },
     ears(p, w, h) { p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, h * .8); p.ctx.clip(); p.o.w = 2.6; Squirrel(p).face(([x, y]) => [w / 2 + x * w * .8, h * .72 + y * w * .8], 5); p.ctx.restore(); },
@@ -74,17 +75,14 @@ const drawSite = () => {
     },
     // the about page: a cupboard that opens (el._open: 0 shut, 1 wide open), with your picture inside
     cupboard(p, w, h, el) {
-      const u = w / 500, P = q => q.map(([x, y]) => [x * u, y * u]), W = 6.4 * u, sh = (q, i, fill = CREAM, k) => p.shape(P(q), i, { fill, w: W, amp: 1.9, ...k }), T = Things(p);
+      const u = w / 500, P = q => q.map(([x, y]) => [x * u, y * u]), W = 6.4 * u, sh = (q, i, fill = CREAM, k) => p.shape(P(q), i, { fill, w: W, amp: 1.9, ...k });
       for (const x of [112, 344]) sh(p.bez([x, 640], [x - 6, 668, x + 2, 684, x + 14, 686], [x + 22, 688, x + 34, 684, x + 44, 640]), 2 + x);
       sh([[84, 176], [416, 176], [420, 646], [80, 646]], 1); sh(p.bez([60, 176], [58, 150, 70, 146, 96, 146], [150, 148, 200, 132, 250, 134], [300, 132, 350, 148, 404, 146], [430, 146, 442, 150, 440, 176], [320, 182, 180, 170, 60, 176]), 4);
       sh([[104, 518], [396, 516], [394, 616], [106, 618]], 6); sh(p.ell(250, 568, 11), 8, "#f4d28c", { w: W * .8 }); p.line(P([[80, 646], [420, 646]]), 9, { w: W });
       p.gingham((a, b) => [(306 + a * 62 + b * 5) * u, (508 + b * 44 + Math.sin(a * 6) * 5 * b) * u], 5, 4, 30, { color: "#dc624d" });   // something of his, caught in the drawer
       p.line(P([[16, 690], [130, 687], [260, 691], [390, 687], [486, 690]]), 12, { w: W * .8 });
       const hole = P([[102, 190], [398, 190], [398, 492], [102, 492]]); p.ctx.save(); p.ctx.globalCompositeOperation = "destination-out"; p.ctx.beginPath(); hole.forEach((a, i) => i ? p.ctx.lineTo(...a) : p.ctx.moveTo(...a)); p.ctx.fill(); p.ctx.restore(); p.shape(hole, 14, { w: W, amp: 1.9 });
-      // his favourite things, on top and around its feet; they give a hop when the doors swing
-      const LOVES = [["bottle", 126, 88, 56, -.03], ["slim", 192, 92, 52, .02], ["dragonfruit", 286, 98, 44, 0], ["potato", 378, 113, 42, -.06], ["nut", 38, 664, 21, -.3], ["nut", 70, 672, 15, .4], ["cucumber", 246, 667, 25, .04], ["corn", 460, 648, 34, .25]];
       return p => {
-        LOVES.forEach(([n, x, y, r, t], i) => Things(p)[n](x * u, (y - Math.max(0, Math.sin((el._hop || 0) * 9 - i * .7)) * (1 - (el._hop || 1)) * 16) * u, r * u, t, 200 + i * 40));
         const a = (el._open ?? .3) * 2.06, c = Math.cos(a), f = Math.sin(a) * 24;
         for (const s of [-1, 1]) {
           const H = 250 + s * 148, at = (x, y) => { const k = f * x * (y * 2 - 1); return [H - s * 148 * c * x, 190 + 302 * y + k]; }, box = (x0, y0, x1, y1) => P([at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)]), k = { w: W * .62, amp: 1.2 };
@@ -134,7 +132,7 @@ const drawSite = () => {
   const cup = document.querySelector(".cupboard");
   if (cup) {
     const c = cup.querySelector("canvas"), b = cup.querySelector("button"), calm = matchMedia("(prefers-reduced-motion: reduce)"); let run = 0, wide = false; c._open = .3;
-    const swing = to => { const from = c._open, t0 = performance.now(), me = ++run, step = now => { if (me !== run || !c.isConnected) return; const t = calm.matches ? 1 : Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.exp(-5.5 * t) * Math.cos(t * 8); c._open = t === 1 ? to : from + (to - from) * e; c._hop = Math.abs(to - from) > .2 ? t : 1; c._stage?.(); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    const swing = to => { const from = c._open, t0 = performance.now(), me = ++run, step = now => { if (me !== run || !c.isConnected) return; const t = calm.matches ? 1 : Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.exp(-5.5 * t) * Math.cos(t * 8); c._open = t === 1 ? to : from + (to - from) * e; c._stage?.(); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
     b.addEventListener("click", () => { wide = !wide; b.setAttribute("aria-pressed", wide); b.setAttribute("aria-label", wide ? "Shut the cupboard doors" : "Open the cupboard doors"); swing(wide ? 1 : 0); if (wide) { const r = cup.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .45, "heart", 7); } });
     b.addEventListener("pointerenter", () => { if (!wide) swing(.42); }); b.addEventListener("pointerleave", () => { if (!wide) swing(.3); });
   }

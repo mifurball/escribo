@@ -35,7 +35,7 @@ const Radio = (() => {
   const named = () => { const v = yt.getVideoData?.() || {}, s = songs.find(s => s.id === v.video_id); say(s?.name || [v.title, v.author?.replace(/ - Topic$/, "")].filter(Boolean).join(", ")); };
   const lost = () => { $(".tv").innerHTML = ""; const a = document.createElement("a"); a.href = list ? "https://www.youtube.com/playlist?list=" + list : "https://www.youtube.com/watch_videos?video_ids=" + songs.slice(0, 40).map(s => s.id).join(","); a.target = "_blank"; a.rel = "noopener"; a.textContent = "no signal here. Listen on YouTube →"; $(".tv").append(a); say("krrrshhh..."); yt = null; };
   const api = () => new Promise((yes, no) => { if (window.YT?.Player) return yes(); const was = window.onYouTubeIframeAPIReady, s = document.createElement("script"); window.onYouTubeIframeAPIReady = () => { was?.(); yes(); }; s.src = "https://www.youtube.com/iframe_api"; s.onerror = no; document.head.append(s); setTimeout(no, 12000); });
-  const start = () => { yt.setLoop?.(true); list ? yt.loadPlaylist({ listType: "playlist", list }) : yt.loadPlaylist(songs.map(s => s.id)); };
+  const start = () => { yt.setLoop?.(true); list ? yt.loadPlaylist({ listType: "playlist", list }) : yt.loadPlaylist(songs.map(s => s.id)); const p = yt; setTimeout(() => { if (yt === p && !playing && now.textContent === "finding a station...") say("an advert, or tap the screen to start"); }, 4000); };
   const tuneIn = () => api().then(() => {
     if (!open || yt) return; if (!$("#tv")) $(".tv").innerHTML = '<div id="tv"></div>';
     const p = yt = new YT.Player("tv", { width: 262, height: 202, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: {
