@@ -28,6 +28,7 @@ home: true
     <section class="inside" aria-label="Writings">
       <canvas class="stars" data-draw="stars" aria-hidden="true"></canvas>
       <button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="moon" aria-hidden="true"></canvas></button>
+      <button class="tower" type="button" data-say="{{ site.data.lines.fall | default: 'the day he fell one floor, from 19 to 18.' | escape }}" aria-label="A tall apartment building, far away: {{ site.data.lines.fall | default: 'the day he fell one floor, from 19 to 18.' | escape }}"><canvas data-draw="tower" aria-hidden="true"></canvas></button>
       <div class="home">
         <div class="attic">
           <canvas class="roof" data-draw="roof" aria-hidden="true"></canvas>

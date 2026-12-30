@@ -88,6 +88,14 @@ const drawSite = () => {
         }
       };
     },
+    // far away beside the house: a tall building with a small mark between floors 19 and 18
+    tower(p, w, h) {
+      const u = w / 100, H = h / u, S = q => q.map(([x, y]) => [x * u, y * u]), x0 = 26, x1 = 86, top = 20, n = 11, d = (H - top - 4) / n; p.o.w = Math.max(1.5, 2.6 * u);
+      p.line(S([[56, top], [56, 7]]), 1, { w: p.o.w * .7 }); p.shape(S(p.ell(56, 6, 2.6)), 2, { fill: "#f2a093", w: p.o.w * .5 }); p.shape(S(p.rect(34, top - 7, 44, 8)), 3, { fill: "#e9a08f", w: p.o.w * .8 }); p.shape(S([[x0, top], [x1, top], [x1, H - 3], [x0, H - 3]]), 4, { fill: "#f8ead8" });
+      for (let i = 0; i < n; i++) { const y = top + d * i, ours = i === 2, below = i === 3; p.shape(S(p.rect(x0 + 5, y + d * .24, 22, d * .5)), 10 + i, { fill: ours ? "#f7d27a" : below ? "#f2c9b8" : hash(i + .3) > .6 ? "#f6e3b4" : "#dcecf0", w: p.o.w * .45, amp: .4 }); p.shape(S(p.rect(x0 + 33, y + d * .24, 22, d * .5)), 30 + i, { fill: hash(i + .7) > .6 ? "#f6e3b4" : "#dcecf0", w: p.o.w * .45, amp: .4 }); p.line(S([[x0 - (ours || below ? 9 : 3), y + d * .84], [x0 + 28, y + d * .84]]), 50 + i, { w: p.o.w * (ours || below ? .9 : .5) }); }
+      const y19 = top + d * 2.84, y18 = top + d * 3.84; for (let i = 0; i < 4; i++) p.shape(S(p.ell(x0 - 7 - Math.sin(i / 3 * Math.PI) * 4, y19 + 3 + (y18 - y19 - 6) * i / 3, 1.1)), 80 + i, { fill: color, stroke: null, amp: 0 });
+      p.ctx.fillStyle = "#b23a27"; p.ctx.font = `700 ${Math.max(11, 13 * u)}px ${getComputedStyle(document.body).fontFamily}`; p.ctx.textAlign = "right"; p.ctx.fillText("19", (x0 - 10) * u, (y19 - 1) * u); p.ctx.fillText("18", (x0 - 10) * u, (y18 + 3) * u);
+    },
     // the ground floor step, the rug and the flowerpots
     step(p, w, h) {
       const u = Math.min(1, w / 760), m = w / 2; p.o.w = Math.max(2.2, 4 * u);
@@ -121,6 +129,8 @@ const drawSite = () => {
   };
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
+  // the floor numbers are written in the site's own lettering, once it has arrived
+  document.querySelectorAll('canvas[data-draw="tower"]').forEach(c => document.fonts?.load("700 13px " + getComputedStyle(document.body).fontFamily, "1989").then(() => { c._w = 0; paint(c); }, () => {}));
 
   // the cupboard on the about page: it stands ajar, and a tap opens or shuts it
   const cup = document.querySelector(".cupboard");
