@@ -28,9 +28,11 @@ h1, h2 { font-weight: 400; line-height: 1.15; text-wrap: balance; }
 .corners { position: relative; z-index: 5; display: flex; justify-content: space-between; padding: 8px 12px; }
 .corners a { min-height: 44px; padding: 0 8px; display: inline-flex; align-items: center; text-decoration: none; }
 .tune { min-height: 44px; padding: 0 12px 2px; display: inline-flex; align-items: center; gap: 7px; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tune[hidden] { display: none; }
-.tune svg { opacity: .55; } .tune.on svg { opacity: 1; animation: bob 1.94s ease-in-out infinite; } .tune:not(.on) { text-decoration: line-through 2px; text-decoration-skip-ink: none; } @keyframes bob { 50% { transform: translateY(-4px) rotate(-9deg); } } @media (prefers-reduced-motion: reduce) { .tune.on svg { animation: none; } }
-.tunes { position: relative; } .song { position: absolute; left: 50%; top: 36px; translate: -50% 0; white-space: nowrap; font-size: 17px; line-height: 1.2; opacity: .85; pointer-events: none; }
-.tune:focus-visible { outline: 3px dashed currentColor; outline-offset: -2px; border-radius: 14px; }
+.tune svg { opacity: .55; flex: none; } .tune.on svg { opacity: 1; animation: bob 1.94s ease-in-out infinite; } .tune:not(.on) { text-decoration: line-through 2px; text-decoration-skip-ink: none; } @keyframes bob { 50% { transform: translateY(-4px) rotate(-9deg); } } @media (prefers-reduced-motion: reduce) { .tune.on svg { animation: none; } }
+.tunes { position: relative; display: inline-flex; } .song { position: absolute; left: 50%; top: 36px; translate: -50% 0; white-space: nowrap; font-size: 17px; line-height: 1.2; opacity: .85; pointer-events: none; }
+.skip { min-width: 44px; min-height: 44px; margin-left: -8px; padding: 0; display: inline-grid; place-items: center; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .skip[hidden] { display: none; } .skip svg { transition: transform .15s; } .skip:hover svg { transform: translateX(3px) rotate(4deg); } .skip:active svg { transform: translateX(6px) scale(.85); }
+@media (max-width: 480px) { .wide:not(.small) { display: none; } } @media (max-width: 370px) { .wide { display: none; } }
+.tune:focus-visible, .skip:focus-visible { outline: 3px dashed currentColor; outline-offset: -2px; border-radius: 14px; }
 .corners a:hover { text-decoration: underline wavy 1.5px; text-underline-offset: 6px; }
 
 /* Link with a hand-drawn wavy line */
