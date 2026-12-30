@@ -8,7 +8,7 @@
       const r = await fetch(url.pathname + url.search); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw 0;
       const d = new DOMParser().parseFromString(await r.text(), "text/html"); if (me !== trip) return; if (!d.querySelector("main") || version(d) !== mine) throw 0;   // the site has been updated: load it afresh
       if (!back) { spots.set(key, scrollY); key = String(Math.random()); history.pushState({ key }, "", url.href); } else key = history.state?.key || "first";
-      shown = bare(url); root.classList.remove("night", "crickets"); root.classList.toggle("open", url.hash === "#open");
+      shown = bare(url); root.classList.remove("night", "lights-out", "crickets"); root.classList.toggle("open", url.hash === "#open");
       document.title = d.title; document.body.className = d.body.className; d.querySelectorAll("script").forEach(s => s.remove());
       document.body.replaceChildren(...d.body.childNodes); drawSite(); Sound.show?.(); scrollTo(0, back ? spots.get(key) || 0 : 0);
       const h = document.querySelector("main"); h.tabIndex = -1; h.style.outline = "none"; h.focus({ preventScroll: true });

@@ -1,4 +1,4 @@
-/* The turning house on the home page. Drag it to spin it, press it to open it. */
+/* The turning apartment building on the home page. Drag it to spin it, press it to open it. */
 function House(canvas, photo) {
   const { pen, CREAM, TAU } = Crayon, ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -6,8 +6,8 @@ function House(canvas, photo) {
   const im = new Image(); im.onload = () => { img = im; draw(); }; if (photo) im.src = photo;
 
   const PITCH = .2, sp = Math.sin(PITCH), cp = Math.cos(PITCH), { hash } = Crayon;
-  const H = 1.5, RH = 1.42, EAVE = 1.42, WALL = "#fcf0da", TILE = ["#e58a79", "#f0b1a4", "#e9a08f", "#dc7a6a"], LILAC = "#c3b1e0", LIME = "#c9d66e", WOOD = "#dba77f";
-  const wx = v => 1.0 + .13 * v, dz = v => .8 + .1 * v, bend = v => Math.pow(Math.max(0, 1 - v), 1.3);   // walls lean out, the roof sags
+  const H = 2.86, F = 1.42, RIM = .16, WALL = "#fcf0da", LILAC = "#c3b1e0", LIME = "#c9d66e", WOOD = "#dba77f";
+  const wx = v => .98 + .03 * v, dz = v => .78 + .03 * v;   // the walls lean out, a little; F is where the ground floor ends
   let S = 100, cx = 0, cy = 0;
   const spot = (x, y, z) => { const c = Math.cos(rot), s = Math.sin(rot); return [cx + S * (x * c + z * s), cy - S * y * cp + S * (z * c - x * s) * sp]; };
   const poly = (f, a, b, n = 10) => Array.from({ length: n + 1 }, (_, i) => f(a + (b - a) * i / n));
@@ -18,7 +18,6 @@ function House(canvas, photo) {
     { k: "back", f: (u, v) => spot((.5 - u) * 2 * wx(v), v * H, -dz(v)), half: wx },
     { k: "left", f: (u, v) => spot(-wx(v), v * H, (u - .5) * 2 * dz(v)), half: dz, x: -1 }
   ];
-  const roofs = [1, -1].map(s => ({ s, f: (u, v) => spot((u - .5) * 2 * 1.3 * s, EAVE + RH * v, s * 1.12 * bend(v)) }));
   const faces = f => { const a = f(0, 0), b = f(1, 0), c = f(0, 1); return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < -S * S * .02; };
 
   let full = 0, chew = 0, want = 0;
@@ -29,7 +28,7 @@ function House(canvas, photo) {
   let lite = false, slow = 0;   // devices that struggle get plainer lines and fewer pixels
   function draw() {
     if (!W) return;
-    const k = Math.min(W / 3.9, HH / 4.55), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = HH * .5 + S * 1.62 + (still.matches ? 0 : Math.sin(bobT / 1300) * 1.5);
+    const k = Math.min(W / 3.7, HH / 4.5), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = HH * .5 + S * 1.86 + (still.matches ? 0 : Math.sin(bobT / 1300) * 1.5);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, HH);
     const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = (p.o.fast = lite, p.o.w), dark = document.documentElement.classList.contains("night"), him = Squirrel(p, { look, puff: Math.min(1, full + (performance.now() < chew ? .3 * Math.sin(bobT / 70) : 0)), tongue: performance.now() < want ? 1 : 0, sway: still.matches ? 0 : Math.sin(bobT / 420), breath: still.matches ? 0 : Math.sin(bobT / 560) }), { bez, ell } = p;
     const blink = !still.matches && bobT % 3700 < 150, sway = still.matches ? 0 : Math.sin(bobT / 900);
@@ -37,15 +36,14 @@ function House(canvas, photo) {
     // the rug it stands on
     p.gingham((u, v) => spot((u - .5) * 3.1, -.02, (v - .5) * 2.7), 14, 12, 900); p.shape([[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => spot((u - .5) * 3.1, -.02, (v - .5) * 2.7)), 902, {});
 
-    for (const r of roofs) if (!faces(r.f)) p.shape([...poly(u => r.f(u, 0), 0, 1), ...poly(v => r.f(1, v), 0, 1), ...poly(v => r.f(0, v), 1, 0)], 910 + r.s, { fill: "#d79a7c" });   // underside of the roof
     let onTop;
     for (const o of walls) {
       if (!faces(o.f)) continue;
-      const q = [...poly(u => o.f(u, 0), 0, 1), ...poly(v => o.f(1, v), 0, 1), ...(o.x ? [...poly(v => spot(o.x * 1.13, H + (RH - .1) * v, -o.x * .9 * bend(v)), 0, 1, 12), ...poly(v => spot(o.x * 1.13, H + (RH - .1) * v, o.x * .9 * bend(v)), 1, 0, 12)] : []), ...poly(v => o.f(0, v), 1, 0)], id = 20 + walls.indexOf(o) * 200;
+      const q = [...poly(u => o.f(u, 0), 0, 1), ...poly(v => o.f(1, v), 0, 1), ...poly(v => o.f(0, v), 1, 0)], id = 20 + walls.indexOf(o) * 200;
       p.shape(q, id, { fill: WALL });
       // x across from the middle, y up from the floor
       const m = ([x, y]) => o.f(.5 + x / 2 / o.half(y / H), y / H), n = ([x, y]) => m([x, -y]), put = (x, y, s, r = 0) => him.at(n, x, -y, s, r);
-      for (let i = 0; i < 16; i++) { const x = (hash(id + i) - .5) * o.half(.5) * 1.8, y = .12 + hash(id + i + .5) * 1.2; p.line([[x, y], [x + .12, y + .005]].map(m), id + 2 + i, { w: lw * .45 }); }   // bits of brick
+      for (let i = 0; i < 16; i++) { const x = (hash(id + i) - .5) * o.half(.5) * 1.8, y = .12 + hash(id + i + .5) * 2.6; p.line([[x, y], [x + .12, y + .005]].map(m), id + 2 + i, { w: lw * .45 }); }   // bits of brick
       p.line(poly(u => o.f(u, .06), 0, 1), id + 19, { w: lw * .6 });
       if (o.k === "front") {
         const arch = (g, y0 = 0) => [[-.36 - g, y0], [-.36 - g, .82], ...ell(0, 0, .36 + g, .4 + g, Math.PI, TAU).map(([x, y]) => [x, .82 - y]), [.36 + g, .82], [.36 + g, y0]].map(m);
@@ -71,28 +69,29 @@ function House(canvas, photo) {
         p.shape([[-.66, .22], [.66, .22], [.66, 1.2], [-.66, 1.2]].map(m), id + 20, { fill: CREAM });
         onTop = () => { const n = 40, ar = 1.42, ih = Math.min(img.height, img.width / ar), iw = ih * ar, sx = (img.width - iw) / 2, sy = (img.height - ih) * .35; for (let i = 0; i < n; i++) { const a = -.6 + 1.2 * i / n, [x0, y0] = m([a, 1.14]), [x1] = m([a + 1.2 / n, 1.14]), [, y1] = m([a, .3]); if (x1 > x0) ctx.drawImage(img, sx + iw * i / n, sy, iw / n, ih, x0 - .4, y0, x1 - x0 + 1, y1 - y0); } };
       }
-      if (o.x) { const g = q => q.map(([a, b]) => spot(o.x * 1.14, 1.86 + b, -o.x * a)); p.shape(g(ell(0, 0, .17)), id + 150, { fill: "#f4d28c" }); p.line(g([[0, .11], [0, 0], [.08, -.03]]), id + 151, { w: lw * .8 }); for (let i = 0; i < 4; i++) p.shape(g(ell(Math.cos(i * TAU / 4) * .13, Math.sin(i * TAU / 4) * .13, .014)), id + 152 + i, { fill: p.o.color, w: 1 }); }
+      // two floors of balconies, with everything people keep on balconies
+      const wide = o.half(.5), n0 = o.x ? 1 : 2; for (const f of [0, 1]) {
+        const y = F + .1 + f * .66; p.line(poly(u => o.f(u, (y - .06) / H), 0, 1), id + 158 + f, { w: lw * .5 });
+        for (let c = 0; c < n0; c++) {
+          const x = n0 === 1 ? 0 : (c ? .48 : -.48), g = id + 160 + f * 16 + c * 8, a = hash(g), q = [[-.17, 0], [-.17, .3], ...ell(0, 0, .17, .14, Math.PI, TAU).map(([a, b]) => [a, .3 - b]), [.17, .3], [.17, 0]];
+          p.shape(q.map(([a, b]) => m([x + a, y + b])), g, { fill: dark && a > .35 ? "#f7d27a" : "#7a4a43", w: lw * .7 }); p.shape([[x - .17, y], [x - .17, y + .36], [x - .06, y + .36], [x - .1, y]].map(m), g + 1, { fill: [LILAC, "#f0b1a4", "#bfe0ea"][Math.floor(a * 3)], w: lw * .5 });
+          if (a > .5) { p.shape([[x + .22, y + .22], [x + .4, y + .22], [x + .4, y + .36], [x + .22, y + .36]].map(m), g + 2, { fill: CREAM, w: lw * .6 }); p.line(ell(x + .31, y + .29, .045).map(m), g + 3, { w: lw * .4 }); } else for (const d of [-.05, 0, .05]) p.shape(bez([x + .28 + d * .4, y + .1], [x + .26 + d * 2, y + .2, x + .28 + d * 3, y + .26, x + .28 + d * 2.6, y + .3], [x + .31 + d * 1.4, y + .24, x + .32 + d, y + .16, x + .28 + d * .4, y + .1]).map(m), g + 4 + d * 20, { fill: "#a9c98f", w: lw * .5 });
+          p.shape([[x - .34, y - .05], [x + .42, y - .05], [x + .42, y + .15], [x - .34, y + .15]].map(m), g + 5, { fill: ["#e9a08f", LIME, "#f4d28c", LILAC][(f * 2 + c + walls.indexOf(o)) % 4], w: lw * .8 }); for (const d of [-.2, -.05, .1, .26]) p.line([[x + d, y - .03], [x + d, y + .13]].map(m), g + 6 + d, { w: lw * .4 });
+        }
+      }
     }
 
-    // roof: rows of scalloped tiles, the lowest first
-    const tiles = r => {
-      p.shape([...poly(u => r.f(u, 0), 0, 1), ...poly(v => r.f(1, v), 0, 1), ...poly(v => r.f(0, v), 1, 0)], 1200 + r.s, { fill: "#d9735f" });
-      p.o.fast = true; const R = 9, C = 11;
-      for (let j = 0; j < R; j++) for (let i = -(j % 2); i < C; i++) { const u0 = Math.max(0, (i + (j % 2) * .5) / C), u1 = Math.min(1, (i + 1 + (j % 2) * .5) / C), v0 = j / R - .02, v1 = Math.min(1, (j + 1.15) / R); if (u1 - u0 < .02) continue; const um = (u0 + u1) / 2, uh = (u1 - u0) / 2; p.shape([r.f(u0, v1), ...ell(0, 0, 1, 1, Math.PI, 0).map(([x, y]) => r.f(um + x * uh, v0 + .055 - y * .055)).filter((_, n) => n % 2 === 0), r.f(u1, v1)], 1210 + j * 13 + i + r.s * 300, { fill: TILE[Math.floor(hash(j * 13 + i + r.s) * 4)], w: lw * .7 }); }
-      p.o.fast = lite;
-    };
-    const seen = roofs.filter(r => faces(r.f)).sort((a, b) => a.s * Math.cos(rot) - b.s * Math.cos(rot)); if (seen.length > 1) tiles(seen[0]);
-    // chimney
-    const TOP = EAVE + RH, cq = [[1, 1], [1, -1], [-1, -1], [-1, 1]], X = .72, prism = (r, a, b, id, fill) => { cq.forEach(([x, z], i) => { const [x2, z2] = cq[(i + 1) % 4], f = (u, v) => spot(X + r * (x + (x2 - x) * u), a + (b - a) * v, r * (z + (z2 - z) * u)); if (faces((u, v) => { const q = f(u, v), c = f(0, 0); return [c[0] + (q[0] - c[0]) * 6, c[1] + (q[1] - c[1]) * 6]; })) p.shape([f(0, 0), f(1, 0), f(1, 1), f(0, 1)], id + i, { fill }); }); p.shape(cq.map(([x, z]) => spot(X + r * x, b, r * z)), id + 5, { fill: "#7a4a43" }); };
-    prism(.15, TOP - .5, TOP + .3, 1500, "#eab79b"); prism(.19, TOP + .28, TOP + .4, 1510, CREAM);
-    for (let i = 0; i < 3; i++) { const t = still.matches ? i / 3 + .1 : (bobT / 5200 + i / 3) % 1, [x, y] = spot(X, TOP + .5 + t * .55, 0), s = S * (.05 + t * .07), X0 = x + Math.sin(t * 7 + i) * S * .07; ctx.globalAlpha = Math.min(1, (1 - t) * 1.6); p.shape(bez([X0, y + s], [X0 - s * 2, y - s * .4, X0 - s * .8, y - s * 1.7, X0, y - s * .5], [X0 + s * .8, y - s * 1.7, X0 + s * 2, y - s * .4, X0, y + s]), 1530 + i, { fill: CREAM, w: lw * .7 }); ctx.globalAlpha = 1; }
-    if (seen.length) tiles(seen[seen.length - 1]);
-    // the boards along the edge of the roof
-    for (const o of walls) if (o.x && faces(o.f)) { const e = (g, d) => v => spot(o.x * 1.31, EAVE + RH * v - g, d * (1.12 * bend(v) - (v > .97 ? 0 : g * .2))), a = [...poly(e(0, 1), 0, 1, 14), ...poly(e(0, -1), 1, 0, 14)], b = [...poly(e(.13, -1), 0, 1, 14), ...poly(e(.13, 1), 1, 0, 14)]; p.shape([...a, ...b], 1560 + o.x, { fill: CREAM }); }
-
-    // on the ridge, chin down, where he can see everything
-    const c = Math.cos(rot), tw = (Math.abs(c) * .5 + .5) * (c < 0 ? -1 : 1), [rx, ry] = spot(-.3, TOP + .01, 0);
-    him.lying(([x, y]) => [rx + S * .56 * (x + .55) * tw, ry + S * .56 * y], 1600, { shut: !still.matches && (dark || bobT % 9000 > 6500), tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.8, .3], [-1.9, .42, -1.94, .6, -1.9 + sway * .06, .78]] });
+    // the flat roof, and what stands on it, the farthest first
+    const X = wx(1) + .06, Z = dz(1) + .06, at3 = (x, y, z) => spot(x, H + y, z), slab = y => [[-X, -Z], [X, -Z], [X, Z], [-X, Z]].map(([x, z]) => at3(x, y, z)), depth = (x, z) => z * Math.cos(rot) - x * Math.sin(rot);
+    const sides = [[[-X, Z], [X, Z]], [[X, Z], [X, -Z]], [[X, -Z], [-X, -Z]], [[-X, -Z], [-X, Z]]].map(([a, b], i) => ({ a, b, i, d: depth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) })), wall = (e, y0, y1, fill, id) => p.shape([at3(e.a[0], y0, e.a[1]), at3(e.b[0], y0, e.b[1]), at3(e.b[0], y1, e.b[1]), at3(e.a[0], y1, e.a[1])], id + e.i, { fill });
+    p.shape(slab(0), 1200, { fill: "#f3d6c0" }); for (const e of sides) if (e.d < 0) wall(e, 0, RIM, "#eab79b", 1204);
+    const crate = (x, z, rx, rz, y0, y1, id, fill, top) => { const q = [[-rx, rz], [rx, rz], [rx, -rz], [-rx, -rz]].map(([a, b]) => [x + a, z + b]); q.forEach((a, i) => { const b = q[(i + 1) % 4]; if (depth((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - z) > .001) p.shape([at3(a[0], y0, a[1]), at3(b[0], y0, b[1]), at3(b[0], y1, b[1]), at3(a[0], y1, a[1])], id + i, { fill }); }); p.shape(q.map(([a, b]) => at3(a, y1, b)), id + 5, { fill: top }); };
+    const things = [
+      { x: -.56, z: -.3, f() { crate(-.56, -.3, .3, .26, 0, .56, 1300, "#f3d6c0", "#e9a08f"); if (depth(0, 1) > .1) { p.shape([[-.68, 0], [-.44, 0], [-.44, .42], [-.68, .42]].map(([x, y]) => at3(x, y, -.04)), 1308, { fill: LIME, w: lw * .7 }); } const [x, y] = at3(-.6, .56, -.3); p.line([[x, y], [x, y - S * .34]], 1310, { w: lw * .7 }); for (const i of [0, 1, 2]) p.line([[x - S * (.13 - i * .03), y - S * (.32 - i * .07)], [x + S * (.13 - i * .03), y - S * (.32 - i * .07)]], 1311 + i, { w: lw * .6 }); } },
+      { x: .54, z: -.26, f() { for (const [i, [a, b]] of [[-.2, -.12], [.2, -.12], [.2, .12], [-.2, .12]].entries()) p.line([at3(.54 + a, 0, -.26 + b), at3(.54 + a, .22, -.26 + b)], 1320 + i, { w: lw }); const [x, y] = at3(.54, .22, -.26), a = S * .31, b = S * .1, h = S * .42; p.shape([...ell(x, y, a, b, 0, Math.PI), ...ell(x, y - h, a, b, Math.PI, TAU)], 1326, { fill: "#dfe3ea" }); for (const v of [.33, .66]) p.line(ell(x, y - h * v, a, b, .1, Math.PI - .1), 1327 + v, { w: lw * .5, stroke: "#9aa3b5" }); p.shape(ell(x, y - h, a, b), 1330, { fill: "#eef0f4" }); p.shape(ell(x, y - h - S * .03, a * .34, b * .5), 1331, { fill: "#b9c0cd", w: lw * .7 }); } },
+      { x: 0, z: .45, f() { const a = at3(-.62, .5, .45), b = at3(.62, .5, .45), rope = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * S * .07]; for (const [i, x] of [-.62, .62].entries()) p.line([at3(x, 0, .45), at3(x, .54, .45)], 1340 + i, { w: lw * .9 }); p.line([0, .2, .4, .6, .8, 1].map(rope), 1343, { w: lw * .6 }); const k = Math.abs(b[0] - a[0]) / S / 1.24; for (const [i, [t, c, l]] of [[.2, LILAC, .25], [.48, "#bfe0ea", .16], [.76, "#f4d28c", .22]].entries()) { const [x, y] = rope(t), d = S * .1 * Math.max(.12, k), w1 = sway * S * .02; p.shape([[x - d, y], [x + d, y], [x + d + w1, y + S * l], [x - d + w1, y + S * l]], 1345 + i, { fill: c, w: lw * .7 }); } } }
+    ].sort((a, b) => depth(a.x, a.z) - depth(b.x, b.z)); things.forEach(t => t.f());
+    for (const e of sides) if (e.d > 0) wall(e, -.1, RIM, "#e9a08f", 1210);
     p.flecks(W, HH, dpr);
     onTop?.();
   }

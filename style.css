@@ -88,19 +88,18 @@ html:not(.open).js .inside, html.open .hero, html:not(.open) .shut, html.open .c
 .say { padding: 3px 15px 5px; font-weight: 700; font-size: 23px; white-space: nowrap; color: var(--red-text); background: var(--cream); border: 3px solid var(--red); border-radius: 22px 26px 20px 5px / 24px 20px 26px 6px; }
 .sky, .treat, .call { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sky { position: absolute; z-index: 4; width: 84px; height: 84px; }
-.hero .sky { right: 7%; bottom: 42%; } .cosmos .sky { left: -38px; top: -38px; width: 76px; height: 76px; }
-.night .rings { opacity: .8; }
+.hero .sky { right: 7%; bottom: 42%; }
 .say.soft { max-width: min(260px, 76vw); white-space: normal; text-align: center; text-wrap: balance; line-height: 1.25; padding: 7px 16px 9px; font-size: 21px; }
 
-/* the little solar system on the roof: everything in it hangs from the middle of the Sun */
-.cosmos { position: absolute; z-index: 3; left: 50%; top: 22%; width: 0; height: 0; } .cosmos .sky { z-index: 4; }
-.rings { position: absolute; left: 0; top: 0; translate: -50% -50%; max-width: none; opacity: .42; pointer-events: none; }
-.planet { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } .planet:active { cursor: grabbing; } .planet canvas { max-width: none; } .planet:hover canvas { transform: scale(1.25); }
-.when { position: absolute; left: 0; top: 34px; translate: -50% 0; z-index: 6; white-space: nowrap; font-weight: 700; font-size: 20px; line-height: 1.2; padding: 1px 12px 3px; color: var(--red-text); background: var(--cream); border-radius: 14px; opacity: 0; pointer-events: none; } .when.on { opacity: 1; }
-.luna, .comet { position: absolute; z-index: 2; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .3s; } .luna:hover, .comet:hover { transform: rotate(-8deg) scale(1.06); } .luna canvas, .comet canvas { display: block; }
-.luna { left: max(16px, 50% - 480px); top: 250px; width: 84px; height: 84px; } .comet { left: max(16px, 50% - 590px); top: 110px; width: 74px; height: 74px; }
-.planet:focus-visible, .luna:focus-visible, .comet:focus-visible { outline: 3px dashed currentColor; outline-offset: 2px; border-radius: 50%; }
-@media (max-width: 1100px) { .luna { top: 220px; } }
+/* the sky over the roof: everything hangs from the middle of the building */
+.cosmos { position: absolute; z-index: 0; left: 50%; bottom: 60px; width: 0; height: 0; } .path { position: absolute; left: 0; bottom: 0; translate: -50% 0; max-width: none; opacity: .4; pointer-events: none; } .night .path { opacity: .75; }
+.planet { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; transition: opacity .6s; } .planet.down { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .6s, visibility 0s .6s; } .planet:active { cursor: grabbing; } .planet canvas { max-width: none; transition: transform .3s; } .planet:hover canvas { transform: scale(1.12) rotate(-6deg); }
+.planet.big { left: -46px; top: -46px; width: 92px; height: 92px; z-index: 1; }
+.attic .when { position: absolute; left: 50%; bottom: calc(60px + 47%); translate: -50% 0; z-index: 0; margin: 0; white-space: nowrap; font-size: 19px; opacity: .85; pointer-events: none; }
+.attic .lamp { position: absolute; z-index: 2; width: 46px; height: 58px; left: 30.6%; bottom: calc(100% - var(--sill, 80%)); } .attic button.lamp canvas:last-child { opacity: 1; position: static; } .night .lamp { filter: drop-shadow(0 0 14px #ffd98a) drop-shadow(0 0 26px #ffd98a88); } .lights-out .lamp { filter: grayscale(.5) brightness(.75); }
+.scope { position: absolute; z-index: 2; left: 64.500%; bottom: calc(100% - var(--sill, 80%)); width: 74px; height: 84px; padding: 0; background: none; border: 0; cursor: pointer; transition: transform .3s; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; } .scope:hover { transform: rotate(-5deg) scale(1.05); } .scope canvas { display: block; width: 100%; height: 100%; }
+.planet:focus-visible, .scope:focus-visible { outline: 3px dashed currentColor; outline-offset: 2px; border-radius: 40%; }
+.js body:not(.page) { transition: background-color .9s; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .sky:hover { transform: rotate(12deg) scale(1.06); } .sky { transition: transform .3s; }
 .sky canvas:last-child, .night .sky canvas:first-child { opacity: 0; } .night .sky canvas:last-child { opacity: 1; }
 .treat { position: fixed; z-index: 50; right: 16px; bottom: 12px; width: 104px; touch-action: none; cursor: grab; }
@@ -120,7 +119,7 @@ html:not(.open).js .inside, html.open .hero, html:not(.open) .shut, html.open .c
 .inside { position: relative; isolation: isolate; } .hero { isolation: isolate; } .hero .stars { height: 100%; }
 body { transition: background-color .8s; }
 .night body:not(.page) { --sky: #46538a; background-blend-mode: multiply; color: #fbf3d2; } .night .stars { opacity: 1; } .night .hero h1 { color: #ff9a86; }
-.night .piece, .night .attic p, .night .week { color: var(--red-text); }
+.night .piece, .night .attic .count, .night .week { color: var(--red-text); }
 /* he runs along the bottom while you read */
 .track { position: fixed; z-index: 20; left: 0; bottom: 0; width: 100%; max-width: none; height: 66px; background: linear-gradient(transparent, var(--cream) 30%); cursor: pointer; }
 body.page { padding-bottom: 66px; }
@@ -166,7 +165,7 @@ footer { text-align: center; padding: 34px 16px 26px; font-size: 20px; }
 .list a:hover h3 { text-decoration: underline wavy 1.5px; text-underline-offset: 5px; }
 
 @media (max-width: 760px) {
-  .sky { width: 62px; height: 62px; } .hero .sky { right: 8%; bottom: 74px; } .cosmos { top: 13%; } .cosmos .sky { left: -25px; top: -25px; width: 50px; height: 50px; } .inside .home { margin-top: 46px; } .luna { left: 10px; top: 196px; width: 58px; height: 58px; } .comet { left: 14px; top: 128px; width: 46px; height: 46px; } .planet { width: 30px; height: 30px; left: -15px; top: -15px; } .treat { right: 8px; bottom: 8px; width: 84px; } .treat canvas { width: 84px; height: 74px; } .treat span { font-size: 18px; } .call { left: 6px; bottom: 8px; min-width: 84px; } .call canvas { width: 74px; height: 50px; } .call span { font-size: 20px; }
+  .sky { width: 62px; height: 62px; } .hero .sky { right: 8%; bottom: 74px; } .attic .when { font-size: 16px; left: 55%; } .planet.big { left: -34px; top: -34px; width: 68px; height: 68px; } .attic .lamp { left: 19%; width: 34px; height: 44px; } .scope { left: 75%; width: 46px; height: 54px; } .treat { right: 8px; bottom: 8px; width: 84px; } .treat canvas { width: 84px; height: 74px; } .treat span { font-size: 18px; } .call { left: 6px; bottom: 8px; min-width: 84px; } .call canvas { width: 74px; height: 50px; } .call span { font-size: 20px; }
   .home { --over: 4%; width: calc(100% - 36px); } .rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .attic { aspect-ratio: 1000 / 860; } .jar { width: 45%; } .attic p { max-width: 9.5em; text-wrap: balance; } .room { min-height: 210px; padding: 10px 7px; } .hang { width: min(80%, 200px); } .step { height: 90px; } .crate { left: 33%; bottom: 8px; width: 48px; height: 48px; } .tp { left: 58%; bottom: 8px; width: 46px; height: 50px; }
 }

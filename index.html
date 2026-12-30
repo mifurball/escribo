@@ -13,7 +13,7 @@ home: true
       <button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="moon" aria-hidden="true"></canvas></button>
       {% assign words = site.title | split: " " %}<h1><span class="unseen">{{ site.title | escape }}</span>{% for word in words %}<span class="word" aria-hidden="true">{% assign letters = word | split: "" %}{% for l in letters %}<i>{{ l | escape }}</i>{% endfor %}</span> {% endfor %}</h1>
       <p class="tagline">{{ home.tagline | escape }}</p>
-      <canvas class="house"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn crooked little house, slowly turning. Amiu the squirrel looks out over the half door and naps on the roof"></canvas>
+      <canvas class="house"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn little apartment building, slowly turning. Amiu the squirrel looks out over the half door at the bottom"></canvas>
       <a class="cta" href="#open">come in →<canvas data-draw="wave" aria-hidden="true"></canvas></a>
       <canvas class="bit" data-draw="snack" data-snack="corn" style="left:9%;top:24%;width:74px;height:74px" aria-hidden="true"></canvas>
       <canvas class="bit far" data-draw="snack" data-snack="rambutan" style="left:20%;top:45%;width:60px;height:60px" aria-hidden="true"></canvas>
@@ -27,14 +27,15 @@ home: true
 
     <section class="inside" aria-label="Writings">
       <canvas class="stars" data-draw="stars" aria-hidden="true"></canvas>
-      <button class="luna" type="button" aria-label="The Moon, as it is tonight"><canvas aria-hidden="true"></canvas></button>
-      <button class="comet" type="button" aria-label="A comet, with news from space"><canvas aria-hidden="true"></canvas></button>
       <div class="home">
         <div class="attic">
           <canvas class="roof" data-draw="roof" aria-hidden="true"></canvas>
-          <div class="cosmos"><canvas class="rings" aria-hidden="true"></canvas><button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="asleep" aria-hidden="true"></canvas></button><span class="when" aria-live="polite"></span></div>
+          <div class="cosmos"><canvas class="path" aria-hidden="true"></canvas></div>
+          <p class="when" aria-hidden="true"></p>
           {% if year != "" %}<canvas class="jar" data-draw="jar" data-n="{{ done }}" data-goal="{{ goal }}" aria-hidden="true"></canvas>
-          <p>{% if done == 0 %}a jar for {{ goal }} entries in {{ year }}{% elsif done >= goal %}the {{ year }} jar is full: {{ done }} entries!{% else %}{{ done }} of {{ goal }} entries in {{ year }}{% endif %}</p>{% endif %}
+          <p class="count">{% if done == 0 %}a jar for {{ goal }} entries in {{ year }}{% elsif done >= goal %}the {{ year }} jar is full: {{ done }} entries!{% else %}{{ done }} of {{ goal }} entries in {{ year }}{% endif %}</p>{% endif %}
+          <button class="sky lamp" type="button" aria-pressed="false" aria-label="Lights out"><canvas data-draw="lantern" aria-hidden="true"></canvas></button>
+          <button class="scope" type="button" aria-label="A telescope, with news from space"><canvas data-draw="telescope" aria-hidden="true"></canvas></button>
         </div>
         <div class="rooms">
           {% for room in rooms %}{% assign r = room | split: ":" %}{% assign post = site.posts[forloop.index0] %}<div class="room">

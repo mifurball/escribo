@@ -490,6 +490,14 @@ const Squirrel = (p, L = {}) => {
       if (t > 3300 && t < 7600) { const m = at(b, 342, 254, 1.05, .22); sh(m, bez([-19, 0], [-12, -9, -6, -12, 0, -7], [6, -12, 12, -9, 19, 0], [10, 13, -10, 13, -19, 0]), 140, "#dc624d", { stroke: null }); ln(m, bez([-15, 0], [-6, 3, 6, 3, 15, 0]), 141, { w: w(.6), stroke: "#8f2f22" }); }
       for (const [i, [x, z]] of [[262, 0], [300, 420], [236, 800]].entries()) { const q = k(3300 + z, 5100 + z); if (q > 0 && q < 1) shape(bez([0, 9], [-18, -3, -8, -15, 0, -5], [8, -15, 18, -3, 0, 9]).map(at(b, x, 150 - q * 60, 1.2)), 180 + i, { fill: "#f2a093", w: w(.6) }); }
     },
+    // the patch of sun on the floor: he moves when it moves
+    sunbath(b) {
+      const g = (L.sway || 0) * 3; sh(b, [[-10, 300], [510, 300], [510, 376], [-10, 376]], 1, "#eac7a0"); for (const y of [322, 348]) ln(b, [[-6, y], [506, y]], 2 + y, { w: w(.4), stroke: "#b06f4c" });
+      const beam = [[6, -10], [150, -10], [470 + g, 366], [70 + g, 366]]; sh(b, beam, 5, L.dusk ? "#cdd5ee" : "#fdf0b8", { stroke: null }); clip(beam.map(b), () => { for (let i = 0; i < 16; i++) { const v = ((L.t ?? 0) / 9000 + hash(i)) % 1, x = 60 + hash(i + .4) * 330 + Math.sin(v * 6 + i) * 10, y = 340 - v * 330; shape(ell(x, y, 2.4 + hash(i) * 2).map(b), 10 + i, { fill: L.dusk ? CREAM : "#f7d27a", stroke: null, amp: .2 }); } });
+      sh(b, bez([452, 300], [440, 268, 450, 236, 470, 216], [486, 236, 492, 268, 480, 300]), 30, "#a9c98f"); sh(b, bez([462, 300], [430, 280, 420, 262, 416, 244], [440, 248, 458, 268, 466, 300]), 31, "#a9c98f"); sh(b, [[436, 296], [496, 296], [488, 342], [444, 342]], 32, "#e58a79");
+      sh(b, bez([72, 352], [60, 322, 110, 306, 240, 306], [380, 306, 420, 322, 408, 352], [330, 368, 150, 368, 72, 352]), 34, "#f4c9a4"); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) if (i < 4) ln(b, [[240 + s * 172, 326 + i * 8], [240 + s * 186, 328 + i * 8]], 36 + i * 2 + s, { w: w(.5) });
+      lying(S(b, 232, 342, 138), 100, { shut: L.wide ? L.shut : true });
+    },
     // somebody closed that drawer. it has never stopped him
     drawer(b) {
       const T = 9400, t = L.gone ? 3300 : (L.t ?? 5200) % T, k = (a, z) => { const u = Math.max(0, Math.min(1, (t - a) / (z - a))); return u * u * (3 - 2 * u); }, tug = t > 900 && t < 2300 ? Math.abs(Math.sin((t - 900) / 190)) * .16 : 0, open = tug + k(2300, 2800) - k(8500, 9100), take = k(3300, 4000), gnaw = t > 4000 && t < 7900 ? Math.sin(t / 62) : 0, fall = k(7900, 8300);
@@ -540,6 +548,6 @@ const Squirrel = (p, L = {}) => {
     }
   };
   // who is asleep, and who has his tongue out, until something happens
-  const mood = { goodbye: { shut: 1 }, armrest: { shut: 1 }, lap: { shut: 1 }, towel: { shut: 1 }, blanket: { shut: 1 }, cap: { tongue: 1 }, glove: { tongue: 1 }, desk: { shut: 1 } };
+  const mood = { sunbath: { shut: 1 }, goodbye: { shut: 1 }, armrest: { shut: 1 }, lap: { shut: 1 }, towel: { shut: 1 }, blanket: { shut: 1 }, cap: { tongue: 1 }, glove: { tongue: 1 }, desk: { shut: 1 } };
   return { mood, face, profile, crown, paw, lying, flat, facing, loaf, run, eating, curled, tail, fur, at, clip, knit, scenes };
 };
