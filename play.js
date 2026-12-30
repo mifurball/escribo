@@ -3,9 +3,10 @@ function Play({ nut, heart }) {
   const { pen, hash, CREAM, RED, INK, TAU } = Crayon, root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), all = (q, f) => document.querySelectorAll(q).forEach(f), pick = a => a[Math.floor(Math.random() * a.length)];
   const main = document.querySelector("main"), here = () => main.isConnected, night = () => root.classList.contains("night");
-  const pt = { x: innerWidth / 2, y: innerHeight / 2, t: -1e9 };   // where you are
+  const fx = n => typeof Sound !== "undefined" && Sound.fx(n);   // his noises, when the music is on
+  const pt = { x: innerWidth / 2, y: innerHeight / 2, t: -1e9, v: 0 };   // where you are
   const stop = new AbortController(), on = (el, ev, f, o) => el.addEventListener(ev, f, { signal: stop.signal, ...o });
-  on(window, "pointermove", e => { pt.x = e.clientX; pt.y = e.clientY; pt.t = performance.now(); }, { passive: true });
+  on(window, "pointermove", e => { const now = performance.now(), dt = now - pt.t; if (e.pointerType !== "touch" && dt > 0 && dt < 80) { pt.v = pt.v * .6 + Math.hypot(e.clientX - pt.x, e.clientY - pt.y) / dt * .4; if (pt.v > 2.5) danger(e.clientX, e.clientY); } else pt.v = 0; pt.x = e.clientX; pt.y = e.clientY; pt.t = now; }, { passive: true });
   on(window, "pointerdown", e => { pt.x = e.clientX; pt.y = e.clientY; pt.t = performance.now(); }, { passive: true });
 
   // ----- little things that fly about -----
@@ -37,21 +38,20 @@ function Play({ nut, heart }) {
   };
   const drop = (el, s) => { if (s.busy) return; s.busy = 1; const t0 = performance.now(), T = calm.matches ? 1 : 520; const f = now => { const u = (now - t0) / T; s.cover = u < 1 ? u : u < 1.6 ? 1 : 2.6 - u; if (u >= 1.2 && s.busy === 1) { s.busy = 2; s.fed = 0; const used = rooms.map(r => r.dataset.scene); put(el, pick(deck.filter(d => !used.includes(d)))); } if (u < 2.6) requestAnimationFrame(f); else { s.cover = 0; s.busy = 0; s.hop = performance.now(); } }; requestAnimationFrame(f); };   // a cloth comes down, and he is somewhere else
   const YUM = { nut: ["for later!", "to the stash!"], corn: ["CORN!!", "corn corn corn"], cucumber: ["crunch crunch", "so fresh!"], watermelon: ["slurp!", "drippy!"], rambutan: ["hairy. yum.", "peel it for me?"], mango: ["mmmango!", "sticky paws"], potato: ["nom nom nom", "sweet!"], cake: ["so fluffy!", "cake!!"], rice: ["one grain at a time", "nom nom"], bottle: ["sluuurp!", "SUGAR!!", "more! more!"] };
-  // he does not like strangers. three snacks make you a friend, and he remembers you
-  let known = 0; try { known = +localStorage.getItem("amiu-snacks") || 0; } catch {} const friend = () => known > 2, warm = () => { if (friend()) return; known++; try { localStorage.setItem("amiu-snacks", known); } catch {} return ["*sniff sniff*", "hm. not bad.", "ok. we're friends!"][known - 1]; };
-  const GRR = ["grrr! stranger!", "CHK CHK CHK!", "who are you?!", "snack first!", "no touching!"], NO = { thief: ["what shrimp?", "it was like that!", "finders keepers"], soda: ["just one sip!", "sluuurp!", "it's medicine"], crickets: ["got one!", "crunch!", "I'm helping!"] };
+  // the one thing he will not have: a hand near him while he eats
+  const GRR = ["grrr! mine!", "CHK CHK CHK!", "not while I'm eating!", "get your own!"], MEAL = ["dinner", "kernels", "cucumber", "nut"], sleeping = (el, now) => (mood[el.dataset.scene]?.shut || night()) && now > life(el).awake, eats = (el, now) => now < life(el).chew || (MEAL.includes(el.dataset.scene) && !sleeping(el, now)), NO = { thief: ["what shrimp?", "it was like that!", "finders keepers"], soda: ["just one sip!", "sluuurp!", "it's medicine"], crickets: ["got one!", "crunch!", "I'm helping!"] };
   const feed = (el, food = "nut") => {
-    const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (s.busy || game) return; s.fed++; s.chew = now + 1500; s.awake = now + 4000; burst(x, y + 10, "crumb", 9);
-    const hi = warm(); if (food === "bottle") rush(); if (hi && s.fed < 3) { say(x, y - r.width * .26, hi); if (friend()) burst(x, y, "heart", 10); } else if (s.fed < 3) say(x, y - r.width * .26, pick(YUM[food])); else { say(x, y - r.width * .26, pick(["so full!", "no room left!", "best day ever"])); setTimeout(() => { burst(x, y, "heart", 7); if (el.dataset.scene) drop(el, s); else s.fed = 0; }, 1500); }
+    const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (s.busy || game) return; s.fed++; s.chew = now + 2400; s.awake = now + 4000; burst(x, y + 10, "crumb", 9); fx("munch");
+    if (food === "bottle") rush(); if (s.fed < 3) say(x, y - r.width * .26, pick(YUM[food])); else { say(x, y - r.width * .26, pick(["so full!", "no room left!", "best day ever"])); setTimeout(() => { burst(x, y, "heart", 7); if (el.dataset.scene) drop(el, s); else s.fed = 0; }, 1500); }
   };
   const poke = el => { if (life(el).gone) return;
     if (game && el.dataset.scene) return peek(el);
     const s = life(el), now = performance.now(), [x, y, r] = centre(el), asleep = (mood[el.dataset.scene]?.shut || night()) && now > s.awake; s.hop = now;
-    if (asleep) { s.awake = now + 3500; say(x, y - r.width * .26, pick(["?!", "who's there?", "five more minutes"])); return; }
-    if (!friend()) { s.awake = now + 3000; bite(el, x, y - r.width * .26, pick(GRR)); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; say(x, y - r.width * .26, pick(own)); return; }
-    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
+    if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("snore"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
+    if (eats(el, now)) { bite(el, x, y - r.width * .26, pick(GRR)); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; say(x, y - r.width * .26, pick(own)); return; }
+    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); fx("squeak"); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
   };
-  const bite = (el, x, y, text) => { say(x, y, text || pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
+  const bite = (el, x, y, text) => { fx(text ? "grr" : "munch"); say(x, y, text || pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
 
   // ----- "Miumiu!": every room gets covered with a cloth, and he is behind one of them -----
   let game = null; const call = document.querySelector(".call"), heard = document.querySelector("#heard");
@@ -80,7 +80,7 @@ function Play({ nut, heart }) {
   alive.forEach(el => {
     eyes.observe(el); const s = life(el); let px, py;
     el.addEventListener("click", () => poke(el));
-    el.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; if (s.pets % 4 === 0) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
+    el.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; const t = performance.now(); if (eats(el, t)) { bite(el, x, y - r.width * .26, pick(GRR)); return; } if (s.pets % 4 === 0 && !sleeping(el, t)) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
     el.addEventListener("pointerleave", () => { px = py = undefined; s.petted = 0; });
   });
 
@@ -109,7 +109,7 @@ function Play({ nut, heart }) {
     const b = { el, x: 0, y: 0, vx: 0, vy: 0, r: 0, i, held: null };
     el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); b.held = [e.clientX - b.x, e.clientY - b.y]; });
     el.addEventListener("pointermove", e => { if (!b.held) return; const x = e.clientX - b.held[0], y = e.clientY - b.held[1]; b.vx = b.vx * .5 + (x - b.x) * .5; b.vy = b.vy * .5 + (y - b.y) * .5; b.x = x; b.y = y; play.house?.beg(); });
-    const up = () => { if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); play.house.feed(); warm(); el.animate([{ scale: 1 }, { scale: 0, offset: .25 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
+    const up = () => { if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); play.house.feed(); el.animate([{ scale: 1 }, { scale: 0, offset: .25 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
   });
 
   // ----- he runs along the bottom of the page while you read, unrolling the toilet paper on his way to a snack -----
@@ -131,7 +131,7 @@ function Play({ nut, heart }) {
   const P = document.querySelector(".hero") && { el: document.createElement("canvas"), on: null, u: .5, x: 0, y: 0, mode: "sit", next: 0, t0: 0, dir: 1, step: 0, drawn: 0, left: [], hop: 0 };
   if (P) {
     P.S = innerWidth < 760 ? 23 : 33; P.w = P.S * 5.4; P.h = P.S * 3.6; const d = P.d = Math.min(2, devicePixelRatio || 1); P.el.className = "amiu"; P.el.width = P.w * d; P.el.height = P.h * d; P.el.style.width = P.w + "px"; P.el.style.height = P.h + "px"; P.el.setAttribute("aria-hidden", "true"); P.lane = document.createElement("div"); P.lane.className = "lane"; P.lane.append(P.el); main.append(P.lane);
-    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (!friend()) bite(P.el, x, r.top + 20, pick(GRR)); else if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
+    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (P.flee) return; if (Math.random() < .25 && !swarm && !heist && !calm.matches) return bolt(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
   }
   const LEDGE = ".hero .word, .hero .cta, .hang, .room, .step, .week, .inside .more .cta";
   const ledges = () => [...document.querySelectorAll(LEDGE)].filter(e => { if (!e.offsetParent || (e.matches(".word") && e.offsetTop > document.querySelector(".word").offsetTop + 9)) return; const r = e.getBoundingClientRect(); return r.top > P.h * .75 && r.top < innerHeight - 40; });
@@ -215,7 +215,29 @@ function Play({ nut, heart }) {
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: calm.matches ? 0 : Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { puff: now - (W.ate || 0) < 700 ? .5 + .4 * Math.sin(now / 60) : .15, sway: calm.matches ? 0 : Math.sin(now / 110) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k]; air ? him.run(him.at(m, 0, -.4, 1, -.15), 20, .02) : him.facing(him.at(m, -.3, 0, 1.15), 20);
   }
   if (crate) crate.addEventListener("click", escape);
+  // ----- he startles easily: a sudden swish close to him, or the whole house rushing past, and he is gone -----
+  let scared = 0;
+  function danger(x, y) {
+    const now = performance.now(); if (calm.matches || game || heist || swarm || now < scared || !here()) return;
+    const r = P && P.on && !P.flee && !P.el.style.visibility && !night() && now - Math.max(pt.t, P.seen || 0) < 25000 && P.el.getBoundingClientRect();
+    if (r && r.bottom > 0 && r.top < innerHeight && (x === undefined || Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 170)) { scared = now + 12000; return bolt(x); }
+    if (x === undefined) return;
+    const el = rooms.find(el => { const [a, b, q] = centre(el); return life(el).see && Math.hypot(a - x, b - y) < q.width * .3; }); if (!el) return; const s = life(el); if (s.busy || s.cover || sleeping(el, now) || now < s.awake) return;
+    scared = now + 12000; s.busy = 1; s.hop = now; fx("run"); const [a, b, q] = centre(el); say(a, b - q.width * .26, pick(["!!!", "eek!", "danger!"]));
+    setTimeout(() => { if (!game) cloth(s, 1, 130, () => setTimeout(() => { if (!game) cloth(s, 0, 900, () => { s.busy = 0; const [a, b, q] = centre(el); if (s.see) say(a, b - q.width * .26, pick(["...is it gone?", "phew.", "I wasn't scared."])); }); }, 1900)); }, 260);
+  }
+  function bolt(x = pt.x) {
+    const r = P.el.getBoundingClientRect(), c = r.left + r.width / 2, right = c >= x, now = performance.now(), to = scrollX + (right ? innerWidth + P.w : -P.w); say(c, r.top + 14, pick(["!!!", "EEK!", "danger!"]));
+    fx("run"); P.flee = { t0: now + 160, a: [P.x, P.y], b: to, T: Math.abs(to - P.x) / 1.15 }; P.dir = right ? 1 : -1; P.mode = "sit"; P.nap = 0;
+  }
+  function dash(now) {
+    const F = P.flee, u = Math.max(0, Math.min(1, (now - F.t0) / F.T)); if (u === 1) { P.el.style.visibility = "hidden"; if (now > F.t0 + F.T + 4200) { P.flee = null; P.on = null; P.next = 0; P.back = true; } return; }
+    P.x = F.a[0] + (F.b - F.a[0]) * u; P.y = F.a[1] - (u ? 0 : Math.sin(Math.max(0, 1 - (F.t0 - now) / 160) * Math.PI) * 26); P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8).toFixed(1)}px)`;
+    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), k = P.S; Squirrel(p, {}).run(([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k], 20, Math.abs(P.x - F.a[0]) / (k * 2.4));
+  }
   function parkour(now, dt) {
+    if (P.flee && (swarm || heist || game || P.home !== root.classList.contains("open"))) { P.flee = null; P.on = null; }
+    if (P.flee) return dash(now);
     if (swarm) return hunt(now);
     if (heist) return carry(now);
     const wild = now < (P.rush || 0);
@@ -236,7 +258,7 @@ function Play({ nut, heart }) {
     }
     if (!P.on) { P.el.style.visibility = "hidden"; return; }
     let tilt = 0, air = 0;
-    if (P.mode === "jump") { const u = Math.min(1, (now - P.t0) / P.T), b = on_(P.on, P.u), arc = v => P.a[1] + (b[1] - P.a[1]) * v - Math.sin(v * Math.PI) * P.up; P.x = P.a[0] + (b[0] - P.a[0]) * u; P.y = arc(u); air = 1; tilt = Math.max(-.8, Math.min(.8, Math.atan2(arc(u + .03) - arc(u - .03), Math.max(20, Math.abs(b[0] - P.a[0]) * .06)))); if (u === 1) { P.mode = "sit"; P.hop = now; if (P.sniff) { P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, pick(["what's that?", "ooh?", "*sniff sniff*", "whatcha doing?"])); } if (P.on.matches(".hang")) { const h = hangs.find(h => h.el === P.on); if (h) h.v += P.dir * 3; } else if (P.on.matches(".word")) P.on.animate([{ translate: "0 0" }, { translate: "0 7px" }, { translate: "0 0" }], 260); else if (Math.random() < .4) leave(); } }
+    if (P.mode === "jump") { const u = Math.min(1, (now - P.t0) / P.T), b = on_(P.on, P.u), arc = v => P.a[1] + (b[1] - P.a[1]) * v - Math.sin(v * Math.PI) * P.up; P.x = P.a[0] + (b[0] - P.a[0]) * u; P.y = arc(u); air = 1; tilt = Math.max(-.8, Math.min(.8, Math.atan2(arc(u + .03) - arc(u - .03), Math.max(20, Math.abs(b[0] - P.a[0]) * .06)))); if (u === 1) { P.mode = "sit"; P.hop = now; if (P.back) { P.back = P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, pick(["...safe?", "is it gone?", "phew."])); } if (P.sniff) { P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, pick(["what's that?", "ooh?", "*sniff sniff*", "whatcha doing?"])); } if (P.on.matches(".hang")) { const h = hangs.find(h => h.el === P.on); if (h) h.v += P.dir * 3; } else if (P.on.matches(".word")) P.on.animate([{ translate: "0 0" }, { translate: "0 7px" }, { translate: "0 0" }], 260); else if (Math.random() < .4) leave(); } }
     else { if (P.mode === "run") { const W = P.on.getBoundingClientRect().width; P.u += P.dir * dt * .26 / W; P.step += dt * .26 / (P.S * 1.7); if ((P.to - P.u) * P.dir <= 0) { P.mode = "sit"; if (Math.random() < .5 && !P.on.matches(".word")) leave(); } } [P.x, P.y] = on_(P.on, P.u); }
     P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8).toFixed(1)}px)`;
     if (P.mode === "sit" && now - P.drawn < 70) return; P.drawn = now;
@@ -246,7 +268,7 @@ function Play({ nut, heart }) {
     if (air) him.run(him.at(m, 0, -.5, 1, tilt), 20, .02); else if (P.mode === "run") him.run(m, 20, P.step); else if (nap || P.on.matches(".hang, .cta")) him.lying(him.at(m, .3, 0, .9), 20); else him.facing(him.at(m, -.3, 0, 1.15), 20);
     if (nap && now - (P.zz || 0) > 2600) { P.zz = now; const r = P.el.getBoundingClientRect(); say(r.left + r.width * .8, r.top + r.height * .5, "z z z", true); }
   }
-  on(window, "scroll", () => { if (P) P.seen = performance.now(); }, { passive: true });
+  let sc = [scrollY, 0]; on(window, "scroll", () => { const now = performance.now(), dt = now - sc[1]; if (dt > 0 && dt < 80 && Math.abs(scrollY - sc[0]) / dt > 6) danger(); sc = [scrollY, now]; if (P) P.seen = now; }, { passive: true });
 
   // ----- one clock for all of it -----
   let last = 0, acc2 = 0, turn = 0;
