@@ -1,5 +1,5 @@
 /* Draws the rooms and the frames that hold your writing, and opens the house. */
-{
+const drawSite = () => {
   const { pen, hash, CREAM, RED, INK, TAU } = Crayon;
   const root = document.documentElement;
   const dark = document.body.classList.contains("page");
@@ -152,7 +152,8 @@
     const open = e => { e?.preventDefault(); if (busy) return; busy = true; const r = cv.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .6, "heart", 12); hero.classList.add("leaving"); house.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
     cv.addEventListener("open", open);
     hero.querySelector(".cta").addEventListener("click", open);
-    addEventListener("hashchange", () => show(isOpen()));
+    const turned = () => hero.isConnected ? show(isOpen()) : removeEventListener("hashchange", turned); addEventListener("hashchange", turned);
     show(isOpen());
   }
-}
+};
+drawSite();

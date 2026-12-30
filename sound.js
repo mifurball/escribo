@@ -1,11 +1,11 @@
 /* A calm tune for the house, played by the browser itself: there is no recording, and it was written for this site.
-   It only starts when somebody presses the music button. Change BPM to make it slower or faster, and LOUD for the volume.
+   It is on unless somebody turns it off. Browsers keep every site silent until the first click or key press, so that is when it begins. Change BPM to make it slower or faster, and LOUD for the volume.
    NOM is for a recording of him really eating: put the file in art/ and write its name here, such as "art/nom.mp3". While it is empty, he gets a pretend munch. */
 const Sound = (() => {
   const NOM = "";
-  const BPM = 62, LOUD = .8, button = document.querySelector(".tune"), KEY = "amiu-music", Audio = window.AudioContext || window.webkitAudioContext;
-  const save = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} }, saved = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
-  if (!button || !Audio) { button?.remove(); return { fx() {} }; }
+  const BPM = 62, LOUD = .8, find = () => document.querySelector(".tune"), KEY = "amiu-hush", Audio = window.AudioContext || window.webkitAudioContext;
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  if (!Audio) return { fx() {} };
   const beat = 60 / BPM, hz = n => 440 * 2 ** ((n - 69) / 12);
   // one chord a bar: a low note, then the notes the harp wanders over
   const CHORDS = [[41, 57, 60, 64, 67], [38, 57, 60, 65, 69], [46, 58, 62, 65, 69], [48, 55, 60, 65, 67], [41, 57, 60, 64, 67], [45, 55, 60, 64, 67], [46, 58, 62, 65, 72], [48, 58, 60, 65, 67],
@@ -37,19 +37,18 @@ const Sound = (() => {
   }
 
   // ----- on and off -----
-  let nom, ctx, b, timer, at = +saved("amiu-bar") || 0, next = 0, on = false;
-  const tick = () => { while (next < ctx.currentTime + 1.2) { bar(b, at, next); next += beat * 4; save("amiu-bar", ++at); } };
-  const show = () => { button.setAttribute("aria-pressed", on); button.classList.toggle("on", on); };
+  let nom, ctx, b, timer, at = +saved("amiu-bar") || 0, next = 0, on = !saved(KEY);
+  const tick = () => { while (next < ctx.currentTime + 2.5) { bar(b, at, next); next += beat * 4; save("amiu-bar", ++at); } };
+  const heard = () => on && ctx?.state === "running", show = () => { const b = find(); if (!b) return; b.hidden = false; b.setAttribute("aria-pressed", heard()); b.classList.toggle("on", heard()); };
   const play = () => {
     if (!ctx) { ctx = new Audio(); b = band(ctx); b.out.gain.value = 0; if (NOM) fetch(new URL(NOM, document.querySelector("script[src*='sound.js']").src)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(a => { nom = a; }, () => {}); }
-    ctx.resume().then(() => { if (!on || document.hidden) return; clearInterval(timer); next = Math.max(next, ctx.currentTime + .1); b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(LOUD, ctx.currentTime, .5); tick(); timer = setInterval(tick, 400); });
+    ctx.resume().then(() => { if (!on || document.hidden) return; clearInterval(timer); next = Math.max(next, ctx.currentTime + .1); b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(LOUD, ctx.currentTime, .5); tick(); timer = setInterval(tick, 400); show(); }, () => {});
   };
   const hush = () => { clearInterval(timer); if (!ctx) return; b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { if (!on || document.hidden) ctx.suspend(); }, 800); };
-  button.hidden = false; button.addEventListener("click", () => { on = !on; save(KEY, on ? "on" : ""); show(); on ? play() : hush(); });
-  document.addEventListener("visibilitychange", () => { if (on) document.hidden ? hush() : play(); });
-  if (saved(KEY)) {   // it was playing on the last page: carry on, or wait for the first touch if the browser wants one
-    on = true; show(); play(); const go = e => { if (on && !button.contains(e.target)) play(); }; ["pointerdown", "keydown"].forEach(k => addEventListener(k, go, { once: true }));
-  }
+  show(); document.addEventListener("click", e => { if (!e.target.closest?.(".tune")) return; on = !heard(); save(KEY, on ? "" : "off"); if (on) play(); else { hush(); find().classList.remove("on"); find().setAttribute("aria-pressed", false); } });
+  document.addEventListener("visibilitychange", () => { if (on && ctx) document.hidden ? hush() : play(); });
+  const first = ["pointerdown", "pointerup", "click", "keydown"], wake = e => { if (heard() || !on) return first.forEach(k => removeEventListener(k, wake, true)); if (!e.target.closest?.(".tune")) play(); };   // the first touch anywhere starts it
+  first.forEach(k => addEventListener(k, wake, true)); if (on && navigator.getAutoplayPolicy?.("audiocontext") === "allowed") play();
 
   // ----- his little noises, only while the sound is on -----
   const FX = {
@@ -59,5 +58,5 @@ const Sound = (() => {
     run(t) { FX.squeak(t); for (let i = 0; i < 10; i++) b.hiss(t + .2 + i * .065, .03, 1100, .28 * (1 - i / 11)); },
     snore(t) { b.hiss(t, .9, 420, .12); }
   };
-  return { fx(name) { if (on && ctx?.state === "running") FX[name]?.(ctx.currentTime + .01); }, band, bar, beat };
+  return { show, fx(name) { if (heard()) FX[name]?.(ctx.currentTime + .01); }, band, bar, beat };
 })();
