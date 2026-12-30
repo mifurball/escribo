@@ -4,6 +4,7 @@ title: all writings
 ---
     <div class="read">
       <h1>all writings</h1>
+      {% if site.data.lines.writings %}<p class="line">{{ site.data.lines.writings | escape }}</p>{% endif %}
       <canvas class="curl" data-draw="curl" aria-hidden="true"></canvas>
       {% if site.posts.size > 12 %}<label class="find" hidden><span>find one of {{ site.posts.size }}</span><input type="search" autocomplete="off"></label>
       <p class="none" hidden>Nothing here with those letters.</p>{% endif %}

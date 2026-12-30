@@ -55,7 +55,7 @@ function Play({ nut, heart }) {
   function hide() {
     game = { el: pick(rooms), n: 0, over: false }; const kinds = Object.keys(FOUND);
     rooms.forEach((el, i) => { const s = life(el); s.busy = 1; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Lift the cloth in room " + (i + 1)); setTimeout(() => cloth(s, 1, 420, () => { s.hide = el === game?.el ? null : kinds[(i * 3 + Math.floor(Math.random() * 2)) % 5]; }), i * 45); });
-    label("where is he?"); tell("Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); say(r.left + r.width / 2, r.top, "Miumiu!");
+    label("where is he?"); const hint = document.querySelector(".hint"); if (hint) { hint.classList.add("on"); clearTimeout(hint.t); hint.t = setTimeout(() => hint.classList.remove("on"), 5000); } tell((hint ? hint.textContent + " " : "") + "Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); say(r.left + r.width / 2, r.top, "Miumiu!");
   }
   function clue() {
     const r = call.getBoundingClientRect(), [x, y] = centre(game.el); say(r.left + r.width / 2, r.top, pick(["Miumiu!", "Miumiuuu!", "MIUMIU!"])); const i = rooms.indexOf(game.el) + 1;
@@ -124,14 +124,14 @@ function Play({ nut, heart }) {
   // ----- parkour: he hops from ledge to ledge over the whole page, and leaves things behind -----
   const P = document.querySelector(".hero") && { el: document.createElement("canvas"), on: null, u: .5, x: 0, y: 0, mode: "sit", next: 0, t0: 0, dir: 1, step: 0, drawn: 0, left: [], hop: 0 };
   if (P) {
-    P.S = innerWidth < 760 ? 23 : 33; P.w = P.S * 5.4; P.h = P.S * 3.6; const d = P.d = Math.min(2, devicePixelRatio || 1); P.el.className = "amiu"; P.el.width = P.w * d; P.el.height = P.h * d; P.el.style.width = P.w + "px"; P.el.style.height = P.h + "px"; P.el.setAttribute("aria-hidden", "true"); main.append(P.el);
+    P.S = innerWidth < 760 ? 23 : 33; P.w = P.S * 5.4; P.h = P.S * 3.6; const d = P.d = Math.min(2, devicePixelRatio || 1); P.el.className = "amiu"; P.el.width = P.w * d; P.el.height = P.h * d; P.el.style.width = P.w + "px"; P.el.style.height = P.h + "px"; P.el.setAttribute("aria-hidden", "true"); P.lane = document.createElement("div"); P.lane.className = "lane"; P.lane.append(P.el); main.append(P.lane);
     P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
   }
   const LEDGE = ".hero .word, .hero .cta, .hang, .room, .step, .week, .inside .more .cta";
   const ledges = () => [...document.querySelectorAll(LEDGE)].filter(e => { if (!e.offsetParent || (e.matches(".word") && e.offsetTop > document.querySelector(".word").offsetTop + 9)) return; const r = e.getBoundingClientRect(); return r.top > P.h * .75 && r.top < innerHeight - 40; });
   const on_ = (e, u) => { const r = e.getBoundingClientRect(), k = e.matches(".word") ? .24 : e.matches(".hang") ? .16 : 0; return [r.left + scrollX + r.width * u, r.top + scrollY + r.height * k]; };
   const leave = () => {
-    const kind = pick(["poop", "poop", "nut", "corn"]), c = sprite(kind, kind === "poop" ? 24 : 32, P.left.length), x = P.x - P.dir * P.S * 1.1; c.classList.remove("fly"); c.classList.add("left"); c.style.left = x - 14 + "px"; c.style.top = P.y - (kind === "poop" ? 17 : 27) + "px"; main.append(c); P.left.push(c); if (P.left.length > 7) P.left.shift().remove();
+    const kind = pick(["poop", "poop", "nut", "corn"]), c = sprite(kind, kind === "poop" ? 24 : 32, P.left.length), x = P.x - P.dir * P.S * 1.1; c.classList.remove("fly"); c.classList.add("left"); c.style.left = x - 14 + "px"; c.style.top = P.y - (kind === "poop" ? 17 : 27) + "px"; P.lane.append(c); P.left.push(c); if (P.left.length > 7) P.left.shift().remove();
     c.animate([{ scale: 0, translate: "0 -14px" }, { scale: 1.2, offset: .6 }, { scale: 1 }], 350);
     c.addEventListener("click", () => { const r = c.getBoundingClientRect(); P.left = P.left.filter(q => q !== c); if (kind === "poop") { burst(r.left + 12, r.top + 12, "crumb", 5); say(r.left + 12, r.top, pick(["oops.", "wasn't me", "all clean!", "that's a raisin"])); } else say(r.left + 12, r.top, pick(["hey! mine!", "my stash!", "put that back!"])); c.remove(); });
   };

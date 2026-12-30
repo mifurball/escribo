@@ -101,6 +101,16 @@ content:
       - { name: week_description, label: Describe the picture of the week, type: string }
       - { name: week_caption, label: Words beside the picture of the week, type: text }
 
+  - name: lines
+    label: Little lines
+    type: file
+    path: _data/lines.yml
+    fields:
+      - { name: writings, label: On the all writings page, type: string }
+      - { name: about, label: On the about page, type: string }
+      - { name: story, label: At the end of every piece, type: string }
+      - { name: game, label: When the Miumiu! game starts, type: string }
+
   - name: about
     label: About me
     type: file

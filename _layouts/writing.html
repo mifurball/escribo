@@ -11,6 +11,7 @@ layout: default
 {% if page.kind == "Poem" %}<div class="poem">{{ content | escape }}</div>
 {% else %}{{ content | replace: 'src="art/', picture_src | replace: 'src="/art/', picture_src }}{% endif %}
       </div>
+      {% if site.data.lines.story %}<p class="line last">{{ site.data.lines.story | escape }}</p>{% endif %}
       <nav class="next" aria-label="More writings">
         {% if page.next %}<a class="cta" href="{{ page.next.url | relative_url }}">← newer<canvas data-draw="wave" aria-hidden="true"></canvas></a>{% endif %}
         {% if page.previous %}<a class="cta" href="{{ page.previous.url | relative_url }}">older →<canvas data-draw="wave" aria-hidden="true"></canvas></a>{% endif %}

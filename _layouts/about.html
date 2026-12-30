@@ -4,6 +4,7 @@ layout: default
 {%- capture picture_src -%}src="{{ '/art/' | relative_url }}{%- endcapture -%}
     <article class="read">
       <h1>{{ page.title | escape }}</h1>
+      {% if site.data.lines.about %}<p class="line">{{ site.data.lines.about | escape }}</p>{% endif %}
       <canvas class="curl" data-draw="curl" aria-hidden="true"></canvas>
       <div class="body">
 {{ content | replace: 'src="art/', picture_src | replace: 'src="/art/', picture_src }}
