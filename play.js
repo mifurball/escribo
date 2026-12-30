@@ -3,7 +3,7 @@ function Play({ nut, heart }) {
   const { pen, hash, CREAM, RED, INK, TAU } = Crayon, root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), all = (q, f) => document.querySelectorAll(q).forEach(f), pick = a => a[Math.floor(Math.random() * a.length)];
   const main = document.querySelector("main"), here = () => main.isConnected, night = () => root.classList.contains("lights-out");
-  const fx = n => typeof Sound !== "undefined" && Sound.fx(n);   // his noises, when the music is on
+  const fx = n => typeof Sound !== "undefined" && Sound.fx(n);   // his noises, when the music is on; his real voice, always: "miu" when he is petted or called, "thanks" (once) when he is fed
   const pt = { x: innerWidth / 2, y: innerHeight / 2, t: -1e9, v: 0 };   // where you are
   const stop = new AbortController(), on = (el, ev, f, o) => el.addEventListener(ev, f, { signal: stop.signal, ...o });
   on(window, "pointermove", e => { const now = performance.now(), dt = now - pt.t; if (e.pointerType !== "touch" && dt > 0 && dt < 80) { pt.v = pt.v * .6 + Math.hypot(e.clientX - pt.x, e.clientY - pt.y) / dt * .4; if (pt.v > 2.2) danger(e.clientX, e.clientY); else if (pt.v > 1.1) flinch(e.clientX, e.clientY); } else pt.v = 0; pt.x = e.clientX; pt.y = e.clientY; pt.t = now; }, { passive: true });
@@ -71,16 +71,16 @@ function Play({ nut, heart }) {
   const YUM = { nut: ["for later!", "to the stash!"], corn: ["CORN!!", "corn corn corn"], cucumber: ["crunch crunch", "so fresh!"], watermelon: ["slurp!", "drippy!"], rambutan: ["hairy. yum.", "peel it for me?"], mango: ["mmmango!", "sticky paws"], potato: ["nom nom nom", "sweet!"], cake: ["so fluffy!", "cake!!"], rice: ["one grain at a time", "nom nom"], bottle: ["sluuurp!", "SUGAR!!", "more! more!"] };
   // the one thing he will not have: a hand near him while he eats
   const GRR = ["grrr! mine!", "CHK CHK CHK!", "not while I'm eating!", "get your own!"], MEAL = ["dinner", "kernels", "cucumber", "nut"], sleeping = (el, now) => (mood[el.dataset.scene]?.shut || night()) && now > life(el).awake, eats = (el, now) => now < life(el).chew || (MEAL.includes(el.dataset.scene) && !sleeping(el, now)), NO = { welcome: ["you're home!", "what's in the bag?", "did you bring corn?", "finally!"], leap: ["again!", "one more time!", "catch me!", "ready?"], drawer: ["it was open!", "tastes pink", "closed? what closed?", "my colour!"], chewer: ["it was like that!", "crunchy.", "you left them out!", "I'm helping you type", "one more bite"], thief: ["what shrimp?", "it was like that!", "finders keepers"], soda: ["just one sip!", "sluuurp!", "it's medicine"], crickets: ["got one!", "crunch!", "I'm helping!"] };
-  const feed = (el, food = "nut") => {
-    const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (s.busy || game) return; s.fed++; s.chew = now + 2400; s.awake = now + 4000; burst(x, y + 10, "crumb", 9); fx("munch");
+  const feed = (el, food = "nut", thanked) => {
+    const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (game) return; if (!thanked) fx("thanks"); if (s.busy) return; s.fed++; s.chew = now + 2400; s.awake = now + 4000; burst(x, y + 10, "crumb", 9); fx("munch");
     if (food === "bottle") rush(); if (s.fed < 3) say(x, y - r.width * .26, pick(YUM[food])); else { say(x, y - r.width * .26, pick(["so full!", "no room left!", "best day ever"])); setTimeout(() => { burst(x, y, "heart", 7); if (el.dataset.scene) drop(el, s); else s.fed = 0; }, 1500); }
   };
-  const poke = el => { if (life(el).gone) return; if (!game && life(el).out) { visit(el); return; }
+  const poke = el => { if (life(el).gone) return; if (!game && life(el).out) { fx("miu"); visit(el); return; }
     if (game && el.dataset.scene) return peek(el);
     const s = life(el), now = performance.now(), [x, y, r] = centre(el), asleep = (mood[el.dataset.scene]?.shut || night()) && now > s.awake; s.hop = now;
-    if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("snore"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; fx("miu"); say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
+    if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("miu"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; fx("miu"); say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
     if (eats(el, now)) { warn(el, x, y - r.width * .26, now); return; } const own = NO[el.dataset.scene]; if (own && Math.random() < .6) { s.awake = now + 3000; fx("miu"); say(x, y - r.width * .26, pick(own)); return; }
-    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } fx("miu"); if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
+    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); fx("miu"); if (what === 3) { bite(el, x, y - r.width * .26); return; } if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
   };
   const bite = (el, x, y, text) => { fx(text ? "grr" : "munch"); say(x, y, text || pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
 
@@ -182,7 +182,7 @@ function Play({ nut, heart }) {
     const b = { el, x: 0, y: 0, vx: 0, vy: 0, r: 0, i, held: null };
     el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); b.held = [e.clientX - b.x, e.clientY - b.y]; });
     el.addEventListener("pointermove", e => { if (!b.held) return; const x = e.clientX - b.held[0], y = e.clientY - b.held[1]; b.vx = b.vx * .5 + (x - b.x) * .5; b.vy = b.vy * .5 + (y - b.y) * .5; b.x = x; b.y = y; play.house?.beg(); });
-    const up = () => { if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); play.house.feed(); el.animate([{ scale: 1 }, { scale: 0, offset: .25 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
+    const up = () => { if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); fx("thanks"); play.house.feed(); el.animate([{ scale: 1 }, { scale: 0, offset: .25 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
   });
 
   // ----- he runs along the bottom of the page while you read, unrolling the toilet paper on his way to a snack -----
@@ -340,8 +340,8 @@ function Play({ nut, heart }) {
     if (C.stage !== "eat") {
       const [tx, ty] = C.stage === "back" ? spotOf(C.el) : [C.at[0], C.at[1] + P.S * .8], dx = tx + scrollX - P.x, dy = ty + scrollY - P.y, l = Math.hypot(dx, dy), top = C.stage === "back" ? 1 : 1.7; C.v = Math.min(top, C.v + dt * .006); const go = Math.min(l, C.v * dt); if (Math.abs(dx) > 6) P.dir = dx > 0 ? 1 : -1; if (l > .5) { P.x += dx / l * go; P.y += dy / l * go; } C.run = (C.run || 0) + go; C.slope = l > 20 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx)))) : 0;
       if (l < P.S * .5) {
-        if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; feed(el, food); return; }
-        C.stage = "eat"; C.t0 = now; const x = P.x - scrollX, y = P.y - scrollY; if (C.greet) { burst(x, y - 30, "heart", 9); fx("squeak"); say(x, y - P.S * 2.6, pick(["you're home!", "you're back!", "there you are!"])); } else { C.c.remove(); C.c = null; C.got?.(); burst(x, y - P.S, "crumb", 10); fx("munch"); say(x, y - P.S * 2.6, pick(["got it!", "MINE!", "too fast for you!", ...YUM[C.food]])); }
+        if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; feed(el, food, true); return; }
+        C.stage = "eat"; C.t0 = now; const x = P.x - scrollX, y = P.y - scrollY; if (C.greet) { burst(x, y - 30, "heart", 9); fx("squeak"); say(x, y - P.S * 2.6, pick(["you're home!", "you're back!", "there you are!"])); } else { C.c.remove(); C.c = null; C.got?.(); burst(x, y - P.S, "crumb", 10); fx("munch"); fx("thanks"); say(x, y - P.S * 2.6, pick(["got it!", "MINE!", "too fast for you!", ...YUM[C.food]])); }
       }
     }
     const hop = pose === "run" ? Math.abs(Math.sin(C.run / 62)) * 13 : C.greet ? Math.abs(Math.sin((now - C.t0) / 170)) * 16 * Math.max(0, 1 - (now - C.t0) / 1500) : 0;
