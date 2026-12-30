@@ -36,8 +36,8 @@ const drawSite = () => {
         for (let i = N; i >= 0; i--) for (const row of [0, 1]) { const [x, y, nx, ny] = at(Math.min(1, (i + row * .5) / N)), a = Math.atan2(ny, nx) , r = D * .44, cx = x + nx * D * (.62 - row * .55), cy = y + ny * D * (.62 - row * .55); p.shape(p.ell(cx, cy, r * 1.02, r * .86, 0, TAU, a), 100 + i * 5 + row + s * 400, { fill: TILE[Math.floor(hash(i * 3 + row + s) * 4)], w: p.o.w * .8 }); }
         p.line(q.map(([x, y], i) => { const [, , nx, ny] = at(i / n); return [x - nx * D * .28, y - ny * D * .28]; }).filter((_, i) => i > 1), 90 + s, { w: p.o.w * 4.4 }); p.line(q.map(([x, y], i) => { const [, , nx, ny] = at(i / n); return [x - nx * D * .28, y - ny * D * .28]; }).filter((_, i) => i > 1), 90 + s, { w: p.o.w * 2.6, stroke: CREAM }); }
     },
-    // him on the ridge of the roof
-    ridge(p, w, h) { const u = w / 500; return (p, him) => { p.o.w = Math.max(2, 4.2 * u); him.lying(him.at(([x, y]) => [w / 2 - 6 * u + (x + .5) * 104 * u, h - 50 * u + y * 104 * u], 0, 0), 1600, { tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.75, .16], [-1.9, .2, -2.1, .0, -2.2, -.2]] }); }; },
+    // the Sun with its eyes shut, for the night
+    asleep(p, w) { const m = w / 2; p.shape(p.ell(m, m, w * .27), 20, { fill: "#f2b98a", w: 3 }); for (const s of [-1, 1]) { p.line(p.bez([m + s * w * .15, m - w * .02], [m + s * w * .12, m + w * .03, m + s * w * .07, m + w * .03, m + s * w * .04, m - w * .02]), 21 + s, { w: 2.2 }); p.shape(p.ell(m + s * w * .16, m + w * .07, w * .035, w * .025), 25 + s, { fill: "#f2a093", stroke: null }); } p.shape(p.bez([m - w * .24, m - w * .14], [m - w * .1, m - w * .36, m + w * .2, m - w * .42, m + w * .42, m - w * .24], [m + w * .34, m - w * .2, m + w * .28, m - w * .2, m + w * .24, m - w * .14], [m + w * .08, m - w * .24, m - w * .1, m - w * .22, m - w * .24, m - w * .14]), 30, { fill: "#8a9fdc", w: 2.6 }); p.shape(p.ell(m + w * .42, m - w * .22, w * .05), 31, { fill: CREAM, w: 2 }); },
     jar(p, w, h, el) {
       const n = +el.dataset.n, goal = Math.max(1, +el.dataset.goal), J = Math.min(h * .8, w * .5), x = w * .29, y0 = h - 8, top = y0 - J * 1.12; p.o.w = Math.max(2, w / 90);
       const glass = p.bez([x - J * .34, top], [x - J * .34, top + J * .1, x - J * .5, top + J * .1, x - J * .5, top + J * .3], [x - J * .5, y0 - J * .3, x - J * .5, y0 - J * .1, x - J * .46, y0 - 2], [x - J * .2, y0 + 3, x + J * .2, y0 + 3, x + J * .46, y0 - 2], [x + J * .5, y0 - J * .1, x + J * .5, y0 - J * .3, x + J * .5, top + J * .3], [x + J * .5, top + J * .1, x + J * .34, top + J * .1, x + J * .34, top]);
@@ -88,14 +88,6 @@ const drawSite = () => {
         }
       };
     },
-    // far away beside the house: a tall building with a small mark between floors 19 and 18
-    tower(p, w, h) {
-      const u = w / 100, H = h / u, S = q => q.map(([x, y]) => [x * u, y * u]), x0 = 26, x1 = 86, top = 20, n = 11, d = (H - top - 4) / n; p.o.w = Math.max(1.5, 2.6 * u);
-      p.line(S([[56, top], [56, 7]]), 1, { w: p.o.w * .7 }); p.shape(S(p.ell(56, 6, 2.6)), 2, { fill: "#f2a093", w: p.o.w * .5 }); p.shape(S(p.rect(34, top - 7, 44, 8)), 3, { fill: "#e9a08f", w: p.o.w * .8 }); p.shape(S([[x0, top], [x1, top], [x1, H - 3], [x0, H - 3]]), 4, { fill: "#f8ead8" });
-      for (let i = 0; i < n; i++) { const y = top + d * i, ours = i === 2, below = i === 3; p.shape(S(p.rect(x0 + 5, y + d * .24, 22, d * .5)), 10 + i, { fill: ours ? "#f7d27a" : below ? "#f2c9b8" : hash(i + .3) > .6 ? "#f6e3b4" : "#dcecf0", w: p.o.w * .45, amp: .4 }); p.shape(S(p.rect(x0 + 33, y + d * .24, 22, d * .5)), 30 + i, { fill: hash(i + .7) > .6 ? "#f6e3b4" : "#dcecf0", w: p.o.w * .45, amp: .4 }); p.line(S([[x0 - (ours || below ? 9 : 3), y + d * .84], [x0 + 28, y + d * .84]]), 50 + i, { w: p.o.w * (ours || below ? .9 : .5) }); }
-      const y19 = top + d * 2.84, y18 = top + d * 3.84; for (let i = 0; i < 4; i++) p.shape(S(p.ell(x0 - 7 - Math.sin(i / 3 * Math.PI) * 4, y19 + 3 + (y18 - y19 - 6) * i / 3, 1.1)), 80 + i, { fill: color, stroke: null, amp: 0 });
-      p.ctx.fillStyle = "#b23a27"; p.ctx.font = `700 ${Math.max(11, 13 * u)}px ${getComputedStyle(document.body).fontFamily}`; p.ctx.textAlign = "right"; p.ctx.fillText("19", (x0 - 10) * u, (y19 - 1) * u); p.ctx.fillText("18", (x0 - 10) * u, (y18 + 3) * u);
-    },
     // the ground floor step, the rug and the flowerpots
     step(p, w, h) {
       const u = Math.min(1, w / 760), m = w / 2; p.o.w = Math.max(2.2, 4 * u);
@@ -116,7 +108,7 @@ const drawSite = () => {
     curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); nut(p, w / 2, y - 1, 8, 0, 3); },
   };
 
-  const play = Play({ nut, heart });
+  const play = Play({ nut, heart }); Sky(play);
   const paint = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h || (el._w === w && el._h === h)) return; el._w = w; el._h = h;
     const d = Math.min(2, devicePixelRatio || 1, 8000 / h); el.width = w * d; el.height = h * d;
@@ -129,8 +121,6 @@ const drawSite = () => {
   };
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
-  // the floor numbers are written in the site's own lettering, once it has arrived
-  document.querySelectorAll('canvas[data-draw="tower"]').forEach(c => document.fonts?.load("700 13px " + getComputedStyle(document.body).fontFamily, "1989").then(() => { c._w = 0; paint(c); }, () => {}));
 
   // the cupboard on the about page: it stands ajar, and a tap opens or shuts it
   const cup = document.querySelector(".cupboard");

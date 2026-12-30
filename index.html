@@ -27,12 +27,12 @@ home: true
 
     <section class="inside" aria-label="Writings">
       <canvas class="stars" data-draw="stars" aria-hidden="true"></canvas>
-      <button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="moon" aria-hidden="true"></canvas></button>
-      <button class="tower" type="button" data-say="{{ site.data.lines.fall | default: 'the day he fell one floor, from 19 to 18.' | escape }}" aria-label="A tall apartment building, far away: {{ site.data.lines.fall | default: 'the day he fell one floor, from 19 to 18.' | escape }}"><canvas data-draw="tower" aria-hidden="true"></canvas></button>
+      <button class="luna" type="button" aria-label="The Moon, as it is tonight"><canvas aria-hidden="true"></canvas></button>
+      <button class="comet" type="button" aria-label="A comet, with news from space"><canvas aria-hidden="true"></canvas></button>
       <div class="home">
         <div class="attic">
           <canvas class="roof" data-draw="roof" aria-hidden="true"></canvas>
-          <canvas class="ridge" data-draw="ridge" aria-hidden="true"></canvas>
+          <div class="cosmos"><canvas class="rings" aria-hidden="true"></canvas><button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="asleep" aria-hidden="true"></canvas></button><span class="when" aria-live="polite"></span></div>
           {% if year != "" %}<canvas class="jar" data-draw="jar" data-n="{{ done }}" data-goal="{{ goal }}" aria-hidden="true"></canvas>
           <p>{% if done == 0 %}a jar for {{ goal }} entries in {{ year }}{% elsif done >= goal %}the {{ year }} jar is full: {{ done }} entries!{% else %}{{ done }} of {{ goal }} entries in {{ year }}{% endif %}</p>{% endif %}
         </div>

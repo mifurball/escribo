@@ -19,13 +19,36 @@ function Play({ nut, heart }) {
   const burst = (x, y, kind, n) => { if (calm.matches) n = Math.min(n, 1); for (let i = 0; i < n; i++) { const s = kind === "crumb" ? 22 : 24 + Math.random() * 14, c = sprite(kind, s, i), a = -Math.PI / 2 + (Math.random() - .5) * (kind === "crumb" ? 2.6 : 1.7), r = 40 + Math.random() * 60, X = x - s / 2, Y = y - s / 2; c.animate([{ transform: `translate(${X}px,${Y}px) scale(.3)` }, { transform: `translate(${X + Math.cos(a) * r}px,${Y + Math.sin(a) * r}px) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${X + Math.cos(a) * r * 1.3}px,${Y + Math.sin(a) * r + (kind === "crumb" ? 90 : -30)}px) rotate(${(Math.random() - .5) * 200}deg)`, opacity: 0 }], { duration: 800 + Math.random() * 500, easing: "ease-out" }).onfinish = () => c.remove(); } };
   const say = (x, y, text, keep) => { if (!keep) all(".say", e => e.remove()); const b = document.createElement("div"); b.className = "say"; b.textContent = text; b.setAttribute("aria-hidden", "true"); document.body.append(b); const w = b.offsetWidth; b.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; b.style.top = Math.max(8, y - 52) + "px"; b.animate([{ transform: "scale(.4) rotate(-8deg)", opacity: 0 }, { transform: "scale(1.08) rotate(2deg)", opacity: 1, offset: .12 }, { transform: "none", opacity: 1, offset: .82 }, { transform: "translateY(-10px)", opacity: 0 }], { duration: 1500 }).onfinish = () => b.remove(); };
 
+  // a longer line, that stays long enough to be read
+  const note = (x, y, text) => { say(x, y, text); const t = document.querySelector(".say"); t.getAnimations().forEach(a => { a.onfinish = null; a.cancel(); }); t.classList.add("soft"); t.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - t.offsetWidth - 8, x - t.offsetWidth / 2)) + "px"; t.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 3600 + text.length * 45 }).onfinish = () => t.remove(); };
+
   // ----- him, wherever he is: every canvas with a _stage gets redrawn while you can see it -----
-  const WHERE = { leap: "jumping from the top of the closet to a waiting arm, again and again", chewer: "chewing his way through a lipstick, an earbud and a keyboard", rail: "napping along the curtain rail", tube: "looking out of a paper roll on top of the fridge", hello: "saying hello, very close", wardrobe: "climbing out of the jumpers in the wardrobe", bed: "stretched out on the bed beside a book", shelf: "sitting on the shelf above a vase", dinner: "eating a squash", blanket: "asleep in a ball on a blue blanket", curtains: "peeping over the curtains", jumper: "sitting in a jumper in a green bag", armrest: "asleep on the arm of the desk chair", lap: "being petted on a lap", held: "held in one hand", sofa: "on the sofa while somebody waves", towel: "asleep on a pink towel", highfive: "giving a high five", fleece: "being petted on a pink blanket", quilt: "tucked in under a flowery quilt", cap: "sitting on an orange cap with his tongue out", fruit: "walking past a bowl of fruit", glove: "on a boxing glove with his tongue out", hoodie: "living in a hoodie", nest: "in his nest of stolen cloth, face masks and toilet paper", door: "lying along the top of a door", bookcase: "sitting on top of the bookcase", desk: "asleep beside a laptop while somebody types", bite: "biting a finger, gently", yawn: "yawning as wide as he can", mat: "flat out on a green mat, surrounded by torn paper", log: "in his Swiss roll bed with the stuffing pulled out", basket: "in a hanging basket on top of the curtains", backpack: "climbing headfirst down a backpack", cucumber: "starting on half a cucumber", nut: "standing up with a chestnut", fuzzy: "deep inside a fuzzy blanket", tent: "in his felt tent, next to all its stuffing", mirror: "nose to nose with himself in the mirror", rain: "standing at the window, watching the rain", kernels: "eating corn out of two hands, one kernel at a time", morning: "running up and down somebody hiding under a blanket at half past five, until he gives up", shelfnest: "in a toilet paper nest on top of the bookshelf", hangnest: "in a toilet paper nest in his hanging bed above the curtains", thief: "stealing shrimp off the table", soda: "drinking somebody's sweet drink through a straw", crickets: "hunting the crickets that got out of their box" };
+  const WHERE = { welcome: "at the front door before it has even opened, because somebody is home", goodbye: "half asleep on his pillow, getting a stroke and a kiss before somebody leaves for work", leap: "jumping from the top of the closet to a waiting arm, again and again", chewer: "chewing his way through a lipstick, an earbud and a keyboard", rail: "napping along the curtain rail", tube: "looking out of a paper roll on top of the fridge", hello: "saying hello, very close", wardrobe: "climbing out of the jumpers in the wardrobe", bed: "stretched out on the bed beside a book", shelf: "sitting on the shelf above a vase", dinner: "eating a squash", blanket: "asleep in a ball on a blue blanket", curtains: "peeping over the curtains", jumper: "sitting in a jumper in a green bag", armrest: "asleep on the arm of the desk chair", lap: "being petted on a lap", held: "held in one hand", sofa: "on the sofa while somebody waves", towel: "asleep on a pink towel", highfive: "giving a high five", fleece: "being petted on a pink blanket", quilt: "tucked in under a flowery quilt", cap: "sitting on an orange cap with his tongue out", fruit: "walking past a bowl of fruit", glove: "on a boxing glove with his tongue out", hoodie: "living in a hoodie", nest: "in his nest of stolen cloth, face masks and toilet paper", door: "lying along the top of a door", bookcase: "sitting on top of the bookcase", desk: "asleep beside a laptop while somebody types", bite: "biting a finger, gently", yawn: "yawning as wide as he can", mat: "flat out on a green mat, surrounded by torn paper", log: "in his Swiss roll bed with the stuffing pulled out", basket: "in a hanging basket on top of the curtains", backpack: "climbing headfirst down a backpack", cucumber: "starting on half a cucumber", nut: "standing up with a chestnut", fuzzy: "deep inside a fuzzy blanket", tent: "in his felt tent, next to all its stuffing", mirror: "nose to nose with himself in the mirror", rain: "standing at the window, watching the rain", kernels: "eating corn out of two hands, one kernel at a time", morning: "running up and down somebody hiding under a blanket at half past five, until he gives up", shelfnest: "in a toilet paper nest on top of the bookshelf", hangnest: "in a toilet paper nest in his hanging bed above the curtains", thief: "stealing shrimp off the table", soda: "drinking somebody's sweet drink through a straw", crickets: "hunting the crickets that got out of their box" };
   const rooms = [...document.querySelectorAll("canvas[data-scene]")], put = (el, s) => { el.dataset.scene = s; el.setAttribute("aria-label", "Amiu, " + WHERE[s]); };
   const vietnam = () => Math.floor(Date.now() / 60000 + 420) % 1440;   // minutes since midnight in Vietnam, wherever you are reading
-  const deck = Object.keys(WHERE).filter(s => !/^(shelf|hang)nest$/.test(s)).sort(() => Math.random() - .5), clock = vietnam(); if (clock >= 330 && clock <= 360) deck.sort((a, b) => (b === "morning") - (a === "morning"));   // half past five: he is trying to wake somebody
+  const deck = Object.keys(WHERE).filter(s => !/^(shelf|hang)nest$/.test(s)).sort(() => Math.random() - .5), clock = vietnam();
+  const day = new Date(Date.now() + 252e5).getUTCDay(), work = day > 0 && day < 6, first = clock >= 330 && clock <= 360 ? "morning" : work && clock > 390 && clock <= 570 ? "goodbye" : work && clock >= 1020 && clock <= 1200 ? "welcome" : "";   // half past five: he is trying to wake somebody; then off to work, then home again
+  deck.sort((a, b) => (b === first) - (a === first));
+  const PERCH = { rail: [288, 142], curtains: [306, 142], shelf: [206, 194], bookcase: [236, 164], door: [262, 128], tube: [214, 140], shelfnest: [250, 110] };   // high places, and where his feet are
+  if (!PERCH[deck[0]] && !PERCH[deck[1]]) { const i = deck.findIndex(s => PERCH[s]); [deck[1], deck[i]] = [deck[i], deck[1]]; }   // one of them is always near the top
   rooms.forEach((el, i) => put(el, deck[i % deck.length]));   // he is never where you left him
   const lives = new Map(), life = el => { if (!lives.has(el)) lives.set(el, { seed: Math.random() * 9e3, see: false, look: [0, 0], puff: 0, fed: 0, awake: 0, tongue: 0, hop: 0, pet: 0, petted: 0, chew: 0, cover: 0 }); return lives.get(el); };
+  // there is only one of him on each floor: the other rooms are the way he left them, until he comes by
+  const EMPTY = "rail curtains tube dinner bed armrest jumper shelf blanket towel quilt door bookcase mat log basket backpack fuzzy tent mirror wardrobe fruit nest chewer crickets thief".split(" ");
+  const free = list => pick(list.filter(d => !rooms.some(r => r.dataset.scene === d))), tag = el => { if (!game) el.setAttribute("aria-label", life(el).out ? "An empty room. Amiu is somewhere else on this floor" : "Amiu, " + WHERE[el.dataset.scene]); };
+  const floors = () => { const out = []; for (const el of rooms) { const y = el.getBoundingClientRect().bottom, q = out.find(q => Math.abs(q.y - y) < 8); q ? q.els.push(el) : out.push({ y, els: [el] }); } return out.map(q => q.els); };
+  const vacate = el => { const s = life(el); s.out = true; s.fed = 0; if (!EMPTY.includes(el.dataset.scene)) put(el, free(EMPTY)); tag(el); }, arrive = el => { const s = life(el); s.out = false; s.hop = performance.now(); tag(el); };
+  let settled = 0; const settle = now => {   // checks, now and then, that every floor has exactly one of him
+    if (now < settled || game || !rooms[0]?.offsetParent) return; settled = now + 700;
+    floors().forEach((f, i) => { if (f.some(el => life(el).busy)) return; const inside = f.filter(el => !life(el).out); if (inside.length > 1) { const stay = f.includes(rooms[0]) ? f.find(el => el.dataset.scene === first) || f.find(el => PERCH[el.dataset.scene]) || inside[0] : pick(inside); inside.forEach(el => el !== stay && vacate(el)); } else if (!inside.length) arrive(pick(f)); });
+  };
+  const visit = (to, from = floors().find(f => f.includes(to))?.find(el => !life(el).out && el !== to)) => {   // he leaves one room, and turns up in another
+    const a = from && life(from), b = life(to); if (!b.out || b.busy || a?.busy) return false; if (a) { a.busy = 1; a.hop = performance.now(); setTimeout(() => { vacate(from); a.busy = 0; }, 300); } b.busy = 1; setTimeout(() => { b.busy = 0; arrive(to); fx("run"); }, a ? 750 : 100); return true;
+  };
+  let wander = performance.now() + 9000; const roam = now => {
+    if (now < wander) return; wander = now + 7000 + Math.random() * 6000; if (calm.matches || game || night() || heist || swarm || P?.smell || !rooms[0]?.offsetParent) return;
+    const f = pick(floors().filter(f => f.length > 1 && life(f[0]).see && !f.some(el => life(el).busy || now < life(el).chew || now < life(el).awake || now < life(el).pet))); if (f) visit(pick(f.filter(el => life(el).out)));
+  };
   const mood = Squirrel(pen(document.createElement("canvas").getContext("2d"))).mood;
   const centre = el => { const r = el.getBoundingClientRect(), y = el.dataset.scene ? r.bottom - r.width * .42 : r.top + r.height * .5; return [r.left + r.width / 2, y, r]; };
   const gape = t => t < 700 ? Math.sin(t / 700 * Math.PI / 2) : t < 2100 ? 1 : t < 2700 ? 1 - (t - 2100) / 600 : 0;   // a yawn, then a rest
@@ -35,17 +58,17 @@ function Play({ nut, heart }) {
     s.look = s.look.map((v, i) => v + (g[i] - v) * .35);
     const eating = now < s.chew, asleep = (m.shut || night()) && now > s.awake;
     return { t: k ? t : undefined, clock: vietnam(), look: s.look, shut: now < s.pet || (asleep && !eating) || (k && t % 4100 < 150), breath: k * Math.sin(t / (asleep ? 900 : 520)), sway: k * Math.sin(t / (now < s.pet || now < s.awake ? 130 : 620)), hop: k * Math.max(0, Math.sin(Math.min(1, (now - s.hop) / 420) * Math.PI)) * (now - s.hop < 420 ? 1 : 0),
-      tongue: now < s.tongue ? 1 : asleep || eating ? 0 : m.tongue ? .55 + .45 * Math.sin(t / 380) : 0, puff: eating ? .5 + s.fed * .17 + k * .3 * Math.sin(now / 70) : Math.min(1, s.fed * .34), yawn: eating || asleep ? 0 : k ? gape(t % 6200) : 1, cover: s.cover, night: night(), hide: s.hide, gone: s.gone, nest: s.nest, rustle: k * (now < s.rustle ? Math.sin(now / 45) : 0) };
+      tongue: now < s.tongue ? 1 : asleep || eating ? 0 : m.tongue ? .55 + .45 * Math.sin(t / 380) : 0, puff: eating ? .5 + s.fed * .17 + k * .3 * Math.sin(now / 70) : Math.min(1, s.fed * .34), yawn: eating || asleep ? 0 : k ? gape(t % 6200) : 1, cover: s.cover, night: night(), hide: s.hide, gone: s.gone || s.out, nest: s.nest, rustle: k * (now < s.rustle ? Math.sin(now / 45) : 0) };
   };
   const drop = (el, s) => { if (s.busy) return; s.busy = 1; const t0 = performance.now(), T = calm.matches ? 1 : 520; const f = now => { const u = (now - t0) / T; s.cover = u < 1 ? u : u < 1.6 ? 1 : 2.6 - u; if (u >= 1.2 && s.busy === 1) { s.busy = 2; s.fed = 0; const used = rooms.map(r => r.dataset.scene); put(el, pick(deck.filter(d => !used.includes(d)))); } if (u < 2.6) requestAnimationFrame(f); else { s.cover = 0; s.busy = 0; s.hop = performance.now(); } }; requestAnimationFrame(f); };   // a cloth comes down, and he is somewhere else
   const YUM = { nut: ["for later!", "to the stash!"], corn: ["CORN!!", "corn corn corn"], cucumber: ["crunch crunch", "so fresh!"], watermelon: ["slurp!", "drippy!"], rambutan: ["hairy. yum.", "peel it for me?"], mango: ["mmmango!", "sticky paws"], potato: ["nom nom nom", "sweet!"], cake: ["so fluffy!", "cake!!"], rice: ["one grain at a time", "nom nom"], bottle: ["sluuurp!", "SUGAR!!", "more! more!"] };
   // the one thing he will not have: a hand near him while he eats
-  const GRR = ["grrr! mine!", "CHK CHK CHK!", "not while I'm eating!", "get your own!"], MEAL = ["dinner", "kernels", "cucumber", "nut"], sleeping = (el, now) => (mood[el.dataset.scene]?.shut || night()) && now > life(el).awake, eats = (el, now) => now < life(el).chew || (MEAL.includes(el.dataset.scene) && !sleeping(el, now)), NO = { leap: ["again!", "one more time!", "catch me!", "ready?"], chewer: ["it was like that!", "crunchy.", "tastes pink", "I'm helping you type", "one more bite"], thief: ["what shrimp?", "it was like that!", "finders keepers"], soda: ["just one sip!", "sluuurp!", "it's medicine"], crickets: ["got one!", "crunch!", "I'm helping!"] };
+  const GRR = ["grrr! mine!", "CHK CHK CHK!", "not while I'm eating!", "get your own!"], MEAL = ["dinner", "kernels", "cucumber", "nut"], sleeping = (el, now) => (mood[el.dataset.scene]?.shut || night()) && now > life(el).awake, eats = (el, now) => now < life(el).chew || (MEAL.includes(el.dataset.scene) && !sleeping(el, now)), NO = { welcome: ["you're home!", "what's in the bag?", "did you bring corn?", "finally!"], leap: ["again!", "one more time!", "catch me!", "ready?"], chewer: ["it was like that!", "crunchy.", "tastes pink", "I'm helping you type", "one more bite"], thief: ["what shrimp?", "it was like that!", "finders keepers"], soda: ["just one sip!", "sluuurp!", "it's medicine"], crickets: ["got one!", "crunch!", "I'm helping!"] };
   const feed = (el, food = "nut") => {
     const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (s.busy || game) return; s.fed++; s.chew = now + 2400; s.awake = now + 4000; burst(x, y + 10, "crumb", 9); fx("munch");
     if (food === "bottle") rush(); if (s.fed < 3) say(x, y - r.width * .26, pick(YUM[food])); else { say(x, y - r.width * .26, pick(["so full!", "no room left!", "best day ever"])); setTimeout(() => { burst(x, y, "heart", 7); if (el.dataset.scene) drop(el, s); else s.fed = 0; }, 1500); }
   };
-  const poke = el => { if (life(el).gone) return;
+  const poke = el => { if (life(el).gone) return; if (!game && life(el).out) { visit(el); return; }
     if (game && el.dataset.scene) return peek(el);
     const s = life(el), now = performance.now(), [x, y, r] = centre(el), asleep = (mood[el.dataset.scene]?.shut || night()) && now > s.awake; s.hop = now;
     if (asleep) { s.hop = 0; s.taps = s.taps && now - s.tapped < 2500 ? s.taps + 1 : 1; s.tapped = now; if (s.taps < 4) fx("snore"), say(x, y - r.width * .26, pick(["z z z", "mmm...", "zzz... corn... zzz"])); else { s.taps = 0; s.hop = now; s.awake = now + 3500; say(x, y - r.width * .26, pick(["hm? morning?", "five more minutes", "*yaaawn*"])); } return; }   // he sleeps deeply: it takes four taps
@@ -60,7 +83,7 @@ function Play({ nut, heart }) {
   const cloth = (s, to, ms, f) => { const a = s.cover, t0 = performance.now(), go = now => { const u = Math.min(1, (now - t0) / (calm.matches ? 1 : ms)); s.cover = a + (to - a) * u; u < 1 ? requestAnimationFrame(go) : f?.(); }; requestAnimationFrame(go); };
   const label = t => call.querySelector("span").textContent = t, tell = t => heard.textContent = t;
   function hide() {
-    game = { el: pick(rooms), n: 0, over: false }; const kinds = Object.keys(FOUND);
+    game = { el: pick(rooms), n: 0, over: false }; floors().find(f => f.includes(game.el)).forEach(el => life(el).out = el !== game.el); const kinds = Object.keys(FOUND);
     rooms.forEach((el, i) => { const s = life(el); s.busy = 1; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Lift the cloth in room " + (i + 1)); setTimeout(() => cloth(s, 1, 420, () => { s.hide = el === game?.el ? null : kinds[(i * 3 + Math.floor(Math.random() * 2)) % 5]; }), i * 45); });
     label("where is he?"); const hint = document.querySelector(".hint"); if (hint) { hint.classList.add("on"); clearTimeout(hint.t); hint.t = setTimeout(() => hint.classList.remove("on"), 5000); } tell((hint ? hint.textContent + " " : "") + "Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); say(r.left + r.width / 2, r.top, "Miumiu!");
   }
@@ -72,16 +95,16 @@ function Play({ nut, heart }) {
     const s = life(el), [x, y, r] = centre(el); if (game.over || s.cover < 1 || s.open) return; s.open = true; game.n++; cloth(s, 0, 260);
     if (el !== game.el) { say(x, y - r.width * .26, FOUND[s.hide]); tell(FOUND[s.hide]); return; }
     game.over = true; const n = game.n; s.awake = performance.now() + 6000; s.hop = performance.now() + 200; setTimeout(() => { burst(x, y, "heart", 14); say(x, y - r.width * .26, n === 1 ? "first try!!" : pick(["you found me!", "again! again!"])); }, 260); tell("You found Amiu after " + n + (n === 1 ? " try." : " tries.")); label(n === 1 ? "first try!" : `found in ${n}!`);
-    setTimeout(() => { rooms.forEach((o, i) => { const q = life(o), done = () => { q.hide = null; q.open = false; cloth(q, 0, 380, () => { q.busy = 0; }); }; setTimeout(() => o === el ? (q.open = false, q.busy = 0) : q.cover < 1 ? cloth(q, 1, 300, done) : done(), i * 50); o.removeAttribute("tabindex"); o.setAttribute("role", "img"); put(o, o.dataset.scene); }); game = null; setTimeout(() => label("Miumiu!"), 1500); }, 2200);
+    setTimeout(() => { rooms.forEach((o, i) => { const q = life(o), done = () => { q.hide = null; q.open = false; cloth(q, 0, 380, () => { q.busy = 0; }); }; setTimeout(() => o === el ? (q.open = false, q.busy = 0) : q.cover < 1 ? cloth(q, 1, 300, done) : done(), i * 50); o.removeAttribute("tabindex"); o.setAttribute("role", "img"); }); game = null; rooms.forEach(tag); setTimeout(() => label("Miumiu!"), 1500); }, 2200);
   }
   if (call) { call.addEventListener("click", () => swarm ? (endSwarm(), hide()) : heist ? heist.then = hide : !game ? rooms.some(el => life(el).busy) || hide() : game.over || clue()); rooms.forEach(el => el.addEventListener("keydown", e => { if (game && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); peek(el); } })); }
 
-  const alive = [...rooms, ...document.querySelectorAll("canvas[data-draw=ridge], canvas[data-draw=jar]")];
+  const alive = [...rooms, ...document.querySelectorAll("canvas[data-draw=jar]")];
   const eyes = new IntersectionObserver(es => es.forEach(e => life(e.target).see = e.isIntersecting));
   alive.forEach(el => {
     eyes.observe(el); const s = life(el); let px, py;
     el.addEventListener("click", () => poke(el));
-    el.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; const t = performance.now(); if (eats(el, t)) { bite(el, x, y - r.width * .26, pick(GRR)); return; } if (s.pets % 4 === 0 && !sleeping(el, t)) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
+    el.addEventListener("pointermove", e => { if (e.pointerType === "touch" || s.out) return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; const t = performance.now(); if (eats(el, t)) { bite(el, x, y - r.width * .26, pick(GRR)); return; } if (s.pets % 4 === 0 && !sleeping(el, t)) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
     el.addEventListener("pointerleave", () => { px = py = undefined; s.petted = 0; });
   });
 
@@ -89,20 +112,15 @@ function Play({ nut, heart }) {
   const bowl = document.querySelector(".treat");
   if (bowl) {
     let c, sx, sy, far, food; const S = 58, menu = ["nut", ...Object.keys(SNACKS), "bottle"], next = () => food = pick(menu.filter(f => f !== food)), at = (x, y) => c.style.transform = `translate(${x - S / 2}px,${y - S / 2}px)`;
-    const target = (x, y) => { const seen = alive.filter(el => life(el).see).map(el => [el, ...centre(el)]).filter(([, , cy]) => cy > 0 && cy < innerHeight); if (!seen.length) return; if (x === undefined) return pick(seen)[0]; return seen.sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0][0]; };
+    const target = (x, y) => { const seen = alive.filter(el => life(el).see && !life(el).out).map(el => [el, ...centre(el)]).filter(([, , cy]) => cy > 0 && cy < innerHeight); if (!seen.length) return; if (x === undefined) return pick(seen)[0]; return seen.sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0][0]; };
     const fly = (n, x, y, el, f) => { if (!el || game) return n.remove(); const [X, Y] = centre(el), q = (a, b, r) => `translate(${a - S / 2}px,${b - S / 2}px) rotate(${r}deg)`; n.animate([{ transform: q(x, y, 0) }, { transform: q((x + X) / 2, Math.min(y, Y) - 90, 220) }, { transform: q(X, Y + 12, 420) + " scale(.6)" }], { duration: calm.matches ? 1 : 520, easing: "ease-in-out" }).onfinish = () => { n.remove(); feed(el, f); }; };
-    bowl.addEventListener("pointerdown", e => { bowl.setPointerCapture(e.pointerId); c = sprite(next(), S); [sx, sy, far] = [e.clientX, e.clientY, 0]; at(sx, sy); });
-    bowl.addEventListener("pointermove", e => { if (!c) return; far = Math.max(far, Math.hypot(e.clientX - sx, e.clientY - sy)); at(e.clientX, e.clientY); const el = target(e.clientX, e.clientY); if (el) life(el).tongue = life(el).awake = performance.now() + 300; });
-    const end = e => { if (!c) return; const n = c; c = null; e.type === "pointercancel" ? n.remove() : fly(n, e.clientX, e.clientY, far > 10 ? target(e.clientX, e.clientY) : target(), food); };
+    bowl.addEventListener("pointerdown", e => { bowl.setPointerCapture(e.pointerId); offering = true; c = sprite(next(), S); [sx, sy, far] = [e.clientX, e.clientY, 0]; at(sx, sy); });
+    bowl.addEventListener("pointermove", e => { if (!c) return; far = Math.max(far, Math.hypot(e.clientX - sx, e.clientY - sy)); at(e.clientX, e.clientY); const el = target(e.clientX, e.clientY); if (el) life(el).tongue = life(el).awake = performance.now() + 300; if (P?.smell?.c === c) P.smell.at = [e.clientX, e.clientY]; else if (far > 10 && performance.now() > (P?.full || 0)) smell(c, food, e.clientX, e.clientY, () => c = null); });
+    const toss = (n, x, y) => { const X = Math.max(70, Math.min(innerWidth - 70, innerWidth / 2 + (x - innerWidth / 2) * .45)), Y = Math.max(120, y - 130); if (!smell(n, food, X, Y)) return false; const q = (a, b) => `translate(${a - S / 2}px,${b - S / 2}px)`; n.style.transform = q(X, Y); n.animate([{ transform: q(x, y) }, { transform: q((x + X) / 2, Math.min(y, Y) - 50) }, { transform: q(X, Y) }], { duration: 380, easing: "ease-out" }); return true; };   // it lands in the open, and he smells it
+    const end = e => { offering = false; if (!c) return; const n = c; c = null; if (P?.smell?.c === n) return; if (far <= 10 && e.type !== "pointercancel" && toss(n, e.clientX, e.clientY)) return; e.type === "pointercancel" ? n.remove() : fly(n, e.clientX, e.clientY, far > 10 ? target(e.clientX, e.clientY) : target(), food); };
     bowl.addEventListener("pointerup", end); bowl.addEventListener("pointercancel", end);
-    bowl.addEventListener("click", e => { if (e.detail) return; const r = bowl.getBoundingClientRect(); fly(sprite(next(), S), r.left + r.width / 2, r.top, target(), food); });   // from the keyboard
+    bowl.addEventListener("click", e => { if (e.detail) return; const r = bowl.getBoundingClientRect(); const n = sprite(next(), S), x = r.left + r.width / 2; if (!toss(n, x, r.top)) fly(n, x, r.top, target(), food); });   // from the keyboard
   }
-
-  // ----- the tower far away: one quiet line, and a heart that goes down with him -----
-  all(".tower", b => b.addEventListener("click", () => {
-    const r = b.getBoundingClientRect(), x = r.left + r.width * .5, y = r.top + r.height * .24, c = calm.matches ? null : sprite("heart", Math.max(20, r.width * .26)), s = c?.offsetWidth / 2; say(x, r.top + r.height + 30, b.dataset.say); const t = document.querySelector(".say"); t.getAnimations().forEach(a => { a.onfinish = null; a.cancel(); }); t.classList.add("soft"); t.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - t.offsetWidth - 8, x - t.offsetWidth / 2)) + "px"; t.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 5200 }).onfinish = () => t.remove();
-    if (c) c.animate([{ transform: `translate(${x - s}px,${y}px)`, opacity: 0 }, { transform: `translate(${x - s}px,${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${x - s}px,${y + r.height * .09}px)`, opacity: 1, offset: .75 }, { transform: `translate(${x - s}px,${y + r.height * .09}px)`, opacity: 0 }], { duration: 3600, easing: "ease-in-out" }).onfinish = () => c.remove();
-  }));
 
   // ----- day and night -----
   all(".sky", b => b.addEventListener("click", () => { const n = root.classList.toggle("night"); all(".sky", e => { e.setAttribute("aria-pressed", n); e.querySelectorAll("canvas").forEach(c => c.animate([{ transform: "scale(.5) rotate(-120deg)" }, { transform: "none" }], { duration: calm.matches ? 1 : 600, easing: "cubic-bezier(.3,1.5,.5,1)" })); }); lives.forEach(s => s.awake = 0); }));
@@ -138,7 +156,7 @@ function Play({ nut, heart }) {
   const P = document.querySelector(".hero") && { el: document.createElement("canvas"), on: null, u: .5, x: 0, y: 0, mode: "sit", next: 0, t0: 0, dir: 1, step: 0, drawn: 0, left: [], hop: 0 };
   if (P) {
     P.S = innerWidth < 760 ? 23 : 33; P.w = P.S * 5.4; P.h = P.S * 3.6; const d = P.d = Math.min(2, devicePixelRatio || 1); P.el.className = "amiu"; P.el.width = P.w * d; P.el.height = P.h * d; P.el.style.width = P.w + "px"; P.el.style.height = P.h + "px"; P.el.setAttribute("aria-hidden", "true"); P.lane = document.createElement("div"); P.lane.className = "lane"; P.lane.append(P.el); main.append(P.lane);
-    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (P.flee) return; if (Math.random() < .25 && !swarm && !heist && !calm.matches) return bolt(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
+    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (P.flee || P.smell) return; if (Math.random() < .25 && !swarm && !heist && !calm.matches) return bolt(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
   }
   const LEDGE = ".hero .word, .hero .cta, .hang, .room, .step, .week, .inside .more .cta";
   const ledges = () => [...document.querySelectorAll(LEDGE)].filter(e => { if (!e.offsetParent || (e.matches(".word") && e.offsetTop > document.querySelector(".word").offsetTop + 9)) return; const r = e.getBoundingClientRect(); return r.top > P.h * .75 && r.top < innerHeight - 40; });
@@ -152,11 +170,12 @@ function Play({ nut, heart }) {
   let heist = null, robAt = Infinity; const tp = document.querySelector(".tp");
   const restage = (el, scene, set, then) => { const s = life(el); s.busy = 1; cloth(s, 1, 380, () => { s.fed = 0; Object.assign(s, set); put(el, scene); setTimeout(() => cloth(s, 0, 340, then), calm.matches ? 0 : 120); }); };
   function rob(asked) {
-    if (!P || heist || swarm || game || !root.classList.contains("open")) return false;
+    if (!P || heist || swarm || game || P.smell || !root.classList.contains("open")) return false;
     const rows = []; rooms.forEach(el => { const r = el.getBoundingClientRect(), q = rows.find(q => Math.abs(q[0].r.top - r.top) < 8); q ? q.push({ el, r }) : rows.push([{ el, r }]); });
     const seen = rows.map((q, i) => i).filter(i => rows[i][0].r.bottom > rows[i][0].r.width * .72 + 30 && rows[i][0].r.bottom < innerHeight + 10); if (seen.length < 2 && !asked) return false;
     const mid = rows.findIndex(q => q[0].r.bottom > innerHeight / 2), low = seen.length > 1 ? seen.at(-1) : Math.max(1, mid < 0 ? rows.length - 1 : mid), high = seen.length > 1 ? Math.max(seen[0], low - 2) : low - 1, side = Math.random() < .5 ? 0 : 1, A = rows[low].at(side ? -1 : 0).el, D = pick(rows[high]).el;
     if (rooms.some(el => life(el).busy)) return false;
+    for (const el of [A, D]) floors().find(f => f.includes(el))?.forEach(o => { if (o === el) life(o).out = false; else if (!life(o).out) vacate(o); });
     const nests = ["shelfnest", "hangnest"], free = nests.filter(n => !rooms.some(r => r !== D && r.dataset.scene === n)), scene = pick(free.length ? free : nests), where = scene === "shelfnest" ? "on top of the bookshelf" : "in his hanging bed above the curtains", done = () => { if (asked) tell("Amiu stole the toilet paper and built a nest " + where + "."); };
     if (calm.matches) { restage(D, scene, {}, () => { life(D).busy = 0; done(); }); return true; }
     const H = heist = { A, D, scene, done, stage: 2, i: -1, fixed: [], then: null }; P.el.style.visibility = "hidden"; const ready = () => { if (heist !== H) return; if (--H.stage) return; H.then ? endRob() : plan(H, rows, low, high, side); };
@@ -202,7 +221,7 @@ function Play({ nut, heart }) {
   // ----- the crickets get out: tap them, before or after he does -----
   let swarm = null; const crate = document.querySelector(".crate");
   function escape() {
-    if (!P || swarm || heist || game) return; const r = crate.getBoundingClientRect(), n = innerWidth < 760 ? 9 : 14, now = performance.now(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 3;
+    if (!P || swarm || heist || game || P.smell) return; const r = crate.getBoundingClientRect(), n = innerWidth < 760 ? 9 : 14, now = performance.now(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 3;
     crate.disabled = true; crate.style.opacity = .35; swarm = { n, you: 0, him: 0, end: 0, wait: now + (calm.matches ? 900 : 2200), all: [] }; P.mode = "sit"; P.on = null; P.x = x0 + scrollX; P.y = -90 + scrollY; P.el.style.visibility = "hidden";
     for (let i = 0; i < n; i++) { const c = sprite("cricket", 46, i * 20), q = { c, x: x0, y: y0, a: [x0, y0], b: spot(i / n), t0: now + i * 60, T: 520 + Math.random() * 300, dir: 1 }; q.dir = q.b[0] > x0 ? 1 : -1; c.className = "cricket"; c.addEventListener("pointerdown", () => { if (!swarm || q.gone) return; swarm.you++; catch_(q, pick(["gotcha!", "back in the box!", "caught one!"])); }); swarm.all.push(q); }
     say(x0, y0, "oh no."); tell(n + " crickets got out. Tap them to catch them, or let Amiu eat them."); root.classList.add("crickets");
@@ -223,13 +242,13 @@ function Play({ nut, heart }) {
   }
   if (crate) crate.addEventListener("click", escape);
   // ----- he startles easily: a sudden swish close to him, or the whole house rushing past, and he is gone -----
-  let scared = 0;
+  let scared = 0, offering = false;   // nobody runs away from a hand with food in it
   function danger(x, y) {
-    const now = performance.now(); if (calm.matches || game || heist || swarm || now < scared || !here()) return;
+    const now = performance.now(); if (calm.matches || offering || game || heist || swarm || P?.smell || now < scared || !here()) return;
     const r = P && P.on && !P.flee && !P.el.style.visibility && !night() && now - Math.max(pt.t, P.seen || 0) < 25000 && P.el.getBoundingClientRect();
     if (r && r.bottom > 0 && r.top < innerHeight && (x === undefined || Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 170)) { scared = now + 12000; return bolt(x); }
     if (x === undefined) return;
-    const el = rooms.find(el => { const [a, b, q] = centre(el); return life(el).see && Math.hypot(a - x, b - y) < q.width * .3; }); if (!el) return; const s = life(el); if (s.busy || s.cover || sleeping(el, now) || now < s.awake) return;
+    const el = rooms.find(el => { const [a, b, q] = centre(el); return life(el).see && !life(el).out && Math.hypot(a - x, b - y) < q.width * .3; }); if (!el) return; const s = life(el); if (s.busy || s.cover || sleeping(el, now) || now < s.awake) return;
     scared = now + 12000; s.busy = 1; s.hop = now; fx("run"); const [a, b, q] = centre(el); say(a, b - q.width * .26, pick(["!!!", "eek!", "danger!"]));
     setTimeout(() => { if (!game) cloth(s, 1, 130, () => setTimeout(() => { if (!game) cloth(s, 0, 900, () => { s.busy = 0; const [a, b, q] = centre(el); if (s.see) say(a, b - q.width * .26, pick(["...is it gone?", "phew.", "I wasn't scared."])); }); }, 1900)); }, 260);
   }
@@ -242,8 +261,40 @@ function Play({ nut, heart }) {
     P.x = F.a[0] + (F.b - F.a[0]) * u; P.y = F.a[1] - (u ? 0 : Math.sin(Math.max(0, 1 - (F.t0 - now) / 160) * Math.PI) * 26); P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8).toFixed(1)}px)`;
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), k = P.S; Squirrel(p, {}).run(([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k], 20, Math.abs(P.x - F.a[0]) / (k * 2.4));
   }
+  // ----- he smells food from the top of the curtains, and nothing in the house is faster -----
+  const spotOf = el => { const r = el.getBoundingClientRect(), [x, y] = PERCH[el.dataset.scene], k = r.width / 500; return [r.left + x * k, r.bottom - Math.max(12, r.width * .045) - (360 - y) * k]; };
+  function smell(c, food, x, y, got) {
+    if (!P || calm.matches || game || heist || swarm || P.flee || P.smell) return false; const now = performance.now();
+    const near = rooms.filter(el => PERCH[el.dataset.scene] && !life(el).out && !life(el).busy && !life(el).cover).map(el => [el, ...spotOf(el)]).filter(([, , b]) => b > 40 && b < innerHeight - 20).sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0], r = !near && P.on && !P.el.style.visibility && P.el.getBoundingClientRect(); if (!near && !(r && r.bottom > 0 && r.top < innerHeight)) return false;
+    const el = near?.[0]; if (el) { const s = life(el); s.busy = 1; s.hop = now; s.awake = now + 6000; say(near[1], near[2] - 40, pick(["*sniff sniff*", "I smell " + ({ nut: "a chestnut", potato: "sweet potato", bottle: "SUGAR", cake: "cake", rice: "rice" }[food] || food) + "!", "FOOD?!"])); P.el.style.visibility = "hidden"; }
+    P.smell = { c, food, got, el, at: [x, y], stage: "sniff", t0: now, v: 0, home: P.home }; return true;
+  }
+  // somebody who has been here before comes back: he runs out to find you
+  function greet() { if (!P || calm.matches || game || heist || swarm || P.flee || P.smell || document.hidden) return; const left = Math.random() < .5; P.el.style.visibility = "hidden"; P.x = scrollX + (left ? -P.w : innerWidth + P.w); P.y = scrollY + innerHeight - 110; P.smell = { greet: true, at: [innerWidth / 2, innerHeight - 110], stage: "go", t0: performance.now(), v: 0, home: P.home }; fx("run"); }
+  function chase(now, dt) {
+    const C = P.smell, s = C.el && life(C.el), finish = () => { P.smell = null; P.full = now + 9000; P.on = null; P.mode = "sit"; if (s) { s.gone = false; s.busy = 0; s.hop = now; P.el.style.visibility = "hidden"; P.next = now + 1500; } else { P.here = true; P.next = 0; } };
+    if (game || swarm || heist || C.home !== root.classList.contains("open") || (C.el && !C.el.isConnected)) { C.c?.remove(); if (C.c) C.got?.(); finish(); return; }
+    if (C.stage === "sniff") { if (now - C.t0 < 420) return; if (C.el) { const [x, y] = spotOf(C.el); P.x = x + scrollX; P.y = y + scrollY; s.gone = true; } C.stage = "go"; fx("run"); }
+    let pose = "run"; if (C.stage === "eat") { pose = "sit"; if (now - C.t0 > (C.greet ? 2600 : 1150)) { if (!C.el) return finish(); C.stage = "back"; C.v = 0; } }
+    if (C.stage !== "eat") {
+      const [tx, ty] = C.stage === "back" ? spotOf(C.el) : [C.at[0], C.at[1] + P.S * .8], dx = tx + scrollX - P.x, dy = ty + scrollY - P.y, l = Math.hypot(dx, dy), top = C.stage === "back" ? 1 : 1.7; C.v = Math.min(top, C.v + dt * .006); const go = Math.min(l, C.v * dt); if (Math.abs(dx) > 6) P.dir = dx > 0 ? 1 : -1; if (l > .5) { P.x += dx / l * go; P.y += dy / l * go; } C.run = (C.run || 0) + go; C.slope = l > 20 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx)))) : 0;
+      if (l < P.S * .5) {
+        if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; feed(el, food); return; }
+        C.stage = "eat"; C.t0 = now; const x = P.x - scrollX, y = P.y - scrollY; if (C.greet) { burst(x, y - 30, "heart", 9); fx("squeak"); say(x, y - P.S * 2.6, pick(["you're home!", "you're back!", "there you are!"])); } else { C.c.remove(); C.c = null; C.got?.(); burst(x, y - P.S, "crumb", 10); fx("munch"); say(x, y - P.S * 2.6, pick(["got it!", "MINE!", "too fast for you!", ...YUM[C.food]])); }
+      }
+    }
+    const hop = pose === "run" ? Math.abs(Math.sin(C.run / 62)) * 13 : C.greet ? Math.abs(Math.sin((now - C.t0) / 170)) * 16 * Math.max(0, 1 - (now - C.t0) / 1500) : 0;
+    P.el.style.visibility = ""; P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8 - hop).toFixed(1)}px)`;
+    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { puff: pose === "sit" && !C.greet ? .6 + .35 * Math.sin(now / 60) : C.stage === "back" ? .8 : 0, sway: Math.sin(now / 110) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k];
+    pose === "run" ? him.run(him.at(m, 0, -.35, 1, C.slope * .7), 20, C.run / (k * 2.4)) : him.facing(him.at(m, -.3, 0, 1.15), 20, { tongue: C.greet ? .6 : 0 });
+  }
+  const seenAt = { get: () => { try { return +localStorage.getItem("amiu-seen") || 0; } catch { return 0; } }, set: () => { try { localStorage.setItem("amiu-seen", Date.now()); } catch {} } }, AWAY = 30 * 60000;   // half an hour away counts as coming home
+  const back = () => { const t = seenAt.get(), away = t && Date.now() - t > AWAY; if (away && !P) return; seenAt.set(); if (away) setTimeout(greet, 1500); };
+  back(); on(document, "visibilitychange", () => document.hidden ? seenAt.set() : back());
+
   function parkour(now, dt) {
     if (P.flee && (swarm || heist || game || P.home !== root.classList.contains("open"))) { P.flee = null; P.on = null; }
+    if (P.smell) return chase(now, dt);
     if (P.flee) return dash(now);
     if (swarm) return hunt(now);
     if (heist) return carry(now);
@@ -259,7 +310,7 @@ function Play({ nut, heart }) {
       const all = ledges(), wide = !away && !P.leap && r.width > P.S * 7 && Math.random() < .5; P.next = now + (wild ? 260 : 2600 + Math.random() * 3600);
       if (wide && !calm.matches) { P.mode = "run"; P.to = P.u < .5 ? .6 + Math.random() * .28 : .12 + Math.random() * .28; P.dir = P.to > P.u ? 1 : -1; }
       else if (all.length) {
-        P.leap = false; const far = all.filter(e => e !== P.on), e = P.sniff ? all.map(e => { const r = e.getBoundingClientRect(); return [Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), r.top - pt.y), e]; }).sort((a, b) => a[0] - b[0])[0][1] : pick(far.length ? far : all), W = e.getBoundingClientRect().width, u = P.sniff && W > P.S * 6 ? Math.max(.12, Math.min(.88, (pt.x - e.getBoundingClientRect().left) / W)) : W > P.S * 6 ? .15 + Math.random() * .7 : .5; let a = P.on && !away ? [P.x, P.y] : null; const b = on_(e, u); if (!a) a = [b[0] < innerWidth / 2 ? -P.w : innerWidth + P.w, b[1] - 60];
+        P.leap = false; const far = all.filter(e => e !== P.on), e = P.sniff ? all.map(e => { const r = e.getBoundingClientRect(); return [Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), r.top - pt.y), e]; }).sort((a, b) => a[0] - b[0])[0][1] : pick(far.length ? far : all), W = e.getBoundingClientRect().width, u = P.sniff && W > P.S * 6 ? Math.max(.12, Math.min(.88, (pt.x - e.getBoundingClientRect().left) / W)) : W > P.S * 6 ? .15 + Math.random() * .7 : .5; let a = P.on && !away ? [P.x, P.y] : null; const b = on_(e, u); if (!a && P.here) a = [P.x, P.y]; P.here = false; if (!a) a = [b[0] < innerWidth / 2 ? -P.w : innerWidth + P.w, b[1] - 60];
         P.on = e; P.u = u; if (calm.matches) { [P.x, P.y] = b; } else { P.mode = "jump"; P.a = a; P.t0 = now; P.T = 480 + Math.min(600, Math.hypot(b[0] - a[0], b[1] - a[1]) * .75); if (wild) P.T *= .55; P.up = 50 + Math.abs(b[0] - a[0]) * .16 + Math.max(0, a[1] - b[1]) * .12; P.dir = b[0] >= a[0] ? 1 : -1; }
       }
     }
@@ -286,6 +337,7 @@ function Play({ nut, heart }) {
     const t0 = performance.now(), b = calm.matches ? 0 : Math.floor(now / 260) % 3 * 101;
     for (let i = 0; i < alive.length && performance.now() - t0 < 4; i++) { const el = alive[turn = (turn + 1) % alive.length], s = life(el); if (!s.see || !el._stage || now - (s.drawn || 0) < (calm.matches ? 120 : 60)) continue; s.drawn = now; el._stage(how(el, s, now), b); }
     if (track && acc2 > 40) { runner(now, acc2); acc2 = 0; }
+    settle(now); roam(now);
     if (P) parkour(now, dt);
     if (calm.matches) return;
     if (hangs.length) { const d = Math.max(-60, Math.min(60, scrollY - sy0)); sy0 = scrollY; for (const h of hangs) { h.v += d * .012 * h.g; if (Math.abs(h.a) + Math.abs(h.v) < .02) { if (h.a) { h.a = h.v = 0; h.el.style.transform = ""; } continue; } h.v += -h.a * .028 * h.g; h.v *= .965; h.a = Math.max(-16, Math.min(16, h.a + h.v)); h.el.style.transform = `rotate(${h.a.toFixed(2)}deg)`; } }
@@ -296,5 +348,5 @@ function Play({ nut, heart }) {
     }
   };
   on(window, "resize", () => bits.forEach(b => b.box = null)); requestAnimationFrame(tick);
-  const play = { burst, feed, poke, rooms, house: null, get game() { return game; } }; return play;
+  const play = { burst, feed, poke, rooms, house: null, note, get game() { return game; } }; return play;
 }

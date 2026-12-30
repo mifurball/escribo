@@ -110,7 +110,6 @@ content:
       - { name: about, label: On the about page, type: string }
       - { name: story, label: At the end of every piece, type: string }
       - { name: game, label: When the Miumiu! game starts, type: string }
-      - { name: fall, label: "When you press the tall building (floors 19 and 18)", type: string }
 
   - name: about
     label: About me

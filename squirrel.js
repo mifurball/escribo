@@ -10,13 +10,13 @@ const Squirrel = (p, L = {}) => {
   // loose hairs, drawn plainly so there can be plenty of them
   const hair = (a, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineCap = "round"; ctx.strokeStyle = color; ctx.lineWidth = w(k); ctx.stroke(); };
   // a patch of fur: fill, outline, then grizzled hairs lying in direction dir(x, y)
-  function fur(m, q, id, { n = 60, dir = () => 0, len = .1, fill = COAT, edge = .8 } = {}) {
+  function fur(m, q, id, { n = 60, dir = () => 0, len = .1, fill = COAT, edge = .8 } = {}) { if (L.gone) return;
     const Q = q.map(m); shape(Q, id, { fill, w: w(edge), amp: o.amp * .4 });
     const xs = q.map(a => a[0]), ys = q.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     clip(Q, () => { for (let i = 0; i < n; i++) { const x = x0 + hash(id + i * 1.31) * (x1 - x0), y = y0 + hash(id + i * 2.17 + .5) * (y1 - y0), a = dir(x, y) + (hash(id + i + .3) - .5) * .7, L = len * (.6 + hash(id + i + .8) * .8); hair(m([x, y]), m([x + Math.cos(a) * L, y + Math.sin(a) * L]), [DARK, BACK, GOLD, DARK, GOLD][i % 5], i % 5 === 2 ? .42 : .36); } });
   }
   // a brush of a tail along a path
-  function tail(m, path, hw, id, n = 150) {
+  function tail(m, path, hw, id, n = 150) { if (L.gone) return;
     if (L.sway) path = path.map(([x, y], i) => { const u = (i / (path.length - 1)) ** 2 * L.sway * hw; return [x + u * .7, y - u * 1.3]; });
     const N = path.length - 1, A = [], R = [], nor = i => { const a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
     const wide = u => hw * (.55 + .45 * Math.sin(Math.min(1, u * 1.25) * Math.PI * .6)) * (u > .86 ? Math.sqrt(Math.max(0, 1 - ((u - .86) / .15) ** 2)) : 1);
@@ -25,16 +25,16 @@ const Squirrel = (p, L = {}) => {
     for (let i = 0; i < n; i++) { const u = hash(id + i * 1.7), j = Math.min(N, Math.round(u * N)), c = path[j], [a, b] = nor(j), s = hash(id + i + .4) * 2 - 1, k = wide(u), e = k * (.5 + hash(id + i + .7) * .45), x = c[0] - b * s * k * .85, y = c[1] + a * s * k * .85, d = s * .9; hair(m([x, y]), m([x + (a * .8 - b * d) * e, y + (b * .8 + a * d) * e]), [DARK, PALE, COAT, DARK, PALE, "#d98f5f"][i % 6], i % 6 === 1 ? .5 : .42); }
   }
   // one long side stripe: dark, pale, dark
-  const stripes = (m, q, k, id) => { const off = d => q.map(([x, y]) => m([x, y + d])); for (const d of [-1, 1]) line(off(d * k), id + d, { stroke: DARK, w: size(m) * k * 1.15, amp: .5 }); line(off(0), id + 3, { stroke: PALE, w: size(m) * k * .75, amp: .4 }); };
-  function eye(m, id, shut, [dx, dy] = [0, 0]) {
+  const stripes = (m, q, k, id) => { if (L.gone) return; const off = d => q.map(([x, y]) => m([x, y + d])); for (const d of [-1, 1]) line(off(d * k), id + d, { stroke: DARK, w: size(m) * k * 1.15, amp: .5 }); line(off(0), id + 3, { stroke: PALE, w: size(m) * k * .75, amp: .4 }); };
+  function eye(m, id, shut, [dx, dy] = [0, 0]) { if (L.gone) return;
     if (shut) { shape(ell(0, 0, .1, .075).map(m), id, { fill: PALE, stroke: null, amp: .2 }); line(bez([-.085, -.01], [-.04, .045, .04, .045, .085, -.01]).map(m), id + 1, { stroke: DARK, w: w(.9), amp: .2 }); return; }
     shape(bez([-.12, .01], [-.09, -.1, .06, -.13, .115, -.02], [.1, .1, -.07, .12, -.12, .01]).map(m), id, { fill: PALE, stroke: null, amp: .2 }); m = at(m, dx, dy);
     shape(bez([-.085, .01], [-.06, -.075, .05, -.09, .083, -.01], [.07, .075, -.05, .085, -.085, .01]).map(m), id + 1, { fill: "#2b1b16", stroke: null, amp: .1 }); shape(ell(.02, -.032, .021).map(m), id + 2, { fill: CREAM, stroke: null, amp: 0 });
   }
-  const whiskers = (m, list, id) => list.forEach((c, i) => line(bez(...c).map(m), id + i, { stroke: DARK, w: w(.3), amp: .2 }));
+  const whiskers = (m, list, id) => !L.gone && list.forEach((c, i) => line(bez(...c).map(m), id + i, { stroke: DARK, w: w(.3), amp: .2 }));
 
   // his face, looking at you: broad flat head, round ears out to the sides, eyes far apart, pale muzzle
-  function face(m, id, k = {}) {
+  function face(m, id, k = {}) { if (L.gone) return;
     const { shut, look, tongue, puff } = { look: [0, 0], tongue: 0, puff: 0, ...L, ...k }, [lx, ly] = look, C = .1 + puff * .15;
     for (const s of [-1, 1]) {
       const f = q => q.map(([x, y]) => m([x * s - lx * .02, y - ly * .02]));
@@ -55,7 +55,7 @@ const Squirrel = (p, L = {}) => {
     for (const s of [-1, 1]) whiskers(M, [[[s * .13, .24], [s * .3, .18, s * .5, .14, s * .74, .02]], [[s * .13, .27], [s * .3, .25, s * .54, .25, s * .78, .18]], [[s * .12, .3], [s * .28, .33, s * .5, .37, s * .7, .38]]], id + 40 + s * 4);
   }
   // his head from the side, nose to the right
-  function profile(m, id, k = {}) {
+  function profile(m, id, k = {}) { if (L.gone) return;
     const { shut, tongue, puff } = { tongue: 0, puff: 0, ...L, ...k }, C = puff * .12;
     shape(bez([-.16, -.3], [-.14, -.42, -.09, -.48, -.03, -.47], [.02, -.42, 0, -.34, -.03, -.27]).map(m), id, { fill: EAR, w: w(.7), amp: .3 });
     fur(m, bez([-.52, -.08], [-.42, -.28, -.2, -.36, .02, -.3], [.22, -.24, .4, -.1, .53, .03], [.58, .08, .56, .15, .5, .17], [.44, .23, .34, .24, .24, .26], [.14, .42 + C, -.2, .5 + C, -.44, .4], [-.6, .26, -.58, .04, -.52, -.08]), id + 1, { n: 100, len: .075, dir: (x, y) => Math.PI + y * 1.4 });
@@ -67,7 +67,7 @@ const Squirrel = (p, L = {}) => {
     whiskers(m, [[[.4, .1], [.48, .02, .56, -.08, .62, -.2]], [[.4, .12], [.52, .12, .64, .08, .76, .02]], [[.38, .14], [.5, .22, .6, .26, .7, .28]]], id + 12);
   }
   // his head from above, nose to the right
-  function crown(m, id, k = {}) {
+  function crown(m, id, k = {}) { if (L.gone) return;
     const { shut, puff } = { puff: 0, ...L, ...k };
     for (const s of [-1, 1]) { shape(bez([-.36, s * .24], [-.42, s * .4, -.32, s * .5, -.2, s * .46], [-.12, s * .4, -.12, s * .3, -.16, s * .24]).map(m), id + s, { fill: EAR, w: w(.8), amp: .4 }); }
     const h = bez([-.5, 0], [-.54, .3, -.34, .42 + puff * .1, -.08, .37 + puff * .1], [.14, .33 + puff * .08, .3, .15, .44, .11], [.53, .1, .56, .05, .56, 0]);
@@ -77,10 +77,10 @@ const Squirrel = (p, L = {}) => {
     for (const s of [-1, 1]) whiskers(m, [[[.38, s * .1], [.4, s * .2, .42, s * .3, .38, s * .42]], [[.42, s * .1], [.48, s * .2, .54, s * .28, .56, s * .38]]], id + 32 + s * 3);
   }
   // a hand with long fingers, pointing down
-  function paw(m, id) { shape(bez([-.08, -.02], [-.09, -.14, .09, -.14, .08, -.02]).map(m), id, { fill: HAND, w: w(.6), amp: .3 }); for (const [i, x] of [-.07, -.024, .024, .07].entries()) shape(ell(x * 1.15, .03 - Math.abs(x) * .3, .024, .06).map(m), id + 1 + i, { fill: "#cdb195", w: w(.5), amp: .2 }); }
+  function paw(m, id) { if (L.gone) return; shape(bez([-.08, -.02], [-.09, -.14, .09, -.14, .08, -.02]).map(m), id, { fill: HAND, w: w(.6), amp: .3 }); for (const [i, x] of [-.07, -.024, .024, .07].entries()) shape(ell(x * 1.15, .03 - Math.abs(x) * .3, .024, .06).map(m), id + 1 + i, { fill: "#cdb195", w: w(.5), amp: .2 }); }
 
   // lying flat with his chin down, seen from the side. Belly on y = 0, about 3.4 long
-  function lying(m, id, k = {}) {
+  function lying(m, id, k = {}) { if (L.gone) return;
     tail(m, bez(...(k.tail || [[-1.0, -.24], [-1.4, -.16, -1.6, .02, -1.95, -.06], [-2.15, -.1, -2.25, -.16, -2.4, -.12]])), .17, id);
     fur(m, bez([-1.2, -.12], [-1.26, -.68, -.88, -.98, -.42, -.94], [-.02, -.9, .26, -.66, .5, -.54], [.68, -.42, .66, -.08, .52, .03], [.2, .1, -.7, .1, -1.02, .05], [-1.14, .03, -1.2, -.02, -1.2, -.12]), id + 10, { n: 150, len: .11, dir: (x, y) => Math.PI - .25 - x * .15 });
     stripes(m, bez([-.82, -.56], [-.5, -.7, -.16, -.6, .18, -.36]), .055, id + 12);
@@ -89,7 +89,7 @@ const Squirrel = (p, L = {}) => {
     profile(at(m, .82, -.24, .82, .05), id + 20, k); paw(at(m, .36, .06, .9), id + 50);
   }
   // stretched out, seen from above, nose to the right. About 3.6 long
-  function flat(m, id, k = {}) {
+  function flat(m, id, k = {}) { if (L.gone) return;
     tail(m, bez([-.95, 0], [-1.3, .02, -1.6, -.08, -2.1, .02]), .24, id, 190);
     for (const s of [-1, 1]) { shape(bez([-.8, s * .42], [-.66, s * .7, -.38, s * .68, -.3, s * .46]).map(m), id + 2 + s, { fill: COAT, w: w(.7) }); shape(bez([.42, s * .2], [.5, s * .4, .6, s * .46, .7, s * .47], [.72, s * .42, .62, s * .36, .58, s * .18]).map(m), id + 5 + s, { fill: COAT, w: w(.7) }); paw(at(m, .73, s * .46, .85, -Math.PI / 2), id + 130 + s * 7); }
     const b = bez([-1.02, 0], [-1.04, .42, -.8, .58, -.5, .55], [-.2, .53, .0, .42, .2, .39], [.44, .38, .62, .32, .74, .24], [.8, .14, .8, .06, .8, 0]);
@@ -99,7 +99,7 @@ const Squirrel = (p, L = {}) => {
     crown(at(m, 1.12, k.turn ? .1 : 0, .8, k.turn || 0), id + 30, k);
   }
   // sitting up and facing you, tail along the shelf. Feet on y = 0, about 1.5 tall
-  function facing(m, id, k = {}) {
+  function facing(m, id, k = {}) { if (L.gone) return;
     tail(m, bez([.3, -.17], [.7, -.3, 1.1, -.12, 1.75, -.22]), .19, id, 170);
     fur(m, bez([.05, -.82], [.5, -.8, .8, -.44, .74, -.14], [.7, .03, .4, .03, .1, .02]), id + 8, { n: 70, dir: () => 1.9 }); stripes(m, bez([.42, -.66], [.58, -.54, .63, -.38, .6, -.2]), .035, id + 10);
     fur(m, bez([-.32, -.88], [-.6, -.68, -.68, -.2, -.44, -.01], [-.1, .04, .12, .04, .42, -.01], [.64, -.2, .56, -.68, .3, -.88]), id + 14, { n: 130, dir: x => 1.57 - x * .6 });
@@ -109,12 +109,12 @@ const Squirrel = (p, L = {}) => {
     face(at(m, -.02, -1.08, .92, -.03), id + 50, k);
   }
   // a loaf: flopped down facing you, round back behind his head. Chin on y = .46
-  function loaf(m, id, k = {}) {
+  function loaf(m, id, k = {}) { if (L.gone) return;
     fur(m, bez([-.7, .44], [-1.0, .1, -.84, -.62, -.2, -.72], [.5, -.8, .98, -.16, .76, .44]), id, { n: 150, dir: x => Math.PI / 2 + x, len: .11 }); stripes(m, bez([.5, -.42], [.68, -.24, .76, -.02, .74, .2]), .045, id + 4); stripes(m, bez([-.5, -.46], [-.66, -.3, -.76, -.1, -.76, .12]), .04, id + 8);
     face(at(m, 0, 0, 1, k.tilt || 0), id + 20, k);
   }
   // running, seen from the side. Feet on y = 0, t is how far through his stride he is
-  function run(m, id, t = 0, k = {}) {
+  function run(m, id, t = 0, k = {}) { if (L.gone) return;
     const c = Math.cos(t * TAU), u = -Math.abs(Math.sin(t * Math.PI)) * .1; m = at(m, 0, u);
     tail(m, bez([-.8, -.42], [-1.1, -.5, -1.4, -.8 - c * .1, -1.7, -.6], [-1.9, -.5, -2.1, -.7 + c * .12, -2.3, -.66]), .19, id, 110);
     const leg = (x, y, a, i) => { shape(bez([x - .12, y], [x - .1 + a * .2, y + .2, x - .06 + a * .5, -.1, x - .04 + a * .62, -.02 - u], [x + .06 + a * .62, .02 - u, x + .1 + a * .6, -.04 - u, x + .1 + a * .5, -.1], [x + .1 + a * .3, y + .2, x + .16, y + .1, x + .14, y]).map(m), i, { fill: HAND, w: w(.7), amp: .3 }); };
@@ -124,7 +124,7 @@ const Squirrel = (p, L = {}) => {
     profile(at(m, .76, -.78, .82, -.04), id + 20, k);
   }
   // hunched over his dinner, seen from the side. Feet on y = 0, about 1.3 tall
-  function eating(m, id, k = {}) {
+  function eating(m, id, k = {}) { if (L.gone) return;
     tail(m, bez([-.62, -.2], [-.94, -.02, -1.26, -.02, -1.26, -.36], [-1.26, -.66, -1.1, -.8, -1.12, -1.1]), .2, id, 200);
     fur(m, bez([-.86, -.22], [-.98, -.82, -.58, -1.14, -.1, -1.08], [.26, -1.02, .44, -.8, .44, -.5], [.44, -.16, .2, .04, -.2, .04], [-.54, .05, -.8, .02, -.86, -.22]), id + 10, { n: 160, len: .11, dir: (x, y) => 2.6 - x * .5 });
     stripes(m, bez([-.68, -.62], [-.5, -.84, -.2, -.82, .06, -.6]), .05, id + 12);
@@ -133,7 +133,7 @@ const Squirrel = (p, L = {}) => {
     fur(m, bez([.12, -.48], [.26, -.56, .42, -.44, .56, -.34], [.62, -.3, .58, -.22, .52, -.24], [.36, -.26, .2, -.26, .12, -.3]), id + 50, { n: 24, dir: () => .5 }); paw(at(m, .6, -.26, .9, -1), id + 52);
   }
   // fast asleep in a ball, tail over everything. About 2 across, centre at 0, 0
-  function curled(m, id, breath = L.breath || 0) {
+  function curled(m, id, breath = L.breath || 0) { if (L.gone) return;
     const b = 1 + breath * .02;
     fur(m, ell(.12, -.02, .88 * b, .76 * b), id, { n: 190, len: .13, dir: (x, y) => Math.atan2(y, x - .1) + 1.7 });
     stripes(m, bez([.1, -.5], [.44, -.54, .72, -.3, .76, .06]), .05, id + 4);
@@ -469,6 +469,27 @@ const Squirrel = (p, L = {}) => {
       else { const wig = !there && t > 900 && t < 1500 ? Math.sin(t / 38) * 5 : 0; facing(S(b, there ? 372 : 104 + wig, there ? y - 28 : 148, 80 - (wig ? 4 : 0)), 100, { look: there ? [-.2, -.5] : [.9, .4], tongue: there ? .7 : 0 }); }
       if (there) { const h = k(2150, 3300); if (h > 0 && h < 1) for (const [i, [x, d]] of [[300, 0], [330, .25], [440, .12]].entries()) { const q = Math.max(0, h - d); if (q > 0) shape(bez([0, 9], [-18, -3, -8, -15, 0, -5], [8, -15, 18, -3, 0, 9]).map(at(b, x, 196 - q * 60, 1.1)), 180 + i, { fill: "#f2a093", w: w(.6) }); } }
     },
+    // somebody comes home: he is at the door before it has opened all the way
+    welcome(b) {
+      const T = 6800, t = (L.t ?? 3600) % T, k = (a, z) => Math.max(0, Math.min(1, (t - a) / (z - a))), open = k(300, 1100) - k(6300, 6800), come = k(900, 1750), glad = t > 1750 && t < 6200;
+      box(b, 306, 66, 176, 312, 1, WOOD); box(b, 324, 84, 140, 294, 2, "#fbe6a4"); if (open > .3) for (const [i, y] of [130, 180, 230].entries()) ln(b, [[340, y], [340 + 60 * open, y - 6]], 3 + i, { w: w(.4), stroke: "#e9c069" });
+      const e = 464 - 140 * (1 - open * .62), d = 26 * open; sh(b, [[464, 84], [e, 84 - d * .4], [e, 378 + d], [464, 378]], 8, "#cf9468"); ln(b, [[464 - (464 - e) * .2, 108], [464 - (464 - e) * .8, 106 - d * .2], [464 - (464 - e) * .8, 216], [464 - (464 - e) * .2, 214], [464 - (464 - e) * .2, 108]], 10, { w: w(.6) }); sh(b, ell(e + 14, 246, 7), 12, "#f4d28c", { w: w(.7) });
+      sh(b, bez([20, 366], [90, 348, 250, 348, 300, 364], [280, 380, 60, 382, 20, 366]), 14, "#a9c98f"); ln(b, bez([52, 366], [110, 356, 220, 356, 268, 366]), 15, { w: w(.5), stroke: "#6d8f55" });
+      const h = open * (1 - k(5600, 6200)); if (h > .02) { const x = 60 * (1 - h) - 40; sh(b, bez([e + 6 + x, 150], [386 + x, 156, 344 + x, 164, 322 + x, 176], [306 + x, 184, 310 + x, 202, 330 + x, 202], [354 + x, 204, 384 + x, 196, e + 6 + x, 192]), 16, SKIN); for (const [i, d] of [[0, 0], [1, 9]]) ln(b, bez([318 + x, 186 + d], [328 + x, 182 + d, 338 + x, 182 + d, 348 + x, 186 + d]), 18 + i, { w: w(.5) }); const j = Math.sin(t / 90) * 3 * (t < 2600 ? 1 : .2); ln(b, ell(318 + x + j * .4, 212, 9), 20, { stroke: "#a9853c", w: w(.8) }); sh(b, [[314 + x + j, 220], [321 + x + j, 220], [321 + x + j, 246], [327 + x + j, 246], [327 + x + j, 252], [314 + x + j, 252]], 21, "#f4d28c", { w: w(.6) }); }
+      if (t < 900) { if (t > 200) ln(b, bez([20, 330], [34, 322, 44, 338, 58, 330]), 24, { w: w(.5) }); } else if (come < 1) run(at(b, -110 + 290 * come, 354, 118), 100, come * 3.4); else { const up = glad ? Math.abs(Math.sin((t - 1750) / 210)) * Math.max(0, 1 - (t - 1750) / 1900) * 22 : 0; facing(S(b, 180, 358 - up, 134), 100, { look: [.75, -.55], tongue: glad ? .6 : 0 }); }
+      for (const [i, [x, z]] of [[96, 0], [262, 260], [150, 520]].entries()) { const q = k(1900 + z, 3500 + z); if (q > 0 && q < 1) shape(bez([0, 9], [-18, -3, -8, -15, 0, -5], [8, -15, 18, -3, 0, 9]).map(at(b, x, 210 - q * 64, 1.4)), 180 + i, { fill: "#f2a093", w: w(.6) }); }
+    },
+    // before work: he is still half asleep, and gets a stroke and a kiss
+    goodbye(b) {
+      const T = 8600, t = (L.t ?? 3300) % T, k = (a, z) => Math.max(0, Math.min(1, (t - a) / (z - a))), hand = Math.sin(k(700, 1500) * Math.PI / 2) * (1 - k(4600, 5400)), stroke = t > 1500 && t < 4600 ? Math.sin((t - 1500) / 330) : 0;
+      sh(b, bez([-10, 250], [80, 226, 420, 226, 510, 250], [512, 300, 512, 340, 512, 376], [340, 376, 160, 376, -10, 376]), 1, "#dfe6f2"); for (const [i, x] of [40, 130, 330, 430].entries()) ln(b, bez([x, 262], [x + 8, 300, x - 8, 336, x + 4, 372]), 2 + i, { w: w(.4), stroke: "#9fb0cf" });
+      sh(b, bez([60, 292], [40, 232, 90, 214, 170, 222], [260, 214, 360, 212, 424, 228], [462, 246, 456, 300, 428, 312], [320, 330, 160, 328, 60, 292]), 10, "#f3cfc4"); ln(b, bez([96, 292], [180, 312, 320, 312, 404, 294]), 11, { w: w(.5), stroke: "#d69a8c" });
+      const awake = t > 2100 && t < 5600; if (awake && !L.night) L.shut = (t > 3300 && t < 4300) || L.t % 4100 < 150; L.look = awake ? [.5, -.6] : L.look; lying(S(b, 236, 284, 158), 30);
+      sh(b, bez([-10, 326], [60, 300, 150, 318, 214, 306], [250, 312, 262, 340, 258, 376], [170, 376, 80, 376, -10, 376]), 90, "#a9bfe0"); for (const y of [336, 356]) ln(b, bez([-6, y], [70, y - 16, 160, y + 2, 250, y - 8]), 91 + y, { w: w(.45), stroke: "#6f8cba" });
+      if (hand > .02) { const X = 190 * (1 - hand) + stroke * 13, Y = -120 * (1 - hand) + Math.abs(stroke) * 4, m = at(b, X, Y); sh(m, bez([512, 26], [460, 60, 420, 88, 384, 112], [352, 120, 322, 134, 306, 156], [300, 170, 316, 176, 330, 166], [352, 176, 392, 172, 412, 154], [446, 134, 486, 106, 520, 84]), 120, SKIN); for (const [i, [x, y]] of [[318, 152], [334, 158], [352, 162]].entries()) ln(m, bez([x, y], [x + 8, y - 12, x + 18, y - 18, x + 30, y - 22]), 124 + i, { w: w(.5) }); sh(m, [[424, 70], [452, 126], [530, 84], [530, -10]], 130, CREAM); sh(m, [[414, 78], [428, 70], [456, 126], [442, 134]], 131, "#7fa9e0", { w: w(.7) }); }
+      if (t > 3300 && t < 7600) { const m = at(b, 342, 254, 1.05, .22); sh(m, bez([-19, 0], [-12, -9, -6, -12, 0, -7], [6, -12, 12, -9, 19, 0], [10, 13, -10, 13, -19, 0]), 140, "#dc624d", { stroke: null }); ln(m, bez([-15, 0], [-6, 3, 6, 3, 15, 0]), 141, { w: w(.6), stroke: "#8f2f22" }); }
+      for (const [i, [x, z]] of [[262, 0], [300, 420], [236, 800]].entries()) { const q = k(3300 + z, 5100 + z); if (q > 0 && q < 1) shape(bez([0, 9], [-18, -3, -8, -15, 0, -5], [8, -15, 18, -3, 0, 9]).map(at(b, x, 150 - q * 60, 1.2)), 180 + i, { fill: "#f2a093", w: w(.6) }); }
+    },
     // nothing in the house is safe from his teeth: a lipstick, an earbud, a key off the keyboard, the bag, the hat
     chewer(b) {
       const t = L.t ?? 700, T = 5200, n = Math.floor(t / T) % 3, u = (t % T) / T, eat = u < .82, gnaw = eat ? Math.sin(t / 62) : 0;
@@ -498,6 +519,6 @@ const Squirrel = (p, L = {}) => {
     }
   };
   // who is asleep, and who has his tongue out, until something happens
-  const mood = { armrest: { shut: 1 }, lap: { shut: 1 }, towel: { shut: 1 }, blanket: { shut: 1 }, cap: { tongue: 1 }, glove: { tongue: 1 }, desk: { shut: 1 } };
+  const mood = { goodbye: { shut: 1 }, armrest: { shut: 1 }, lap: { shut: 1 }, towel: { shut: 1 }, blanket: { shut: 1 }, cap: { tongue: 1 }, glove: { tongue: 1 }, desk: { shut: 1 } };
   return { mood, face, profile, crown, paw, lying, flat, facing, loaf, run, eating, curled, tail, fur, at, clip, knit, scenes };
 };
