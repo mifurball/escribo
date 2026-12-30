@@ -9,14 +9,14 @@
 </head>
 <body{% unless page.home %} class="page"{% endunless %}>
   <nav class="corners">
-    {% if page.home %}<a class="home-only" href="{{ '/writings.html' | relative_url }}">all writings</a><a class="shut" href="#">← close it</a>{% else %}<a href="{{ '/' | relative_url }}#open">← back to the rocket</a>{% endif %}
+    {% if page.home %}<a class="home-only" href="{{ '/writings.html' | relative_url }}">all writings</a><a class="shut" href="#">← close it</a>{% else %}<a href="{{ '/' | relative_url }}#open">← back to the nest</a>{% endif %}
     <a href="{{ '/about.html' | relative_url }}">about</a>
   </nav>
   <main>
 {{ content }}
   </main>
   <script src="{{ '/crayon.js' | relative_url }}"></script>
-  {% if page.home %}<script src="{{ '/rocket.js' | relative_url }}"></script>{% endif %}
+  {% if page.home %}<script src="{{ '/nest.js' | relative_url }}"></script>{% endif %}
   <script src="{{ '/site.js' | relative_url }}"></script>
 </body>
 </html>

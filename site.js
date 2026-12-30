@@ -1,4 +1,4 @@
-/* Draws the frames, windows and ribbons around your writing, and opens the rocket. */
+/* Draws the frames, windows and ribbons around your writing, and opens the nest. */
 {
   const { pen, CREAM, RED, INK, TAU } = Crayon;
   const root = document.documentElement;
@@ -20,28 +20,43 @@
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
     star(p, w, h) { p.shape(p.star(w / 2, h / 2 + 2, w * .4, .15), +(w * 7).toFixed(), { fill: CREAM, w: 2.6 }); },
     moon(p, w, h) { p.shape(p.bez([w * .62, h * .1], [w * .1, h * .12, w * .06, h * .82, w * .66, h * .9], [w * .36, h * .7, w * .36, h * .32, w * .62, h * .1]), 5, { fill: CREAM, w: 2.8 }); },
-    nose(p, w, h) {
-      const m = w / 2, a = 6, q = p.bez([a, h - 4], [a + w * .06, h * .5, m - w * .13, h * .28, m, h * .16], [m + w * .13, h * .28, w - a - w * .06, h * .5, w - a, h - 4]);
-      p.shape(q, 1, { fill: CREAM, w: 4 });
-      p.line(p.bez([a + 14, h - 5], [a + w * .1, h * .55, m - w * .1, h * .34, m, h * .22], [m + w * .1, h * .34, w - a - w * .1, h * .55, w - a - 14, h - 5]), 2, { w: 2.6 });
-      const y = h * .69, r = Math.min(h * .15, 44); p.shape(p.ell(m, y, r), 3, { fill: CREAM }); p.shape(p.ell(m, y, r * .74), 4, { fill: "#f6d9d0" }); p.shape(p.star(m, y + 1, r * .48), 5, { fill: CREAM, w: 2.6 });
-      const ty = h * .165, b = Math.min(w * .14, 70);
-      for (const s of [-1, 1]) { p.line(p.bez([m, ty], [m + s * b * .3, ty - b * .75, m + s * b * 1.1, ty - b * .7, m + s * b, ty - b * .2], [m + s * b * .8, ty + b * .1, m + s * b * .3, ty - b * .08, m, ty]), 6 + s, { w: 4 }); p.line(p.bez([m, ty], [m + s * b * .1, ty + b * .3, m + s * b * .2, ty + b * .5, m + s * b * .34, ty + b * .85]), 10 + s, { w: 3.6 }); }
+    leaf(p, w, h) { p.leaf(w * .2, h * .72, w * .72, -.65, +(w * 7).toFixed(), w % 2 ? CREAM : "#f0b1a4"); },
+    acorn(p, w, h) { p.acorn(w / 2, h * .5, w * .32, .3, 5); },
+    // the top of the open nest, with its owner
+    roof(p, w, h) {
+      const m = w / 2, B = h - 4, T = h * .4, rx = w * .485, u = w / 600;
+      p.tail(([x, y]) => [m + (x * 142 + 78) * u, T + 34 * u + y * 112 * u], 60);
+      for (const [x, y, L, r, f] of [[.1, .7, 74, -2.5, 0], [.17, .57, 70, -2.0, 1], [.9, .7, 74, -.65, 1], [.83, .56, 70, -1.1, 0], [.3, .47, 62, -1.9, 0]]) p.leaf(w * x, h * y, L * u, r, 70 + x * 90, f ? CREAM : "#f0b1a4");
+      const dome = p.ell(m, B, rx, B - T, Math.PI, TAU); p.shape(dome, 1, { fill: "#f8e9df", w: 4 });
+      const { hash } = Crayon, cy = h * .73, r = 78 * u;
+      for (let i = 0; i < 150; i++) {
+        const a = hash(i + .3) * 2 - 1, y = T + 8 + hash(i + .7) * (B - T - 14), half = rx * Math.sqrt(Math.max(0, 1 - ((B - y) / (B - T)) ** 2)), x = m + a * half, L = (26 + hash(i + .1) * 44) * u, sl = (hash(i + .9) - .5) * .8 + a * .35;
+        const q = [[x - L / 2, y - sl * L / 2], [x, y - 4 * u], [x + L / 2, y + sl * L / 2]];
+        if (q.some(([X, Y]) => Math.hypot(X - m, Y - cy) < r + 20 * u || Y > B - 5)) continue;
+        p.line(p.bez(q[0], [q[1][0] - L * .2, q[1][1], q[1][0] + L * .2, q[1][1], ...q[2]]), 100 + i, { w: 1.7 + hash(i) * 1.3, amp: 1 });
+      }
+      p.shape(p.ell(m, cy, r + 12 * u), 2, { fill: CREAM, w: 4 }); p.shape(p.ell(m, cy, r), 3, { fill: "#d9735f" });
+      p.ctx.save(); p.ctx.beginPath(); p.ctx.arc(m, cy, r, 0, TAU); p.ctx.clip(); p.squirrel(([x, y]) => [m + x * 126 * u, cy + 15 * u + y * 126 * u], 20); p.ctx.restore();
+      for (const s of [-1, 1]) p.shape(p.ell(m + s * 32 * u, cy + r - 2, 15 * u, 11 * u), 8 + s, { fill: "#f0b1a4", w: 3 });
+      p.acorn(m, cy + r - 8 * u, 16 * u, 0, 12);
     },
     hull(p, w, h) {
       p.shape([[6, 3], [w - 6, 3], [w - 8, h * .5], [w - 5, h - 3], [6, h - 3], [8, h * .5]], 1, { fill: "#f5f2ea", w: 4, amp: 2.4 });
     },
-    flapL(p, w, h) { p.shape([[w - 2, 6], [w - 2, h - 8], [5, h - 3 + 0], [8, h * .5], [4, 36]], 2, { fill: CREAM, w: 4, amp: 2.4 }); },
-    flapR(p, w, h) { p.shape([[2, 6], [2, h - 8], [w - 5, h - 3], [w - 8, h * .5], [w - 4, 36]], 3, { fill: CREAM, w: 4, amp: 2.4 }); },
+    flapL(p, w, h) { p.shape([[w - 2, 6], [w - 2, h - 8], [5, h - 3], [8, h * .5], [4, 36]], 2, { fill: CREAM, w: 4, amp: 2.4 }); bark(p, w, h, 1); },
+    flapR(p, w, h) { p.shape([[2, 6], [2, h - 8], [w - 5, h - 3], [w - 8, h * .5], [w - 4, 36]], 3, { fill: CREAM, w: 4, amp: 2.4 }); bark(p, w, h, 2); },
     ribbon(p, w, h) { p.gingham((u, v) => [3 + u * (w - 6), 4 + v * (h - 8) + Math.sin(u * 9) * 1.2], Math.round(w / ((h - 8) / 3)), 3, 5); },
+    // the foot of the tree
     base(p, w, h) {
-      const m = w / 2, l = w * .088, r = w - l;
-      p.shape([[l, 3], [r, 3], [r - w * .05, h * .3], [l + w * .05, h * .3]], 1, { fill: CREAM, w: 4 }); p.line([[l + 8, h * .12], [r - 8, h * .12]], 2, { w: 2.8 });
-      p.shape([[m - w * .12, h * .32], [m + w * .12, h * .32], [m + w * .17, h * .52], [m - w * .17, h * .52]], 3, { fill: CREAM, w: 4 });
-      for (const s of [-1, 1]) { const X = x => m + s * x, b = w * .4; p.shape([[X(b - 8), 4], [X(b + w * .045), h * .14], [X(w * .49), h * .44], [X(w * .488), h * .72], [X(w * .42), h * .54], [X(b - w * .06), h * .44]], 4 + s, { fill: CREAM, w: 4 }); p.line([[X(b + w * .01), h * .14], [X(w * .445), h * .38], [X(w * .46), h * .56]], 8 + s, { w: 2.8 }); }
-      const c = [[-.36, .86, .07], [-.24, .77, .08], [-.1, .7, .085], [.06, .69, .09], [.2, .76, .08], [.34, .85, .075]];
-      c.forEach(([x, y, q], i) => p.shape(p.ell(m + x * w, y * h, q * w, q * w * .8), 20 + i, { fill: CREAM, w: 3.6 }));
-      ctxFill(p, m, w, h);
+      const m = w / 2, X = (s, x) => m + s * x * w, half = s => p.bez([X(s, .4), 3], [X(s, .385), h * .3, X(s, .39), h * .5, X(s, .44), h * .66], [X(s, .47), h * .74, X(s, .49), h * .76, X(s, .488), h * .82], [X(s, .42), h * .86, X(s, .34), h * .74, X(s, .27), h * .72], [X(s, .22), h * .72, X(s, .2), h * .88, X(s, .13), h * .9], [X(s, .08), h * .9, X(s, .07), h * .76, m, h * .76]);
+      p.shape([...half(1), ...half(-1).reverse()], 1, { fill: CREAM, w: 4 });
+      for (const [x, a, b] of [[-.3, .12, .5], [-.21, .2, .62], [-.1, .1, .4], [.02, .24, .62], [.12, .1, .44], [.22, .26, .6], [.31, .12, .46]]) p.line(p.bez([m + x * w, h * a], [m + (x - .012) * w, h * (a + .1), m + (x + .014) * w, h * (b - .1), m + x * w * 1.03, h * b]), 10 + x * 20, { w: 2.6 });
+      p.shape(p.ell(m - w * .015, h * .5, w * .045, h * .075), 3, { fill: "#f6d9d0", w: 3 }); p.line(p.ell(m - w * .015, h * .5, w * .022, h * .036), 4, { w: 2.4 });
+      const tuft = (x, y, i) => { for (const d of [-1, 0, 1]) p.line([[x + d * 5, y], [x + d * 13, y - (d ? 17 : 24)]], i + d, { w: 2.6, amp: .8 }); };
+      tuft(w * .2, h * .93, 30); tuft(w * .8, h * .92, 34); tuft(w * .55, h * .95, 38);
+      const cap = (x, y, r, i) => { p.shape([[x - r * .28, y], [x - r * .22, y - r], [x + r * .22, y - r], [x + r * .28, y]], i, { fill: CREAM, w: 3 }); p.shape(p.bez([x - r, y - r * .9], [x - r * .9, y - r * 2.1, x + r * .9, y - r * 2.1, x + r, y - r * .9], [x + r * .4, y - r * .7, x - r * .4, y - r * .7, x - r, y - r * .9]), i + 1, { fill: "#eda193", w: 3 }); for (const [a, b] of [[-.4, 1.25], [.15, 1.5], [.5, 1.15]]) p.shape(p.ell(x + a * r, y - b * r, r * .12), i + 2 + a, { fill: CREAM, stroke: null, amp: .3 }); };
+      cap(w * .68, h * .95, w * .034, 44); cap(w * .725, h * .97, w * .023, 48);
+      p.acorn(w * .34, h * .9, w * .022, -.5, 52); p.acorn(w * .39, h * .93, w * .02, 1.1, 56); p.leaf(w * .27, h * .97, w * .07, -.2, 60);
     },
     // frame around a photo on a reading page
     frame(p, w, h) { p.shape(p.rect(7, 13, w - 14, h - 20), 1, { w: 7, amp: 2.6 }); p.gingham((u, v) => [w / 2 - 52 + u * 104, 3 + v * 26 + u * 4 - 2], 12, 3, 9); },
@@ -85,7 +100,7 @@
       }
     }
   };
-  function ctxFill(p, m, w, h) { const c = p.ctx; c.fillStyle = CREAM; p.shape([...p.bez([m - w * .3, h * .925], [m - w * .12, h * .965, m + w * .1, h * .965, m + w * .28, h * .925]), [m + w * .28, h * .8], [m + w * .07, h * .75], [m - w * .11, h * .75], [m - w * .3, h * .8]], 42, { fill: CREAM, stroke: null }); p.line(p.bez([m - w * .3, h * .925], [m - w * .12, h * .965, m + w * .1, h * .965, m + w * .28, h * .925]), 42, { w: 3.6 }); p.line(p.bez([m - w * .2, h * .84], [m - w * .16, h * .78, m - w * .1, h * .8, m - w * .09, h * .86]), 40, { w: 3 }); p.line(p.bez([m + w * .08, h * .82], [m + w * .12, h * .76, m + w * .19, h * .79, m + w * .19, h * .85]), 41, { w: 3 }); }
+function bark(p, w, h, id) { const { hash } = Crayon; for (let i = 0; i < h / 46; i++) { const x = 18 + hash(i + id * 9) * (w - 36), y = 40 + i * 46 + hash(i + .4) * 20, L = 34 + hash(i + .8) * 60; if (y + L < h - 24) p.line(p.bez([x, y], [x - 4, y + L * .3, x + 4, y + L * .7, x, y + L]), id * 40 + i, { w: 2.4, amp: 1.2 }); } }
 
   const paint = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h || (el._w === w && el._h === h)) return; el._w = w; el._h = h;
@@ -100,14 +115,14 @@
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("ajar", e.isIntersecting)), { rootMargin: "-22% 0px -26% 0px" });
   document.querySelectorAll(".window").forEach(a => io.observe(a));
 
-  // ----- opening and closing the rocket (home page only) -----
+  // ----- opening and closing the nest (home page only) -----
   const hero = document.querySelector(".hero");
   if (hero) {
-    const cv = hero.querySelector(".rocket"), rocket = window.rocket = Rocket(cv, cv.dataset.photo);
-    const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) rocket.reset(); };
+    const cv = hero.querySelector(".nest"), nest = window.nest = Nest(cv, cv.dataset.photo);
+    const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) nest.reset(); };
     const isOpen = () => location.hash === "#open";
     let busy = false;
-    const open = e => { e?.preventDefault(); if (busy) return; busy = true; hero.classList.add("leaving"); rocket.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
+    const open = e => { e?.preventDefault(); if (busy) return; busy = true; hero.classList.add("leaving"); nest.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
     cv.addEventListener("open", open);
     hero.querySelector(".cta").addEventListener("click", open);
     addEventListener("hashchange", () => show(isOpen()));

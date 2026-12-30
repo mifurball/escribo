@@ -31,16 +31,16 @@ h1, h2 { font-weight: 400; line-height: 1.15; text-wrap: balance; }
 .cta canvas { position: absolute; left: 0; bottom: 2px; width: 100%; height: 11px; }
 .cta:hover { transform: rotate(-1.5deg); }
 
-/* ===== Home, closed: the turning rocket ===== */
+/* ===== Home, closed: the turning nest ===== */
 .hero { position: relative; height: calc(100dvh - 60px); min-height: 520px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px 14px; }
 .hero h1 { font-size: 60px; line-height: 1; margin-top: -10px; }
 .hero h1 canvas { width: 300px; height: 96px; }
 .hero h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hero .tagline { max-width: 36em; line-height: 1.35; text-wrap: balance; margin-top: 2px; }
-.hero .rocket { flex: 1; width: min(100%, 620px); min-height: 0; cursor: grab; touch-action: pan-y; }
-.hero .rocket:active { cursor: grabbing; }
-.hero > *:not(.rocket) { transition: opacity .4s; }
-.leaving > *:not(.rocket) { opacity: 0; }
+.hero .nest { flex: 1; width: min(100%, 620px); min-height: 0; cursor: grab; touch-action: pan-y; }
+.hero .nest:active { cursor: grabbing; }
+.hero > *:not(.nest) { transition: opacity .4s; }
+.leaving > *:not(.nest) { opacity: 0; }
 .bit { position: absolute; pointer-events: none; }
 
 /* ===== Home, open: every window is a piece of writing ===== */
@@ -49,7 +49,7 @@ html:not(.open).js .inside, html.open .hero, html:not(.open) .shut, html.open .c
 .open .inside { animation: grow .7s cubic-bezier(.2, .8, .3, 1); transform-origin: 50% 300px; }
 @keyframes grow { from { transform: scale(.55); } }
 .ship { position: relative; width: min(600px, calc(100% - 64px)); margin: -14px auto 0; }
-.nose { width: 100%; height: auto; aspect-ratio: 600 / 330; margin-bottom: -5px; position: relative; }
+.roof { width: 100%; height: auto; aspect-ratio: 600 / 430; margin-bottom: -5px; position: relative; }
 .hull { position: relative; padding: 34px clamp(12px, 5%, 36px) 30px; }
 .hull > canvas { position: absolute; max-width: none; }
 .skin { inset: 0; width: 100%; height: 100%; }
@@ -58,6 +58,7 @@ html:not(.open).js .inside, html.open .hero, html:not(.open) .shut, html.open .c
 .band { left: -1%; width: 102%; height: 40px; bottom: -20px; z-index: 2; }
 .base { width: 120%; max-width: none; height: auto; aspect-ratio: 720 / 380; margin: -5px 0 0 -10%; }
 .windows { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(10px, 4%, 26px); padding-bottom: 20px; }
+.windows > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 13px); }
 .window { display: block; text-align: center; text-decoration: none; }
 .panes { position: relative; aspect-ratio: 4 / 5; perspective: 620px; }
 .panes img { position: absolute; left: 16%; top: 20%; width: 68%; height: 64%; object-fit: cover; }

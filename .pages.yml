@@ -93,7 +93,7 @@ content:
     path: _data/home.yml
     fields:
       - { name: tagline, label: Line under your name, type: string }
-      - { name: picture, label: Photo on the rocket, description: "Optional. Without one, your newest piece with a picture is used.", type: image }
+      - { name: picture, label: Picture on the nest, description: "Optional. Without one, your newest piece with a picture is used.", type: image }
       - { name: picture_description, type: string, hidden: true }
       - { name: week_picture, label: Picture of the week, type: image }
       - { name: week_description, label: Describe the picture of the week, type: string }

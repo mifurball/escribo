@@ -81,7 +81,48 @@ const Crayon = (() => {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = ctx.createPattern(fleckTile(), "repeat"); ctx.fillRect(0, 0, W, H); ctx.restore();
     }
-    return { o, shape, line, ell, rect, bez, star, gingham, flecks, rough };
+    // ----- woodland things. m() places a drawing made around 0,0 (y runs down) -----
+    const mirror = q => q.map(([x, y]) => [-x, y]).reverse();
+    function leaf(x, y, L, rot, id, fill = "#f0b1a4") {
+      const c = Math.cos(rot), s = Math.sin(rot), m = q => q.map(([a, b]) => [x + (a * c - b * s) * L, y + (a * s + b * c) * L]);
+      const half = bez([0, 0], [.1, -.05, .1, -.2, .22, -.2], [.34, -.2, .3, -.08, .38, -.1], [.46, -.3, .62, -.28, .64, -.13], [.76, -.22, .92, -.12, 1, 0]);
+      shape(m([...half, ...half.map(([a, b]) => [a, -b]).reverse()]), id, { fill, w: o.w * .8, amp: o.amp * .5 });
+      line(m([[-.2, .02], [.4, 0], [.86, 0]]), id + 1, { w: o.w * .6, amp: o.amp * .4 });
+    }
+    function acorn(x, y, r, rot, id) {
+      const c = Math.cos(rot), s = Math.sin(rot), m = q => q.map(([a, b]) => [x + (a * c - b * s) * r, y + (a * s + b * c) * r]);
+      shape(m(bez([-.72, -.1], [-.78, .62, -.3, 1, 0, 1.25], [.3, 1, .78, .62, .72, -.1])), id, { fill: CREAM, w: o.w * .85, amp: o.amp * .5 });
+      shape(m(bez([-.92, -.02], [-1, -.75, -.4, -.95, 0, -.95], [.4, -.95, 1, -.75, .92, -.02], [.5, .16, -.5, .16, -.92, -.02])), id + 1, { fill: "#eda193", w: o.w * .85, amp: o.amp * .5 });
+      line(m([[0, -.95], [.08, -1.35]]), id + 2, { w: o.w });
+      if (r > 11) for (const k of [-.45, 0, .45]) line(m([[k - .16, -.62], [k + .1, -.2]]), id + 4 + k, { w: o.w * .5, amp: .4 });
+    }
+    function squirrel(m, id, blink) {
+      const d = (q, i, k) => shape(q.map(m), id + i, { w: o.w * .85, amp: o.amp * .6, ...k }), fur = "#f0b1a4";
+      for (const s of [1, -1]) {
+        const e = bez([.12, -.3], [.14, -.5, .2, -.64, .27, -.74], [.36, -.58, .42, -.4, .4, -.16]).map(([x, y]) => [x * s, y]);
+        d(e, 1 + s, { fill: fur }); d(bez([.2, -.32], [.21, -.46, .25, -.54, .27, -.58], [.32, -.48, .34, -.36, .33, -.24]).map(([x, y]) => [x * s, y]), 4 + s, { fill: "#fbe3dc", w: o.w * .5 });
+      }
+      const h = bez([0, -.4], [.28, -.42, .4, -.22, .43, 0], [.52, .22, .34, .42, 0, .43]); d([...h, ...mirror(h)], 7, { fill: fur });
+      for (const s of [1, -1]) d(ell(s * .13, .19, .17, .15), 9 + s, { fill: CREAM, stroke: null });
+      d(ell(0, .27, .12, .1), 12, { fill: CREAM, stroke: null });
+      for (const s of [1, -1]) {
+        if (blink) line(bez([s * .12, -.03], [s * .16, .03, s * .24, .03, s * .28, -.03]).map(m), id + 14 + s, { w: o.w * .8, amp: .3 });
+        else { d(ell(s * .2, -.04, .07, .085), 14 + s, { fill: "#7d2417", stroke: null, amp: .2 }); d(ell(s * .2 + .025, -.075, .024), 17 + s, { fill: CREAM, stroke: null, amp: 0 }); }
+        d(ell(s * .335, .14, .06, .042), 20 + s, { fill: "#e58a79", stroke: null, amp: .2 });
+        line([[s * .22, .2], [s * .5, .14]].map(m), id + 23 + s, { w: o.w * .4, amp: .4 }); line([[s * .22, .25], [s * .5, .27]].map(m), id + 26 + s, { w: o.w * .4, amp: .4 });
+      }
+      d([[-.055, .1], [.055, .1], [0, .165]], 29, { fill: o.color, w: o.w * .6, amp: .2 });
+      d([[-.045, .235], [.045, .235], [.04, .325], [-.04, .325]], 30, { fill: CREAM, w: o.w * .45, amp: .2 });
+      line(bez([-.12, .2], [-.09, .26, -.02, .26, 0, .19], [.02, .26, .09, .26, .12, .2]).map(m), id + 31, { w: o.w * .55, amp: .3 });
+    }
+    function tail(m, id) {
+      const q = bez([-.2, .1], [-.2, -.2, -.86, -.5, -.82, -1.06], [-.78, -1.74, .4, -1.92, .56, -1.3], [.64, -.94, .26, -.78, .12, -.98], [.18, -1.14, .06, -1.24, -.02, -1.1], [-.12, -.8, .44, -.5, .28, .1]);
+      shape(q.map(m), id, { fill: "#f0b1a4" });
+      // fur
+      [[[-.02, 0], [-.06, -.35, -.5, -.6, -.48, -1.05], [-.44, -1.44, .14, -1.56, .32, -1.28]], [[-.5, -.5], [-.62, -.66, -.7, -.84, -.69, -1.02]], [[-.6, -1.3], [-.46, -1.54, -.2, -1.66, .06, -1.62]], [[.12, -.02], [.12, -.36, -.26, -.6, -.28, -.96]], [[-.26, -1.14], [-.2, -1.32, -.04, -1.38, .1, -1.34]], [[-.26, -.24], [-.34, -.34, -.42, -.42, -.48, -.46]]]
+        .forEach((c, i) => line(bez(...c).map(m), id + 1 + i, { w: o.w * (i ? .5 : .65) }));
+    }
+    return { o, shape, line, ell, rect, bez, star, gingham, flecks, rough, leaf, acorn, squirrel, tail };
   }
   return { pen, noise, hash, CREAM, RED, INK, TAU };
 })();
