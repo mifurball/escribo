@@ -7,7 +7,7 @@ const Sound = (() => {
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
   if (!Audio) return { fx() {} };
   const hz = n => 440 * 2 ** ((n - 69) / 12);
-  const NOTE = { C: 0, "C#": 1, D: 2, Eb: 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, Ab: 8, A: 9, Bb: 10, B: 11 }, KIND = { "": [0, 4, 7, 12], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 7: [0, 4, 7, 10], 6: [0, 4, 7, 9], sus: [0, 5, 7, 12] };
+  const NOTE = { C: 0, "C#": 1, D: 2, Eb: 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, Ab: 8, A: 9, Bb: 10, B: 11 }, KIND = { "": [0, 4, 7, 12], m: [0, 3, 7, 12], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 7: [0, 4, 7, 10], 6: [0, 4, 7, 9], sus: [0, 5, 7, 12], m6: [0, 3, 7, 9], maj9: [2, 4, 7, 11], m9: [2, 3, 7, 10], 9: [2, 4, 7, 10] };
   const songs = SONGS.map(s => ({ beats: 4, busy: 0, ...s, beat: 60 / s.bpm,
     // a low note, then four notes in the middle for the harp to wander over
     voices: s.voices || s.chords.split(" ").map(c => { const [, root, kind, , bass] = c.match(/^([A-G][#b]?)([a-z0-9]*)(\/(.+))?$/), low = 36 + NOTE[bass || root], up = KIND[kind].map(k => 55 + (NOTE[root] + k - 55 % 12 + 24) % 12).sort((a, b) => a - b); for (let i = 1; i < 4; i++) if (up[i] <= up[i - 1]) up[i] += 12; return [low, ...up.sort((a, b) => a - b)]; }),
@@ -25,15 +25,63 @@ const Sound = (() => {
       flute(note, t, len, v) { const o = tone("sine", hz(note), t, .14, Math.max(.05, len - .3), .5, v), w = ctx.createOscillator(), g = ctx.createGain(); tone("triangle", hz(note), t, .18, Math.max(.05, len - .35), .4, v * .22); w.frequency.value = 4.6; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hz(note) * .006, t + .6); w.connect(g); g.connect(o.frequency); w.start(t); w.stop(t + len + .8); },
       box(note, t, v) { tone("sine", hz(note), t, .004, 0, 1.7, v); tone("sine", hz(note) * 3.01, t, .003, 0, .5, v * .16); tone("sine", hz(note + 12), t, .004, 0, .8, v * .22); },
       pad(note, t, len, v) { [-5, 5].forEach(c => tone("triangle", hz(note), t, 1.3, len - 1, 1.8, v).detune.value = c); },
+      // a hazy guitar, never quite in tune with itself; a small choir; a mellow horn; vibraphone; an organ; and a soft bass and drums
+      guitar(note, t, len, v) { const hold = Math.max(.1, len - .2); for (const [k, d, g] of [["triangle", -6, .7], ["sawtooth", 6, .12]]) { const o = tone(k, hz(note), t, .012, 0, hold + 1.1, v * g), w = ctx.createOscillator(), q = ctx.createGain(); o.detune.value = d; w.frequency.value = .9; q.gain.value = 9; w.connect(q); q.connect(o.detune); w.start(t); w.stop(t + hold + 1.3); } },
+      choir(note, t, len, v) { for (const [d, k] of [[-9, 0], [0, 0], [8, 0], [4, 12]]) { const o = tone("triangle", hz(note + k), t + Math.random() * .05, .35, Math.max(.05, len - .45), 1.1, v * (k ? .1 : .34)); o.detune.value = d; } },
+      horn(note, t, len, v) { const o = tone("sawtooth", hz(note), t, .05, Math.max(.05, len - .25), .22, v * .3), w = ctx.createOscillator(), g = ctx.createGain(); tone("sine", hz(note), t, .04, Math.max(.05, len - .25), .25, v * .5); w.frequency.value = 5.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(11, t + .7); w.connect(g); g.connect(o.detune); w.start(t); w.stop(t + len + .5); },
+      vibes(note, t, len, v) { const g = ctx.createGain(), w = ctx.createOscillator(), q = ctx.createGain(); g.gain.value = .8; q.gain.value = .2; w.frequency.value = 5; w.connect(q); q.connect(g.gain); g.connect(music); w.start(t); w.stop(t + len + 2.4); tone("sine", hz(note), t, .004, 0, len + 1.6, v, g); tone("sine", hz(note + 24), t, .003, 0, .35, v * .18, g); },
+      strum(note, t, len, v) { const every = .085, n = len < .4 ? 1 : Math.floor((len - .1) / every); for (let i = 0; i < n; i++) { const at = t + i * every + Math.random() * .008, g = v * (i ? .5 + .2 * Math.sin(i / n * Math.PI) : 1); tone("triangle", hz(note), at, .004, 0, .22, g); tone("sine", hz(note + 12), at, .003, 0, .12, g * .35); } },   // tiny quick strings that shiver on the long notes
+      organ(note, t, len, v) { for (const [k, g] of [[0, 1], [12, .5], [19, .22]]) tone("sine", hz(note + k), t, .012, Math.max(.02, len - .04), .07, v * g); },
+      bass(note, t, len, v) { tone("sine", hz(note), t, .012, Math.max(.02, len * .5), .3, v); tone("triangle", hz(note + 12), t, .008, 0, Math.max(.15, len * .7), v * .28); },
+      kick(t, v) { const o = tone("sine", 105, t, .004, .01, .17, v); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(46, t + .1); },
       hiss(t, len, f, v) { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0), s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2; s.buffer = b; q.type = "bandpass"; q.frequency.value = f; q.Q.value = 1.4; g.gain.value = v; s.connect(q); q.connect(g); g.connect(out); s.start(t); }
     };
   }
+  const LEAD = { flute: .085, guitar: .15, choir: .13, horn: .1, vibes: .12, strum: .19 };   // how loud each one sings
+  // how the band plays. t is where the bar begins, up are four notes in the middle, low is the bass
+  const GROOVE = {
+    // wooden bars on the off-beats, and a bass that walks to the post office and back
+    village(b, { beat }, i, turn, t, low, up) {
+      b.bass(low, t, beat, .13); b.bass(low + 7, t + 2 * beat, beat, .11); up.slice(0, 3).forEach(k => b.pad(k, t, 4 * beat, .012));
+      for (const at of [1, 1.5, 3, 3.5]) { if (at % 1 && Math.random() < .3) continue; up.slice(at % 1 ? 2 : 0, at % 1 ? 4 : 3).forEach(k => b.box(k, t + at * beat, .035)); }
+      if (turn === 1) [0, 1, 2, 3].forEach(j => b.harp(up[(j * 3 + i) % 4] + 12, t + (j + .5) * beat, .07)); for (const at of [1, 3]) b.hiss(t + at * beat, .05, 5200, .03);
+    },
+    // late, slow and a little out of tune, with brushes behind the beat
+    haze(b, { beat }, i, turn, t, low, up) {
+      const late = .06 * beat; b.bass(low, t, 1.4 * beat, .15); b.bass(low + (i % 2 ? 12 : 7), t + 2.66 * beat, .8 * beat, .1);
+      up.forEach((k, j) => b.guitar(k, t + late + j * .022, 1.6 * beat, .05)); up.slice(1).forEach((k, j) => b.guitar(k, t + 2.5 * beat + late + j * .016, .8 * beat, .035)); if (turn === 1) [3, 2, 1, 0].forEach((k, j) => Math.random() < .75 && b.guitar(up[k] + 12, t + (.66 + j) * beat, beat, .055));
+      b.kick(t, .16); b.kick(t + 2.66 * beat, .1); for (const at of [1, 3]) b.hiss(t + at * beat + late, .16, 2300, .055); for (let j = 0; j < 4; j++) b.hiss(t + (j + .66) * beat, .04, 6000, .018);
+    },
+    // voices on voices, like breath on glass
+    winter(b, { beat }, i, turn, t, low, up) {
+      const long = 4 * beat; b.pad(low, t, long, .06); b.pad(low + 12, t, long, .03); up.forEach((k, j) => b.choir(k - (j > 2 ? 12 : 0), t + j * .12, long, turn === 1 ? .06 : .042)); [0, 1.5, 2.5, 3.5].forEach((at, j) => Math.random() < .8 && b.harp(up[(j + i) % 4] + 12, t + (at + Math.random() * .05) * beat, .045)); if (i % 4 === 3 || turn === 1) b.box(up[3] + 12, t + 3 * beat, .05);
+    },
+    // an old soul band in a small room
+    soul(b, { beat }, i, turn, t, low, up) {
+      const swing = .62; [[0, 0, .9], [swing + 1, 0, .4], [2, 7, .8], [3, 12, .5], [3 + swing, 10, .35]].forEach(([at, k, l]) => b.bass(low + k, t + at * beat, l * beat, .13)); for (const at of [1, 3]) up.slice(0, 3).forEach(k => b.organ(k, t + at * beat, .3 * beat, .022)); up.slice(0, 3).forEach(k => b.pad(k, t, 4 * beat, .012));
+      b.kick(t, .2); b.kick(t + (1 + swing) * beat, .12); b.kick(t + 2 * beat, .16); for (const at of [1, 3]) { b.hiss(t + at * beat, .13, 1900, .12); b.hiss(t + at * beat, .07, 6500, .05); } for (let j = 0; j < 4; j++) { b.hiss(t + j * beat, .035, 7000, .025); b.hiss(t + (j + swing) * beat, .03, 7000, .016); } if (turn === 1) [0, 2, 1, 3].forEach((k, j) => Math.random() < .8 && b.vibes(up[k] + 12, t + (j + (j % 2 ? swing - .5 : 0)) * beat, .8 * beat, .06));
+    },
+    // sunglasses, a convertible, nowhere to be
+    lounge(b, { beat }, i, turn, t, low, up) {
+      b.bass(low, t, 1.3 * beat, .14); b.bass(low, t + 1.5 * beat, .4 * beat, .08); b.bass(low + 7, t + 2 * beat, 1.3 * beat, .12); b.bass(low + 7, t + 3.5 * beat, .4 * beat, .07);
+      for (const at of i % 2 ? [.5, 1.5, 3] : [0, 1, 2.5, 3.5]) up.forEach((k, j) => b.harp(k, t + at * beat + j * .008, .026)); up.slice(1, 3).forEach(k => b.choir(k, t, 4 * beat, .022));
+      for (let j = 0; j < 8; j++) b.hiss(t + j / 2 * beat, .035, 6200, j % 2 ? .014 : .024); for (const at of i % 2 ? [1, 2.5] : [0, 1.5, 3]) b.hiss(t + at * beat, .025, 2600, .06); if (turn === 1) [0, 1.5, 3].forEach((at, j) => b.vibes(up[(j * 2 + i) % 4] + 12, t + at * beat, 1.4 * beat, .07));
+    },
+    // tiptoes, little bells, and a very small parade
+    storybook(b, { beat }, i, turn, t, low, up) {
+      [0, 7, 0, 7].forEach((k, j) => b.bass(low + k, t + j * beat, .3 * beat, j % 2 ? .13 : .18)); for (const at of [.5, 1.5, 2.5, 3.5]) up.slice(0, 3).forEach(k => b.strum(k, t + at * beat, .1, .05)); up.slice(1).forEach(k => b.choir(k, t, 4 * beat, i > 7 && i < 12 ? .045 : .024));
+      if (i % 2) [0, 1, 2, 3].forEach(j => b.box(up[3 - j] + 12, t + (2 + j / 2) * beat, .07)); if (turn === 1) up.concat(up).forEach((k, j) => b.box(k + (j > 3 ? 0 : 12), t + j / 2 * beat, .085));
+      for (const at of [1, 3]) b.hiss(t + at * beat, .07, 3000, .045); if (i % 4 === 3) for (let j = 0; j < 4; j++) b.hiss(t + (3 + j / 4) * beat, .04, 3000, .02 + j * .008); b.kick(t, .1);
+    }
+  };
   // three times round, never quite the same: first one has the tune, then it is only the house humming, then another has it
   function bar(b, song, n, t) {
     const { beat, beats, busy, lead } = song, i = n % 16, turn = Math.floor(n / 16) % 3, [low, ...up] = song.voices[i], long = beat * beats;
-    b.pad(low, t, long, .07); up.slice(0, 3).forEach(k => b.pad(k, t, long, .022));
-    (beats === 3 ? [0, 1, 2, 3, 2, 1] : [0, 1, 2, 3, 2, 1, 3, 2]).forEach((k, j) => { if (j && Math.random() < (turn === 1 ? .2 : .38) - busy * .16) return; b.harp(up[k] + ((turn === 1 && j > 4) || (busy && j % 3 === 2) ? 12 : 0), t + (j / 2 + Math.random() * .03) * beat, .05 + Math.random() * .025 - busy * .012); });
-    if (turn !== 1) { const who = lead[turn && 1]; song.tune[i].forEach(([at, note, len]) => who === "flute" ? b.flute(note, t + at * beat, len * beat, .085) : b[who](note, t + at * beat, .15)); }
+    if (song.groove) GROOVE[song.groove](b, song, i, turn, t, low, up); else {
+      b.pad(low, t, long, .07); up.slice(0, 3).forEach(k => b.pad(k, t, long, .022));
+      (beats === 3 ? [0, 1, 2, 3, 2, 1] : [0, 1, 2, 3, 2, 1, 3, 2]).forEach((k, j) => { if (j && Math.random() < (turn === 1 ? .2 : .38) - busy * .16) return; b.harp(up[k] + ((turn === 1 && j > 4) || (busy && j % 3 === 2) ? 12 : 0), t + (j / 2 + Math.random() * .03) * beat, .05 + Math.random() * .025 - busy * .012); });
+    }
+    if (turn !== 1) { const who = lead[turn && 1]; song.tune[i].forEach(([at, note, len]) => who in LEAD ? b[who](note, t + at * beat, len * beat, LEAD[who]) : b[who](note, t + at * beat, .15)); }
   }
 
   // ----- on and off -----

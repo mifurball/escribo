@@ -1,5 +1,6 @@
 /* The songs of the house. All of them were written for this site, so the names are its own.
-   chords: one a bar. tune: note:how many beats, bar by bar, r is a rest. lead: who plays the tune the first and the last time round (harp, box or flute). */
+   chords: one a bar. tune: note:how many beats, bar by bar, r is a rest. lead: who plays the tune the first and the last time round (harp, box, flute, guitar, choir, horn, vibes or strum).
+   groove: how the rest of the band plays (village, haze, winter, soul, lounge or storybook); without one, a harp wanders over the chords. */
 const SONGS = [
   { name: "Down the Laneway", bpm: 62, lead: ["harp", "flute"],
     voices: [[41,57,60,64,67],[38,57,60,65,69],[46,58,62,65,69],[48,55,60,65,67],[41,57,60,64,67],[45,55,60,64,67],[46,58,62,65,72],[48,58,60,65,67],[43,58,62,65,69],[48,58,62,65,67],[45,55,60,64,67],[38,57,60,64,65],[43,58,62,65,69],[46,57,62,65,69],[48,58,60,65,67],[41,57,60,64,67]],
@@ -18,5 +19,26 @@ const SONGS = [
     tune: "E5:.5 G5:.5 E5:1 C5:2 | D5:.5 E5:.5 C5:1 A4:2 | A4:1 C5:1 F5:1 E5:1 | D5:3 r:1 | E5:.5 G5:.5 A5:1 G5:2 | E5:1 D5:1 B4:2 | C5:1 A4:1 C5:1 E5:1 | D5:4 | C5:1 E5:1 A5:2 | G5:1 F5:1 C5:2 | E5:1 D5:1 C5:1 G4:1 | B4:3 r:1 | A4:1 C5:1 F5:2 | E5:1 D5:1 B4:2 | C5:4 | r:4" },
   { name: "Lights Across the City", bpm: 60, lead: ["flute", "harp"],
     chords: "Amaj7 F#m7 Dmaj7 E6 Amaj7 C#m7 Dmaj7 E Bm7 E6 C#m7 F#m7 Dmaj7 Bm7 E Amaj7",
-    tune: "C#5:2 E5:2 | r:1 A4:1 C#5:1.5 B4:.5 | A4:1 F#4:1 A4:2 | B4:3 r:1 | E5:2 G#5:1 F#5:1 | E5:3 r:1 | F#5:1 E5:1 C#5:2 | B4:4 | D5:2 F#5:1 E5:1 | C#5:1 B4:1 G#4:2 | E5:1.5 D5:.5 C#5:2 | A4:4 | F#5:2 E5:1 D5:1 | D5:1 C#5:1 B4:2 | G#4:1 B4:1 E5:2 | C#5:4" }
+    tune: "C#5:2 E5:2 | r:1 A4:1 C#5:1.5 B4:.5 | A4:1 F#4:1 A4:2 | B4:3 r:1 | E5:2 G#5:1 F#5:1 | E5:3 r:1 | F#5:1 E5:1 C#5:2 | B4:4 | D5:2 F#5:1 E5:1 | C#5:1 B4:1 G#4:2 | E5:1.5 D5:.5 C#5:2 | A4:4 | F#5:2 E5:1 D5:1 | D5:1 C#5:1 B4:2 | G#4:1 B4:1 E5:2 | C#5:4" },
+  { name: "The Long Grass", bpm: 66, lead: ["flute", "harp"],
+    chords: "D C G D Bm7 G A D Em7 C G D Bm7 C A D",
+    tune: "r:1 A4:1 D5:2 | E5:1 D5:.5 C5:.5 G4:2 | B4:1 D5:1 G5:2 | F#5:3 r:1 | r:1 F#5:1 D5:1 B4:1 | G4:1 B4:1 D5:2 | C#5:1 B4:1 A4:2 | D5:3 r:1 | G5:1.5 F#5:.5 E5:2 | E5:1 D5:1 C5:2 | B4:1 A4:1 G4:2 | A4:3 r:1 | D5:1 F#5:1 A5:2 | G5:1 E5:1 C5:2 | E5:1.5 D5:.5 C#5:2 | D5:4" },
+  { name: "The Acorn Post Office", bpm: 92, groove: "village", lead: ["box", "flute"],
+    chords: "Fmaj7 Dm7 Gm7 C7 Fmaj7 A7 Bbmaj7 C7 Bbmaj7 Am7 Gm7 C7 Fmaj7 D7 Gm7 F6",
+    tune: "C5:.5 A4:.5 C5:1 r:.5 F5:.5 E5:1 | D5:1 A4:1 r:2 | Bb4:.5 D5:.5 F5:1 D5:1 r:1 | E5:1.5 D5:.5 C5:2 | A4:.5 C5:.5 E5:1 r:.5 C5:.5 A4:1 | G4:1 A4:1 C#5:2 | D5:.5 F5:.5 D5:1 Bb4:1 A4:1 | G4:3 r:1 | F5:1 D5:1 r:.5 Bb4:.5 D5:1 | E5:1 C5:1 r:.5 A4:.5 C5:1 | Bb4:.5 A4:.5 G4:1 Bb4:2 | C5:1 E5:1 G5:2 | F5:.5 E5:.5 C5:1 r:.5 A4:.5 C5:1 | D5:1 F#5:1 A5:1 F#5:1 | G5:.5 F5:.5 D5:1 Bb4:2 | F5:2 r:2" },
+  { name: "Fridge Light, 3 a.m.", bpm: 70, groove: "haze", lead: ["guitar", "guitar"],
+    chords: "Em9 Am9 D9 Gmaj9 Cmaj9 Am9 B7 Em9 Cmaj9 Bm7 Am9 Gmaj9 F#m7 Fmaj9 B7 Em9",
+    tune: "r:1 B4:.5 G4:.5 F#4:2 | E4:1.5 C4:.5 B4:2 | r:1 A4:1 F#4:.5 E4:1.5 | D4:3 r:1 | r:1 G4:.5 B4:.5 D5:2 | C5:1 B4:1 G4:2 | F#4:1 A4:1 Eb4:2 | E4:3 r:1 | E4:.5 G4:.5 B4:1 D5:2 | D5:1 B4:1 F#4:2 | r:1 E4:1 G4:1 B4:1 | A4:1 B4:3 | C#5:1.5 A4:.5 E4:2 | G4:1 E4:1 C4:2 | Eb4:1 F#4:1 A4:2 | G4:1 E4:3" },
+  { name: "Blanket Weather", bpm: 58, groove: "winter", lead: ["choir", "choir"],
+    chords: "Fmaj9 C Am7 G Fmaj9 C Dm9 Gsus Am7 Fmaj9 C G Dm9 Am7 Fmaj9 C",
+    tune: "r:2 G4:2 | E4:3 r:1 | r:1 C5:1 G4:2 | D5:3 r:1 | r:1 C5:1 A4:2 | G4:4 | F4:1 A4:1 E5:2 | D5:4 | r:1 E5:1 C5:2 | A4:2 G4:2 | E4:1 G4:1 C5:2 | B4:4 | A4:2 F4:2 | E4:1 G4:1 A4:2 | C5:1 A4:1 G4:2 | G4:4" },
+  { name: "The Lipstick Thief", bpm: 84, groove: "soul", lead: ["horn", "vibes"],
+    chords: "Dm6 Dm6 Gm7 Gm7 A7 A7 Dm6 Dm6 Bbmaj7 A7 Dm7 G7 Gm7 A7 Dm6 A7",
+    tune: "r:1 D5:.5 F5:.5 D5:1 A4:1 | r:.5 B4:.5 A4:1 F4:2 | Bb4:.5 D5:.5 F5:1 D5:2 | r:1 Bb4:1 G4:2 | C#5:.5 E5:.5 G5:1 E5:2 | r:1 C#5:1 A4:2 | F5:1 E5:.5 D5:.5 A4:2 | D5:3 r:1 | D5:1 F5:1 A5:2 | G5:1 E5:1 C#5:2 | F5:1 D5:1 C5:2 | B4:1 D5:1 F5:2 | D5:.5 C5:.5 Bb4:1 G4:2 | E4:1 G4:1 C#5:2 | D5:4 | r:4" },
+  { name: "Sunbathing on the Roof", bpm: 112, groove: "lounge", lead: ["vibes", "flute"],
+    chords: "Cmaj9 Cmaj9 Dm9 G9 Em7 A7 Dm9 G9 Fmaj9 Fm6 Em7 A7 Dm9 G9 Cmaj9 G9",
+    tune: "G4:1 E5:2 D5:1 | B4:3 r:1 | r:.5 C5:.5 F5:1 E5:1 C5:1 | A4:3 r:1 | D5:1 G5:2 E5:1 | C#5:3 r:1 | r:.5 D5:.5 F5:1 A5:2 | G5:1 F5:1 D5:2 | E5:2 C5:1 A4:1 | Ab4:1 C5:1 D5:2 | B4:1 D5:1 G5:2 | G5:1 E5:1 C#5:2 | F5:1 E5:1 C5:1 A4:1 | B4:1 D5:1 F5:2 | E5:4 | r:4" },
+  { name: "The Toilet Paper Robbery", bpm: 104, groove: "storybook", lead: ["strum", "box"],
+    chords: "Gm Gm D7 D7 Gm Cm7 D7 Gm Bb F Ebmaj7 Bb Cm7 Gm D7 Gm",
+    tune: "G4:.5 Bb4:.5 D5:1 r:.5 D5:.5 Eb5:.5 D5:.5 | Bb4:1 G4:1 r:2 | F#4:.5 A4:.5 C5:1 r:.5 C5:.5 D5:.5 C5:.5 | A4:1 F#4:1 r:2 | G4:.5 A4:.5 Bb4:.5 C5:.5 D5:1 G5:1 | Eb5:2 C5:1 r:1 | D5:.5 C5:.5 A4:.5 F#4:.5 A4:1 D5:1 | G4:2 r:2 | F5:1 D5:.5 F5:.5 Bb5:2 | A5:.5 G5:.5 F5:1 C5:2 | G5:1 Eb5:.5 G5:.5 F5:1 Eb5:1 | D5:3 r:1 | Eb5:.5 D5:.5 C5:1 G4:1 C5:1 | Bb4:.5 A4:.5 G4:1 D5:2 | C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:1 A4:1 | G4:2 r:2" }
 ];
