@@ -1,9 +1,8 @@
 ---
-title: The night porter of the moon
+title: Brain dump, take one
 kind: Story
+summary: Putting a few scattered thoughts into words, mostly to see where they land.
 date: 2026-12-26T12:00:00+07:00
-summary: He has one guest, one key and a great deal of quiet.
+published: true
 ---
-This is a sample story. Open it in your writing screen to change it, or delete it once you have your own.
-
-Each time you press return, you start a new paragraph like this one.
+Hello world. Took a bit of courage to finally get this site live, but I wanted to start writing more. I tend to jump around in my own thoughts, and lately I’ve realised writing is a pretty solid way to untangle them.
