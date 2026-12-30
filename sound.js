@@ -119,21 +119,23 @@ const Sound = (() => {
   }
 
   // ----- on and off -----
-  let nom, ctx, b, timer, song, at = 0, next = 0, name = "", on = !saved(KEY);
+  let held = false, nom, ctx, b, timer, song, at = 0, next = 0, name = "", on = !saved(KEY);
   let deck = []; const draw = () => { const last = song ? song.name : saved("amiu-song"); if (!deck.length) deck = songs.filter(s => s.name !== last).map(s => [Math.random(), s]).sort((a, b) => a[0] - b[0]).map(q => q[1]); song = deck.pop(); at = 0; save("amiu-song", song.name); }; draw();   // never the same one twice in a row, and all the others come before one returns
   const tick = () => { while (next < ctx.currentTime + 2.5) { if (at === 48) { draw(); next += 2.5; } if (!at) { const s = song.name; setTimeout(() => { if (song.name !== s) return; name = s; show(); }, Math.max(0, next - ctx.currentTime) * 1000); } bar(b, song, at++, next); next += song.beat * song.beats; } };
   const heard = () => on && ctx?.state === "running", show = () => { const b = find(); if (!b) return; b.hidden = document.querySelector(".skip").hidden = false; b.setAttribute("aria-pressed", heard()); b.classList.toggle("on", heard()); const c = document.querySelector(".song"); if (c) c.textContent = heard() ? name : ""; };
   const play = () => {
+    if (held) return;   // the radio is on
     if (!ctx) { ctx = new Audio(); b = band(ctx); b.out.gain.value = 0; if (NOM) fetch(new URL(NOM, document.querySelector("script[src*='sound.js']").src)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(a => { nom = a; }, () => {}); }
-    ctx.resume().then(() => { if (!on || document.hidden) return; clearInterval(timer); next = Math.max(next, ctx.currentTime + .1); b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(LOUD, ctx.currentTime, .5); tick(); timer = setInterval(tick, 400); show(); }, () => {});
+    ctx.resume().then(() => { if (!on || held || document.hidden) return; clearInterval(timer); next = Math.max(next, ctx.currentTime + .1); b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(LOUD, ctx.currentTime, .5); tick(); timer = setInterval(tick, 400); show(); }, () => {});
   };
-  const hush = () => { clearInterval(timer); if (!ctx) return; b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { if (!on || document.hidden) ctx.suspend(); }, 800); };
+  const hush = () => { clearInterval(timer); if (!ctx) return; b.out.gain.cancelScheduledValues(ctx.currentTime); b.out.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { if (!on || held || document.hidden) ctx.suspend(); }, 800); };
   // the next button: the old song fades at once, and a fresh band sits down for another one
-  const skip = () => { const old = b, was = heard(); on = true; save(KEY, ""); if (ctx) { if (was) { old.out.gain.cancelScheduledValues(ctx.currentTime); old.out.gain.setTargetAtTime(0, ctx.currentTime, .06); } setTimeout(() => old.out.disconnect(), was ? 500 : 0); b = band(ctx); b.out.gain.value = 0; next = 0; draw(); } play(); };
+  const quiet = () => { if (held) Radio.off(); };
+  const skip = () => { quiet(); const old = b, was = heard(); on = true; save(KEY, ""); if (ctx) { if (was) { old.out.gain.cancelScheduledValues(ctx.currentTime); old.out.gain.setTargetAtTime(0, ctx.currentTime, .06); } setTimeout(() => old.out.disconnect(), was ? 500 : 0); b = band(ctx); b.out.gain.value = 0; next = 0; draw(); } play(); };
   document.addEventListener("click", e => { if (e.target.closest?.(".skip")) skip(); });
-  show(); document.addEventListener("click", e => { if (!e.target.closest?.(".tune")) return; on = !heard(); save(KEY, on ? "" : "off"); if (on) play(); else { hush(); find().classList.remove("on"); find().setAttribute("aria-pressed", false); document.querySelector(".song").textContent = ""; } });
+  show(); document.addEventListener("click", e => { if (!e.target.closest?.(".tune")) return; const radio = held; quiet(); on = radio || !heard(); save(KEY, on ? "" : "off"); if (on) play(); else { hush(); find().classList.remove("on"); find().setAttribute("aria-pressed", false); document.querySelector(".song").textContent = ""; } });
   document.addEventListener("visibilitychange", () => { if (on && ctx) document.hidden ? hush() : play(); });
-  const first = ["pointerdown", "pointerup", "click", "keydown"], wake = e => { if (heard() || !on) return first.forEach(k => removeEventListener(k, wake, true)); if (!e.target.closest?.(".tune, .skip")) play(); };   // the first touch anywhere starts it
+  const first = ["pointerdown", "pointerup", "click", "keydown"], wake = e => { if (heard() || !on) return first.forEach(k => removeEventListener(k, wake, true)); if (!e.target.closest?.(".tune, .skip, .radio")) play(); };   // the first touch anywhere starts it
   first.forEach(k => addEventListener(k, wake, true)); if (on && navigator.getAutoplayPolicy?.("audiocontext") === "allowed") play();
 
   // ----- his little noises, only while the sound is on -----
@@ -145,5 +147,6 @@ const Sound = (() => {
     run(t) { FX.squeak(t); for (let i = 0; i < 10; i++) b.hiss(t + .2 + i * .065, .03, 1100, .28 * (1 - i / 11)); },
     snore(t) { b.hiss(t, .9, 420, .12); }
   };
-  return { show, fx(name) { if (heard()) FX[name]?.(ctx.currentTime + .01); }, band, bar, songs };
+  const hold = yes => { if (held === yes) return; held = yes; if (yes) { hush(); setTimeout(show, 900); } else if (on && ctx) play(); };   // the radio asks for silence
+  return { hold, show, fx(name) { if (heard()) FX[name]?.(ctx.currentTime + .01); }, band, bar, songs };
 })();

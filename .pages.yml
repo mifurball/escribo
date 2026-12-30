@@ -101,6 +101,21 @@ content:
       - { name: week_description, label: Describe the picture of the week, type: string }
       - { name: week_caption, label: Words beside the picture of the week, type: text }
 
+  - name: radio
+    label: Radio
+    type: file
+    path: _data/radio.yml
+    fields:
+      - { name: playlist, label: A playlist of your own, description: "Optional. The link of a YouTube or YouTube Music playlist that is Unlisted or Public. When it is filled in, the radio plays it instead of the songs below.", type: string }
+      - name: songs
+        label: Songs
+        description: They play in a surprise order.
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Song and artist, type: string }
+          - { name: link, label: YouTube link of the song, type: string, required: true }
+
   - name: lines
     label: Little lines
     type: file

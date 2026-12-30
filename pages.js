@@ -10,7 +10,8 @@
       if (!back) { spots.set(key, scrollY); key = String(Math.random()); history.pushState({ key }, "", url.href); } else key = history.state?.key || "first";
       shown = bare(url); root.classList.remove("night", "lights-out", "crickets"); root.classList.toggle("open", url.hash === "#open");
       document.title = d.title; document.body.className = d.body.className; d.querySelectorAll("script").forEach(s => s.remove());
-      document.body.replaceChildren(...d.body.childNodes); drawSite(); Sound.show?.(); scrollTo(0, back ? spots.get(key) || 0 : 0);
+      const radio = document.querySelector("body > .radio"); [...document.body.childNodes].forEach(c => c !== radio && c.remove()); radio ? radio.before(...d.body.childNodes) : document.body.append(...d.body.childNodes); drawSite(); if (typeof Radio !== "undefined") Radio.draw();   // the radio stays where it is, or it would lose its place in the song
+      Sound.show?.(); scrollTo(0, back ? spots.get(key) || 0 : 0);
       const h = document.querySelector("main"); h.tabIndex = -1; h.style.outline = "none"; h.focus({ preventScroll: true });
     } catch { if (me === trip) back ? location.reload() : location.assign(url.href); }
   };
