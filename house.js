@@ -21,11 +21,16 @@ function House(canvas, photo) {
   const roofs = [1, -1].map(s => ({ s, f: (u, v) => spot((u - .5) * 2 * 1.3 * s, EAVE + RH * v, s * 1.12 * bend(v)) }));
   const faces = f => { const a = f(0, 0), b = f(1, 0), c = f(0, 1); return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < -S * S * .02; };
 
+  let look = [0, 0], eye = null;   // they watch your pointer
+  addEventListener("pointermove", e => { eye = [e.clientX, e.clientY, performance.now()]; }, { passive: true });
+  const gaze = () => { let g = [Math.sin(bobT / 1700), Math.sin(bobT / 2600) * .4]; if (eye && performance.now() - eye[2] < 4000) { const r = canvas.getBoundingClientRect(); g = [(eye[0] - r.left - r.width / 2) / 220, (eye[1] - r.top - r.height * .6) / 200]; const l = Math.hypot(...g); if (l > 1) g = g.map(v => v / l); } look = look.map((v, i) => v + (g[i] - v) * .25); };
+
+  let lite = false, slow = 0;   // devices that struggle get plainer lines and fewer pixels
   function draw() {
     if (!W) return;
     const k = Math.min(W / 3.9, HH / 4.55), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = HH * .5 + S * 1.62 + (still.matches ? 0 : Math.sin(bobT / 1300) * 1.5);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, HH);
-    const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = p.o.w, him = Squirrel(p), { bez, ell } = p;
+    const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = (p.o.fast = lite, p.o.w), dark = document.documentElement.classList.contains("night"), him = Squirrel(p, { look, sway: still.matches ? 0 : Math.sin(bobT / 420), breath: still.matches ? 0 : Math.sin(bobT / 560) }), { bez, ell } = p;
     const blink = !still.matches && bobT % 3700 < 150, sway = still.matches ? 0 : Math.sin(bobT / 900);
 
     // the rug it stands on
@@ -73,7 +78,7 @@ function House(canvas, photo) {
       p.shape([...poly(u => r.f(u, 0), 0, 1), ...poly(v => r.f(1, v), 0, 1), ...poly(v => r.f(0, v), 1, 0)], 1200 + r.s, { fill: "#d9735f" });
       p.o.fast = true; const R = 9, C = 11;
       for (let j = 0; j < R; j++) for (let i = -(j % 2); i < C; i++) { const u0 = Math.max(0, (i + (j % 2) * .5) / C), u1 = Math.min(1, (i + 1 + (j % 2) * .5) / C), v0 = j / R - .02, v1 = Math.min(1, (j + 1.15) / R); if (u1 - u0 < .02) continue; const um = (u0 + u1) / 2, uh = (u1 - u0) / 2; p.shape([r.f(u0, v1), ...ell(0, 0, 1, 1, Math.PI, 0).map(([x, y]) => r.f(um + x * uh, v0 + .055 - y * .055)).filter((_, n) => n % 2 === 0), r.f(u1, v1)], 1210 + j * 13 + i + r.s * 300, { fill: TILE[Math.floor(hash(j * 13 + i + r.s) * 4)], w: lw * .7 }); }
-      p.o.fast = false;
+      p.o.fast = lite;
     };
     const seen = roofs.filter(r => faces(r.f)).sort((a, b) => a.s * Math.cos(rot) - b.s * Math.cos(rot)); if (seen.length > 1) tiles(seen[0]);
     // chimney
@@ -86,23 +91,23 @@ function House(canvas, photo) {
 
     // on the ridge, chin down, where he can see everything
     const c = Math.cos(rot), tw = (Math.abs(c) * .5 + .5) * (c < 0 ? -1 : 1), [rx, ry] = spot(-.3, TOP + .01, 0);
-    him.lying(([x, y]) => [rx + S * .56 * (x + .55) * tw, ry + S * .56 * y], 1600, { shut: !still.matches && bobT % 9000 > 6500, tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.8, .3], [-1.9, .42, -1.94, .6, -1.9 + sway * .06, .78]] });
+    him.lying(([x, y]) => [rx + S * .56 * (x + .55) * tw, ry + S * .56 * y], 1600, { shut: !still.matches && (dark || bobT % 9000 > 6500), tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.8, .3], [-1.9, .42, -1.94, .6, -1.9 + sway * .06, .78]] });
     p.flecks(W, HH, dpr);
     onTop?.();
   }
 
-  function size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; W = b.width; HH = b.height; dpr = Math.min(2, devicePixelRatio || 1); canvas.width = W * dpr; canvas.height = HH * dpr; draw(); }
+  function size() { const b = canvas.getBoundingClientRect(); if (!b.width) return; W = b.width; HH = b.height; dpr = Math.min(lite ? 1.25 : 2, devicePixelRatio || 1); canvas.width = W * dpr; canvas.height = HH * dpr; draw(); }
   new ResizeObserver(size).observe(canvas);
 
   let acc = 0, cost = 0;
   function tick(now) {
     const dt = Math.min(60, now - last || 16); last = now;
     if (canvas.offsetParent && !document.hidden) {
-      acc += dt; bobT += dt;
+      acc += dt; bobT += dt; gaze();
       if (done) { opening = Math.min(1, opening + dt / 750); const u = 1 - (1 - opening) ** 3; rot = from + (to - from) * u; if (opening === 1) { const f = done; done = null; f(); } }
       else if (!drag) { vel += ((still.matches ? 0 : .00042) - vel) * .03; rot += vel * dt; }
       if (acc > Math.max(30, Math.min(90, cost * 2))) { acc = 0; const t = performance.now(); // slower devices draw fewer frames
-        const b = still.matches ? 0 : Math.floor(now / 260) % 3; boil = b; if (!still.matches || drag || opening || Math.abs(vel) > 1e-5) { draw(); cost = cost * .8 + (performance.now() - t) * .2; } }
+        const b = still.matches ? 0 : Math.floor(now / 260) % 3; boil = b; if (!still.matches || drag || opening || Math.abs(vel) > 1e-5) { draw(); cost = cost * .8 + (performance.now() - t) * .2; if (!lite && cost > 20 && ++slow > 12) { lite = true; size(); } } }
     }
     requestAnimationFrame(tick);
   }

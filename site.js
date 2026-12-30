@@ -31,6 +31,11 @@
     yarn(p, w, h) { const r = w * .34, x = w * .44, y = h * .42; p.line(p.bez([x + r * .5, y + r * .8], [w * .9, h * .8, w * .5, h * .98, w * .96, h * .92]), 1, { w: 2.6 }); p.shape(p.ell(x, y, r), 2, { fill: "#c3b1e0", w: 3 }); for (const [a, k] of [[.5, .35], [.5, .7], [-.8, .5], [-.8, .15], [1.8, .6]]) p.line(p.ell(x, y, r * .96, r * k, .3, 2.8, a), 3 + a * 7 + k * 9, { w: 1.8, amp: .6 }); },
     key(p, w, h) { p.line([[w * .42, h * .5], [w * .94, h * .5]], 1, { w: 4 }); for (const x of [.76, .9]) p.line([[w * x, h * .5], [w * x, h * .7]], 2 + x, { w: 3.4 }); p.shape(p.bez([w * .24, h * .78], [-w * .1, h * .4, w * .1, h * .1, w * .24, h * .36], [w * .38, h * .1, w * .58, h * .4, w * .24, h * .78]), 4, { fill: "#f4d28c", w: 3 }); },
     mug(p, w, h) { p.line(p.ell(w * .7, h * .62, w * .17, h * .15, -1.6, 1.6), 1, { w: 4 }); p.shape(p.bez([w * .16, h * .4], [w * .18, h * .7, w * .2, h * .92, w * .3, h * .94], [w * .4, h * .96, w * .56, h * .96, w * .62, h * .92], [w * .7, h * .8, w * .7, h * .6, w * .72, h * .4]), 2, { fill: "#c9d66e", w: 3 }); for (const x of [.34, .52]) p.line(p.bez([w * x, h * .3], [w * (x - .08), h * .2, w * (x + .08), h * .14, w * x, h * .04]), 3 + x, { w: 2.2 }); },
+    // sun and moon, the bowl of nuts, and the stars that come out at night
+    sun(p, w, h) { const m = w / 2; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, r = i % 2 ? .47 : .43; p.line([[m + Math.cos(a) * w * .33, m + Math.sin(a) * w * .33], [m + Math.cos(a) * w * r, m + Math.sin(a) * w * r]], i, { w: 3 }); } p.shape(p.ell(m, m, w * .26), 20, { fill: "#f7d27a", w: 3 }); for (const s of [-1, 1]) { p.shape(p.ell(m + s * w * .09, m - w * .03, w * .02), 21 + s, { fill: color, w: 1 }); p.shape(p.ell(m + s * w * .15, m + w * .05, w * .035, w * .025), 25 + s, { fill: "#f2a093", stroke: null }); } p.line(p.bez([m - w * .06, m + w * .05], [m - w * .03, m + w * .1, m + w * .03, m + w * .1, m + w * .06, m + w * .05]), 30, { w: 2.2 }); },
+    moon(p, w, h) { const m = w / 2; p.shape(p.bez([w * .6, h * .1], [w * .2, h * .06, w * .06, h * .5, w * .26, h * .76], [w * .44, h * .98, w * .8, h * .9, w * .88, h * .66], [w * .62, h * .74, w * .38, h * .5, w * .6, h * .1]), 1, { fill: "#f7e3a6", w: 3 }); p.line(p.bez([w * .24, h * .5], [w * .27, h * .54, w * .32, h * .54, w * .35, h * .5]), 3, { w: 2.2 }); p.shape(p.star(w * .8, h * .28, w * .09, .2), 5, { fill: "#f7e3a6", w: 2 }); },
+    stars(p, w, h) { for (let i = 0; i < w * h / 9000; i++) { const x = hash(i) * w, y = hash(i + .5) * h, r = 2.5 + hash(i + .2) * 6; if (Math.abs(x - w / 2) < 270 && y < 140) continue; r > 6.5 ? p.shape(p.star(x, y, r, hash(i)), i, { fill: "#f7e3a6", w: 1.4, amp: .4 }) : p.shape(p.ell(x, y, r * .35), i, { fill: "#fbf3d2", stroke: null, amp: .2 }); } },
+    treat(p, w, h) { for (const [x, y, r] of [[.3, .42, -.5], [.52, .34, .2], [.72, .43, .7], [.42, .5, .1], [.62, .52, -.3]]) nut(p, w * x, h * y, w * .13, r, 20 + x * 90); p.shape(p.bez([w * .08, h * .54], [w * .12, h * .8, w * .26, h * .94, w * .5, h * .94], [w * .74, h * .94, w * .88, h * .8, w * .92, h * .54], [w * .7, h * .62, w * .3, h * .62, w * .08, h * .54]), 1, { fill: "#e9eef8", w: 3 }); for (let i = 0; i < 26; i++) { const a = hash(i), b = hash(i + .5); p.shape(p.ell(w * (.2 + a * .6), h * (.66 + b * .2), 1.4 + hash(i + .2) * 2), 50 + i, { fill: "#5f7ec9", stroke: null, amp: 0 }); } },
     nut(p, w, h) { nut(p, w / 2, h * .5, w * .32, .3, 5); },
     // the roof, and the attic where every entry of the year becomes a nut in the jar
     roof(p, w, h, el) {
@@ -45,29 +50,33 @@
         const len = q.reduce((r, a, i) => i ? r + Math.hypot(a[0] - q[i - 1][0], a[1] - q[i - 1][1]) : 0, 0), N = Math.round(len / (D * .62));
         for (let i = N; i >= 0; i--) for (const row of [0, 1]) { const [x, y, nx, ny] = at(Math.min(1, (i + row * .5) / N)), a = Math.atan2(ny, nx) , r = D * .44, cx = x + nx * D * (.62 - row * .55), cy = y + ny * D * (.62 - row * .55); p.shape(p.ell(cx, cy, r * 1.02, r * .86, 0, TAU, a), 100 + i * 5 + row + s * 400, { fill: TILE[Math.floor(hash(i * 3 + row + s) * 4)], w: p.o.w * .8 }); }
         p.line(q.map(([x, y], i) => { const [, , nx, ny] = at(i / n); return [x - nx * D * .28, y - ny * D * .28]; }).filter((_, i) => i > 1), 90 + s, { w: p.o.w * 4.4 }); p.line(q.map(([x, y], i) => { const [, , nx, ny] = at(i / n); return [x - nx * D * .28, y - ny * D * .28]; }).filter((_, i) => i > 1), 90 + s, { w: p.o.w * 2.6, stroke: CREAM }); }
-      him.lying(([x, y]) => [m - 6 * u + (x + .5) * 104 * u, T + 2 * u + y * 104 * u], 1600, { tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.8, .3], [-1.9, .42, -2.0, .6, -1.96, .82]] });
     },
+    // him on the ridge of the roof
+    ridge(p, w, h) { const u = w / 500; return (p, him) => { p.o.w = Math.max(2, 4.2 * u); him.lying(him.at(([x, y]) => [w / 2 - 6 * u + (x + .5) * 104 * u, h - 50 * u + y * 104 * u], 0, 0), 1600, { tail: [[-1.0, -.24], [-1.4, -.2, -1.6, .1, -1.75, .16], [-1.9, .2, -2.1, .0, -2.2, -.2]] }); }; },
     jar(p, w, h, el) {
-      const n = +el.dataset.n, goal = Math.max(1, +el.dataset.goal), him = Squirrel(p), J = Math.min(h * .8, w * .5), x = w * .29, y0 = h - 8, top = y0 - J * 1.12; p.o.w = Math.max(2, w / 90);
+      const n = +el.dataset.n, goal = Math.max(1, +el.dataset.goal), J = Math.min(h * .8, w * .5), x = w * .29, y0 = h - 8, top = y0 - J * 1.12; p.o.w = Math.max(2, w / 90);
       const glass = p.bez([x - J * .34, top], [x - J * .34, top + J * .1, x - J * .5, top + J * .1, x - J * .5, top + J * .3], [x - J * .5, y0 - J * .3, x - J * .5, y0 - J * .1, x - J * .46, y0 - 2], [x - J * .2, y0 + 3, x + J * .2, y0 + 3, x + J * .46, y0 - 2], [x + J * .5, y0 - J * .1, x + J * .5, y0 - J * .3, x + J * .5, top + J * .3], [x + J * .5, top + J * .1, x + J * .34, top + J * .1, x + J * .34, top]);
       p.shape(glass, 1, { fill: "#e6f2f4" });
       // the nuts lie in rows, sized so the jar is full on the day the goal is reached
       const r = Math.min(J * .13, Math.sqrt(J * J * .86 / (goal * 3.1))), cols = Math.floor(J * .94 / (r * 1.9)); p.o.fast = r < 9;
-      him.clip(glass, () => { for (let i = 0; i < Math.min(n, goal * 1.1); i++) { const j = Math.floor(i / cols), k = i % cols; nut(p, x - (cols - 1) * r * .95 + k * r * 1.9 + (j % 2 ? r * .5 : -r * .4), y0 - r * 1.05 - j * r * 1.62 + (hash(i) - .5) * r * .4, r * .92, (hash(i + .5) - .5) * 2.4, 40 + i * 3, 1); } });
+      Squirrel(p).clip(glass, () => { for (let i = 0; i < Math.min(n, goal * 1.1); i++) { const j = Math.floor(i / cols), k = i % cols; nut(p, x - (cols - 1) * r * .95 + k * r * 1.9 + (j % 2 ? r * .5 : -r * .4), y0 - r * 1.05 - j * r * 1.62 + (hash(i) - .5) * r * .4, r * .92, (hash(i + .5) - .5) * 2.4, 40 + i * 3, 1); } });
       p.o.fast = false; p.shape(glass, 1, {}); p.line([[x - J * .4, top + J * .34], [x - J * .4, top + J * .62]], 3, { w: p.o.w * 1.5, stroke: CREAM });
       p.gingham((a, b) => [x - J * .4 + a * J * .8 + (b - .5) * (a - .5) * J * .14, top - J * .13 + b * J * .2 + Math.sin(a * 9) * J * .012 * b], 9, 3, 7); p.shape(p.ell(x, top - J * .12, J * .38, J * .06), 8, { fill: "#eda193" });
-      him.facing(([a, b]) => [w * .6 + a * h * .4, y0 + b * h * .4], 300);
+      return (p, him, L) => { p.o.w = Math.max(2, w / 90); him.facing(([a, b]) => [w * .6 + a * h * .4, y0 - (L.hop || 0) * h * .1 + b * h * .4], 300); };
     },
     // one room of the house: wallpaper, floor and whatever he is up to in there
     room(p, w, h, el) {
-      const i = +el.dataset.i, him = Squirrel(p), f = Math.max(12, w * .045), k = w / 500, wall = ["#f8ead8", "#dcecf0", "#f9e0d8", "#eef0d2", "#ece4f2", "#fbeec8"][i % 6]; p.o.w = Math.max(2, 5.4 * k);
+      const i = +el.dataset.i, f = Math.max(12, w * .045), k = w / 500, wall = ["#f8ead8", "#dcecf0", "#f9e0d8", "#eef0d2", "#ece4f2", "#fbeec8"][i % 6]; p.o.w = Math.max(2, 5.4 * k);
       p.shape(p.rect(2, 2, w - 4, h - 4), 1, { fill: wall });
       p.ctx.globalAlpha = .42; const d = Math.max(34, w / 8.4), t = el.parentElement.querySelector(".piece h3"), t0 = t ? t.offsetTop + t.offsetParent.offsetTop - 12 : 0, t1 = t ? t.offsetParent.offsetTop + t.offsetParent.offsetHeight + 8 : 0;   // no pattern behind the words
       for (let b = 0, y = d * .5; y < h - f; y += d * .92, b++) if (y < t0 || y > t1) for (let x = (b % 2) * d / 2 + d * .3; x < w - 6; x += d) { const q = 900 + x + b * 9; i % 3 === 0 ? p.shape(heart(p, x, y, d * .1), q, { w: 1.6, amp: .3 }) : i % 3 === 1 ? p.shape(p.star(x, y, d * .11), q, { w: 1.4, amp: .3 }) : p.line([[x, y - d * .16], [x, y + d * .16]], q, { w: 1.8, amp: .6 }); }
       p.ctx.globalAlpha = 1;
-      p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(4, 0, w - 8, h - f); p.ctx.clip(); him.scenes[el.dataset.scene](([x, y]) => [x * k, h - f - (360 - y) * k]); p.ctx.restore();
       p.shape(p.rect(2, h - f, w - 4, f - 2), 5, { fill: "#dba77f" }); for (let x = w * .13; x < w; x += w * .19) p.line([[x + hash(x) * 14, h - f], [x + hash(x) * 14, h - 2]], 60 + x, { w: p.o.w * .5 });
-      p.shape(p.rect(2, 2, w - 4, h - 4), 1, {});
+      return (p, him, L) => {
+        const g = h - f - 360 * k; p.o.w = Math.max(2, 5.4 * k); p.o.amp = 1.3; p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(4, 0, w - 8, h - f); p.ctx.clip(); him.scenes[el.dataset.scene](([x, y]) => [x * k, h - f - (360 - y) * k]);
+        if (L.cover) p.gingham((a, b) => [w * a, g + b * 360 * k * L.cover + Math.sin(a * 12) * 3 * b], 12, 9, 700); p.ctx.restore();
+        if (L.night) { p.ctx.fillStyle = "rgba(52,50,120,.13)"; p.ctx.fillRect(3, 3, w - 6, h - 6); } p.o.amp = 1.5; p.shape(p.rect(2, 2, w - 4, h - 4), 1, {});
+      };
     },
     // the ground floor step, the rug and the flowerpots
     step(p, w, h) {
@@ -89,11 +98,16 @@
     curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); nut(p, w / 2, y - 1, 7, 0, 3); },
   };
 
+  const play = Play({ nut, heart });
   const paint = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h || (el._w === w && el._h === h)) return; el._w = w; el._h = h;
     const d = Math.min(2, devicePixelRatio || 1, 8000 / h); el.width = w * d; el.height = h * d;
     const ctx = el.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
-    const p = pen(ctx, { color: el.dataset.ink === "red" ? RED : color, w: 3.4 }); p.ctx = ctx; draws[el.dataset.draw](p, w, h, el); p.flecks(w, h, d);
+    const p = pen(ctx, { color: el.dataset.ink === "red" ? RED : color, w: 3.4 }); p.ctx = ctx; const live = draws[el.dataset.draw](p, w, h, el); p.flecks(w, h, d); if (!live) return;
+    // the parts that never move are kept as a picture; he is drawn on top of it, again and again
+    const still = document.createElement("canvas"); still.width = el.width; still.height = el.height; still.getContext("2d").drawImage(el, 0, 0);
+    el._stage = (L = {}, boil = 0) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, el.width, el.height); ctx.drawImage(still, 0, 0); ctx.setTransform(d, 0, 0, d, 0, 0); const p = pen(ctx, { color: RED, w: 3.4, boil }); p.ctx = ctx; live(p, Squirrel(p, L), L); p.flecks(w, h, d); };
+    el._stage();
   };
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
@@ -109,6 +123,8 @@
     });
   }
 
+  document.querySelector(".jar")?.addEventListener("click", e => e.target.animate([{ rotate: "0deg" }, { rotate: "4deg" }, { rotate: "-4deg" }, { rotate: "2deg" }, { rotate: "0deg" }], 420));
+
   // ----- opening and closing the house (home page only) -----
   const hero = document.querySelector(".hero");
   if (hero) {
@@ -116,7 +132,7 @@
     const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) house.reset(); };
     const isOpen = () => location.hash === "#open";
     let busy = false;
-    const open = e => { e?.preventDefault(); if (busy) return; busy = true; hero.classList.add("leaving"); house.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
+    const open = e => { e?.preventDefault(); if (busy) return; busy = true; const r = cv.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .6, "heart", 12); hero.classList.add("leaving"); house.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
     cv.addEventListener("open", open);
     hero.querySelector(".cta").addEventListener("click", open);
     addEventListener("hashchange", () => show(isOpen()));

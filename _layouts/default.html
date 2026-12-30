@@ -14,10 +14,12 @@
   </nav>
   <main>
 {{ content }}
-  </main>
+{% unless page.home %}    <canvas class="track" aria-hidden="true"></canvas>
+{% endunless %}  </main>
   <script src="{{ '/crayon.js' | relative_url }}"></script>
-  {% if page.home %}<script src="{{ '/squirrel.js' | relative_url }}"></script>
-  <script src="{{ '/house.js' | relative_url }}"></script>{% endif %}
+  <script src="{{ '/squirrel.js' | relative_url }}"></script>
+  <script src="{{ '/play.js' | relative_url }}"></script>
+  {% if page.home %}<script src="{{ '/house.js' | relative_url }}"></script>{% endif %}
   <script src="{{ '/site.js' | relative_url }}"></script>
 </body>
 </html>

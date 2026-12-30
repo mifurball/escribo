@@ -1,8 +1,8 @@
-{%- comment -%} The piece's own picture, or one of twelve squirrel drawings when it has none. {%- endcomment -%}
+{%- comment -%} The piece's own picture, or one of the squirrel drawings when it has none. {%- endcomment -%}
 {%- assign src = include.post.picture -%}
 {%- if src == nil or src == "" -%}
-  {%- assign names = "shelf,lap,dinner,hello,blanket,tube,rail,jumper,curtains,bed,wardrobe,armrest" | split: "," -%}
-  {%- assign n = include.post.date | date: "%j" | plus: 0 | modulo: 12 -%}
+  {%- assign names = "held,cap,shelf,quilt,dinner,hello,glove,blanket,tube,towel,sofa,rail,fruit,jumper,highfive,curtains,hoodie,lap,bed,fleece,wardrobe,armrest" | split: "," -%}
+  {%- assign n = include.post.date | date: "%j" | plus: 0 | modulo: 22 -%}
   {%- assign src = "/art/squirrel-" | append: names[n] | append: ".png" -%}
 {%- endif -%}
 {{- src | relative_url | escape -}}

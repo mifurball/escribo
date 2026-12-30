@@ -9,6 +9,8 @@ home: true
 {%- for post in site.posts -%}{%- assign y = post.date | date: "%Y" -%}{%- if y == year -%}{%- assign done = done | plus: 1 -%}{%- endif -%}{%- endfor -%}
 {%- assign rooms = "rail:napping along the curtain rail|tube:looking out of a paper roll on top of the fridge|hello:saying hello, very close|wardrobe:climbing out of the jumpers in the wardrobe|bed:stretched out on the bed beside a book|shelf:sitting on the shelf above a vase|dinner:eating a squash|blanket:asleep in a ball on a blue blanket|curtains:peeping over the curtains|jumper:sitting in a jumper in a green bag|armrest:asleep on the arm of the desk chair|lap:being petted on a lap" | split: "|" %}
     <section class="hero">
+      <canvas class="stars" data-draw="stars" aria-hidden="true"></canvas>
+      <button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="moon" aria-hidden="true"></canvas></button>
       <h1>{% if site.title == "aMiu" %}<canvas data-draw="name" aria-hidden="true"></canvas><span>aMiu</span>{% else %}{{ site.title | escape }}{% endif %}</h1>
       <p class="tagline">{{ home.tagline | escape }}</p>
       <canvas class="house"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn crooked little house, slowly turning. A squirrel looks out over the half door and another naps on the roof"></canvas>
@@ -20,9 +22,12 @@ home: true
     </section>
 
     <section class="inside" aria-label="Writings">
+      <canvas class="stars" data-draw="stars" aria-hidden="true"></canvas>
+      <button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="moon" aria-hidden="true"></canvas></button>
       <div class="home">
         <div class="attic">
           <canvas class="roof" data-draw="roof" aria-hidden="true"></canvas>
+          <canvas class="ridge" data-draw="ridge" aria-hidden="true"></canvas>
           {% if year != "" %}<canvas class="jar" data-draw="jar" data-n="{{ done }}" data-goal="{{ goal }}" aria-hidden="true"></canvas>
           <p>{% if done == 0 %}a jar for {{ goal }} entries in {{ year }}{% elsif done >= goal %}the {{ year }} jar is full: {{ done }} entries!{% else %}{{ done }} of {{ goal }} entries in {{ year }}{% endif %}</p>{% endif %}
         </div>
@@ -45,5 +50,6 @@ home: true
           <p>{{ home.week_caption | escape }}</p>
         </div>
       </div>
+      <button class="treat" type="button" aria-label="Give the squirrel a nut" title="Drag a nut to him"><canvas data-draw="treat" aria-hidden="true"></canvas><span>feed me!</span></button>
       <footer>written and squirreled away by {{ site.title | escape }}</footer>
     </section>
