@@ -6,12 +6,16 @@
   <title>{% if page.title %}{{ page.title | escape }} · {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
   <script>document.documentElement.classList.add("js"); if (location.hash === "#open") document.documentElement.classList.add("open");
     // the pencil only shows on aMiu's own devices: opening /desk/ once switches it on there
-    try { if (/\/desk\/$/.test(location.pathname)) localStorage.setItem("amiu-desk", "1"); if (localStorage.getItem("amiu-desk")) document.documentElement.classList.add("mine"); } catch {}</script>{% if page.desk %}
-  <meta name="robots" content="noindex">
+    try { if (/\/desk\/$/.test(location.pathname)) localStorage.setItem("amiu-desk", "1"); if (localStorage.getItem("amiu-desk")) document.documentElement.classList.add("mine"); } catch {}</script>
+  <link rel="icon" type="image/png" sizes="96x96" href="{{ '/icon.png' | relative_url }}">{% unless page.desk or page.lost %}
+  <link rel="apple-touch-icon" href="{{ '/icon-big.png' | relative_url }}">
+  {% include preview.html %}{% endunless %}{% if page.desk or page.lost %}
+  <meta name="robots" content="noindex">{% endif %}{% if page.desk %}
   <meta name="apple-mobile-web-app-title" content="escribo">
   <link rel="apple-touch-icon" href="{{ '/pencil.png' | relative_url }}">{% endif %}
   <link rel="stylesheet" href="{{ '/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-</head>
+{% if site.goatcounter and site.goatcounter != "" %}  <meta name="visits" content="https://{{ site.goatcounter }}.goatcounter.com/count">
+{% endif %}</head>
 <body{% unless page.home %} class="page"{% endunless %}>
   <nav class="corners">
     {% if page.home %}<a class="home-only" href="{{ '/writings.html' | relative_url }}">all writings</a><a class="shut" href="#">← close it</a>{% else %}<a href="{{ '/' | relative_url }}#open">←&nbsp;<span class="wide">back&nbsp;to&nbsp;</span><span class="wide small">the&nbsp;</span>house</a>{% endif %}

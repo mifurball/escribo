@@ -1,0 +1,18 @@
+{%- comment -%} What a chat or social app shows when somebody shares a page: a title, a line of text and a picture. {%- endcomment -%}
+{%- assign words = page.summary -%}
+{%- if page.collection == "posts" -%}
+  {%- if words == nil or words == "" -%}{%- assign words = page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}{%- endif -%}
+{%- elsif page.layout == "about" -%}{%- assign words = page.content | strip_html | normalize_whitespace | truncate: 160 -%}
+{%- endif -%}
+{%- if words == nil or words == "" -%}{%- assign words = site.data.home.tagline | default: site.description -%}{%- endif -%}
+{%- capture name -%}{% if page.title and page.home != true %}{{ page.title }}{% else %}{{ site.title }}{% endif %}{%- endcapture -%}
+{%- capture picture -%}{% if page.collection == "posts" %}{% include picture.html post=page %}{% else %}{{ '/art/share.jpg' | relative_url }}{% endif %}{%- endcapture -%}
+<meta name="description" content="{{ words | escape }}">
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta property="og:type" content="{% if page.collection == 'posts' %}article{% else %}website{% endif %}">
+  <meta property="og:title" content="{{ name | escape }}">
+  <meta property="og:description" content="{{ words | escape }}">
+  <meta property="og:url" content="{{ page.url | replace: 'index.html', '' | absolute_url }}">
+  <meta property="og:image" content="{% unless picture contains '://' %}{{ site.url }}{% endunless %}{{ picture }}">
+  <meta property="og:image:alt" content="{% if page.collection == 'posts' and page.picture_description and page.picture_description != '' %}{{ page.picture_description | escape }}{% elsif page.collection == 'posts' %}A crayon drawing of Amiu the squirrel{% else %}A crayon apartment building under a night sky, with Amiu the squirrel at the door{% endif %}">
+  <meta name="twitter:card" content="summary_large_image">

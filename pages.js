@@ -3,6 +3,11 @@
 {
   const root = document.documentElement, version = d => d.querySelector('script[src*="site.js"]')?.getAttribute("src"), mine = version(document), bare = u => u.origin + u.pathname + u.search;
   let shown = bare(location), trip = 0; const spots = new Map(); let key = history.state?.key || "first"; history.scrollRestoration = "manual";
+  // Visitor statistics (GoatCounter, no cookies): every page somebody reads is counted, also when it is swapped in. aMiu's own devices, the ones with the pencil, are left out
+  const visit = document.querySelector('meta[name="visits"]')?.content, waiting = []; let from;
+  const count = () => { if (!visit || root.classList.contains("mine") || /\/desk\/$/.test(location.pathname)) return; const v = { path: document.querySelector(".lost") ? "lost page" : location.pathname.replace(/index\.html$/, ""), title: document.title }; if (from) v.referrer = from; from = location.origin + location.pathname; window.goatcounter?.count ? goatcounter.count(v) : waiting.push(v); };
+  if (visit && !root.classList.contains("mine")) { window.goatcounter = { no_onload: true }; const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = visit; s.onload = () => waiting.splice(0).forEach(v => goatcounter.count(v)); document.head.append(s); }
+  count();
   const turn = async (url, back) => {
     const me = ++trip; try {
       const r = await fetch(url.pathname + url.search, { cache: "no-cache" }); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw 0;
@@ -10,7 +15,7 @@
       if (!back) { spots.set(key, scrollY); key = String(Math.random()); history.pushState({ key }, "", url.href); } else key = history.state?.key || "first";
       shown = bare(url); root.classList.remove("night", "lights-out", "crickets"); root.classList.toggle("open", url.hash === "#open");
       document.title = d.title; document.body.className = d.body.className; d.querySelectorAll("script").forEach(s => s.remove());
-      const radio = document.querySelector("body > .radio"); [...document.body.childNodes].forEach(c => c !== radio && c.remove()); radio ? radio.before(...d.body.childNodes) : document.body.append(...d.body.childNodes); drawSite(); if (typeof Radio !== "undefined") Radio.draw();   // the radio stays where it is, or it would lose its place in the song
+      const radio = document.querySelector("body > .radio"); [...document.body.childNodes].forEach(c => c !== radio && c.remove()); radio ? radio.before(...d.body.childNodes) : document.body.append(...d.body.childNodes); drawSite(); count(); if (typeof Radio !== "undefined") Radio.draw();   // the radio stays where it is, or it would lose its place in the song
       Sound.show?.(); scrollTo(0, back ? spots.get(key) || 0 : 0);
       const h = document.querySelector("main"); h.tabIndex = -1; h.style.outline = "none"; h.focus({ preventScroll: true });
     } catch { if (me === trip) back ? location.reload() : location.assign(url.href); }

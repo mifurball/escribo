@@ -4,6 +4,8 @@ description: A small house for stories, poems and other curiosities.
 url: https://mifurball.github.io
 # If you ever rename the GitHub repository, change this to match.
 baseurl: /escribo
+# Visitor statistics: the code of the GoatCounter account (https://m4ithi.goatcounter.com). Empty turns them off.
+goatcounter: m4ithi
 timezone: Asia/Ho_Chi_Minh
 # Without this, a piece dated a few hours ahead would stay hidden.
 future: true
