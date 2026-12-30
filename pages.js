@@ -5,7 +5,7 @@
   let shown = bare(location), trip = 0; const spots = new Map(); let key = history.state?.key || "first"; history.scrollRestoration = "manual";
   const turn = async (url, back) => {
     const me = ++trip; try {
-      const r = await fetch(url.pathname + url.search); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw 0;
+      const r = await fetch(url.pathname + url.search, { cache: "no-cache" }); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw 0;
       const d = new DOMParser().parseFromString(await r.text(), "text/html"); if (me !== trip) return; if (!d.querySelector("main") || version(d) !== mine) throw 0;   // the site has been updated: load it afresh
       if (!back) { spots.set(key, scrollY); key = String(Math.random()); history.pushState({ key }, "", url.href); } else key = history.state?.key || "first";
       shown = bare(url); root.classList.remove("night", "lights-out", "crickets"); root.classList.toggle("open", url.hash === "#open");
@@ -20,4 +20,10 @@
     e.preventDefault(); turn(url);
   });
   addEventListener("popstate", () => { if (bare(location) !== shown) { spots.set(key, scrollY); turn(new URL(location.href), true); } });
+  // Browsers keep a saved copy of each page for ten minutes. If this is an old copy, swap it for today's before anybody has touched anything, once.
+  let touched = false; for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => { touched = true; }, { once: true, capture: true });
+  if (location.protocol.startsWith("http")) fetch(location.pathname + location.search, { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(t => {
+    const now = t && version(new DOMParser().parseFromString(t, "text/html")); let seen; try { seen = sessionStorage.getItem("amiu-fresh"); } catch { return; }
+    if (now && now !== mine && now !== seen && !touched) { sessionStorage.setItem("amiu-fresh", now); location.reload(); }
+  }).catch(() => {});
 }
