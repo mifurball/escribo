@@ -2,12 +2,16 @@
 layout: default
 ---
 {%- capture picture_src -%}src="{{ '/art/' | relative_url }}{%- endcapture -%}
-    <article class="read">
+    <article class="me">
       <h1>{{ page.title | escape }}</h1>
-      {% if site.data.lines.about %}<p class="line">{{ site.data.lines.about | escape }}</p>{% endif %}
-      <canvas class="curl" data-draw="curl" aria-hidden="true"></canvas>
-      <div class="body">
+      <div class="words">
+        {% if site.data.lines.about %}<p>{{ site.data.lines.about | escape }}</p>{% endif %}
 {{ content | replace: 'src="art/', picture_src | replace: 'src="/art/', picture_src }}
       </div>
-      {% if page.picture and page.picture != "" %}<div class="photo"><img src="{{ page.picture | relative_url }}" alt="{{ page.picture_description | escape }}"><canvas data-draw="frame" aria-hidden="true"></canvas></div>{% endif %}
+      {% if page.picture and page.picture != "" %}<div class="cupboard">
+        <img src="{{ page.picture | relative_url }}" alt="{{ page.picture_description | escape }}">
+        <canvas data-draw="cupboard" aria-hidden="true"></canvas>
+        <button type="button" aria-label="Open the cupboard doors" aria-pressed="false"></button>
+        <canvas class="on-top" data-draw="ontop" data-scene="cupboard" data-only="cupboard" role="img"></canvas>
+      </div>{% endif %}
     </article>

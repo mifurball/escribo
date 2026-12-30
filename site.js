@@ -64,6 +64,28 @@
         if (L.night) { p.ctx.fillStyle = "rgba(52,50,120,.13)"; p.ctx.fillRect(3, 3, w - 6, h - 6); } p.o.amp = 1.5; p.shape(p.rect(2, 2, w - 4, h - 4), 1, {});
       };
     },
+    // the about page: a cupboard that opens (el._open: 0 shut, 1 wide open), with your picture inside
+    cupboard(p, w, h, el) {
+      const u = w / 500, P = q => q.map(([x, y]) => [x * u, y * u]), W = 6.4 * u, sh = (q, i, fill = CREAM, k) => p.shape(P(q), i, { fill, w: W, amp: 1.9, ...k }), T = Things(p);
+      for (const x of [112, 344]) sh(p.bez([x, 640], [x - 6, 668, x + 2, 684, x + 14, 686], [x + 22, 688, x + 34, 684, x + 44, 640]), 2 + x);
+      sh([[84, 176], [416, 176], [420, 646], [80, 646]], 1); sh(p.bez([60, 176], [58, 150, 70, 146, 96, 146], [150, 148, 200, 132, 250, 134], [300, 132, 350, 148, 404, 146], [430, 146, 442, 150, 440, 176], [320, 182, 180, 170, 60, 176]), 4);
+      sh([[104, 518], [396, 516], [394, 616], [106, 618]], 6); sh(p.ell(250, 568, 11), 8, "#f4d28c", { w: W * .8 }); p.line(P([[80, 646], [420, 646]]), 9, { w: W });
+      p.gingham((a, b) => [(306 + a * 62 + b * 5) * u, (508 + b * 44 + Math.sin(a * 6) * 5 * b) * u], 5, 4, 30, { color: "#dc624d" });   // something of his, caught in the drawer
+      p.line(P([[16, 690], [130, 687], [260, 691], [390, 687], [486, 690]]), 12, { w: W * .8 }); T.nut(46 * u, 668 * u, 17 * u, -.3, 40); T.nut(24 * u, 674 * u, 12 * u, .5, 44); T.corn(456 * u, 652 * u, 30 * u, .3, 50);
+      const hole = P([[102, 190], [398, 190], [398, 492], [102, 492]]); p.ctx.save(); p.ctx.globalCompositeOperation = "destination-out"; p.ctx.beginPath(); hole.forEach((a, i) => i ? p.ctx.lineTo(...a) : p.ctx.moveTo(...a)); p.ctx.fill(); p.ctx.restore(); p.shape(hole, 14, { w: W, amp: 1.9 });
+      return p => {
+        const a = (el._open ?? .3) * 2.06, c = Math.cos(a), f = Math.sin(a) * 24;
+        for (const s of [-1, 1]) {
+          const H = 250 + s * 148, at = (x, y) => { const k = f * x * (y * 2 - 1); return [H - s * 148 * c * x, 190 + 302 * y + k]; }, box = (x0, y0, x1, y1) => P([at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)]), k = { w: W * .62, amp: 1.2 };
+          p.shape(box(0, 0, 1, 1), 60 + s, { fill: CREAM, w: W, amp: 1.7 }); if (Math.abs(c) < .12) continue;
+          p.shape(box(.16, .07, .84, .46), 64 + s, k); p.shape(box(.16, .54, .84, .93), 68 + s, k);
+          const [hx, hy] = at(.5, .27), r = 15; p.shape(P(heart(p, 0, 0, r).map(([x, y]) => [hx + x * Math.abs(c), hy + y])), 72 + s, { fill: "#eda193", w: W * .5, amp: .8 });
+          const [lx, ly] = at(.5, .74); for (let i = 0; i < 5; i++) { const t = i * 1.2566 - 1.5708; p.shape(P(p.ell(lx + Math.cos(t) * 12 * Math.abs(c), ly + Math.sin(t) * 12, 8 * Math.abs(c), 8)), 76 + s + i * 2, { fill: "#f4d9ec", w: W * .45, amp: .6 }); } p.shape(P(p.ell(lx, ly, 6 * Math.abs(c), 6)), 88 + s, { fill: "#f4d28c", w: W * .45, amp: .4 });
+          const [kx, ky] = at(.92, .5); p.shape(P(p.ell(kx, ky, 7 * Math.max(.4, Math.abs(c)), 7)), 90 + s, { fill: "#f4d28c", w: W * .5, amp: .5 });
+        }
+      };
+    },
+    ontop(p, w, h, el) { const k = w / 500; return (p, him) => { p.o.w = Math.max(2, 4.6 * k); p.o.amp = 1.1; p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, h); p.ctx.clip(); him.scenes.cupboard(([x, y]) => [x * k, h - (180 - y) * k]); p.ctx.restore(); }; },
     // the ground floor step, the rug and the flowerpots
     step(p, w, h) {
       const u = Math.min(1, w / 760), m = w / 2; p.o.w = Math.max(2.2, 4 * u);
@@ -92,11 +114,20 @@
     const p = pen(ctx, { color: el.dataset.ink === "red" ? RED : color, w: 3.4 }); p.ctx = ctx; const live = draws[el.dataset.draw](p, w, h, el); p.flecks(w, h, d); if (!live) return;
     // the parts that never move are kept as a picture; he is drawn on top of it, again and again
     const still = document.createElement("canvas"); still.width = el.width; still.height = el.height; still.getContext("2d").drawImage(el, 0, 0);
-    el._stage = (L = {}, boil = 0) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, el.width, el.height); ctx.drawImage(still, 0, 0); ctx.setTransform(d, 0, 0, d, 0, 0); const p = pen(ctx, { color: RED, w: 3.4, boil }); p.ctx = ctx; live(p, Squirrel(p, L), L); p.flecks(w, h, d); };
+    el._stage = (L = {}, boil = 0) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, el.width, el.height); ctx.drawImage(still, 0, 0); ctx.setTransform(d, 0, 0, d, 0, 0); const p = pen(ctx, { color, w: 3.4, boil }); p.ctx = ctx; live(p, Squirrel(p, L), L); p.flecks(w, h, d); };
     el._stage();
   };
   const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
   document.querySelectorAll("canvas[data-draw]").forEach(c => ro.observe(c));
+
+  // the cupboard on the about page: it stands ajar, and a tap opens or shuts it
+  const cup = document.querySelector(".cupboard");
+  if (cup) {
+    const c = cup.querySelector("canvas"), b = cup.querySelector("button"), calm = matchMedia("(prefers-reduced-motion: reduce)"); let run = 0, wide = false; c._open = .3;
+    const swing = to => { const from = c._open, t0 = performance.now(), me = ++run, step = now => { if (me !== run || !c.isConnected) return; const t = calm.matches ? 1 : Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.exp(-5.5 * t) * Math.cos(t * 8); c._open = t === 1 ? to : from + (to - from) * e; c._stage?.(); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    b.addEventListener("click", () => { wide = !wide; b.setAttribute("aria-pressed", wide); b.setAttribute("aria-label", wide ? "Shut the cupboard doors" : "Open the cupboard doors"); swing(wide ? 1 : 0); if (wide) { const r = cup.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .45, "heart", 7); } });
+    b.addEventListener("pointerenter", () => { if (!wide) swing(.42); }); b.addEventListener("pointerleave", () => { if (!wide) swing(.3); });
+  }
 
   // Finding one piece among many: type a few letters on the "all writings" page
   const find = document.querySelector(".find input");
