@@ -21,6 +21,7 @@
     e.preventDefault(); turn(url);
   });
   document.addEventListener("click", e => { const w = document.querySelector(".write[open]"); if (w && (!w.contains(e.target) || e.target.closest("a"))) w.open = false; }); document.addEventListener("keydown", e => { const w = e.key === "Escape" && document.querySelector(".write[open]"); if (w) { w.open = false; w.querySelector("summary").focus(); } });   // the pencil's list closes by itself
+  document.addEventListener("click", e => { if (!e.target.closest?.(".put-away")) return; try { localStorage.removeItem("amiu-desk"); } catch {} location.assign(document.querySelector(".corners a").href); });   // on /desk/: hide the pencil on this device
   addEventListener("popstate", () => { if (bare(location) !== shown) { spots.set(key, scrollY); turn(new URL(location.href), true); } });
   // Browsers keep a saved copy of each page for ten minutes. If this is an old copy, swap it for today's before anybody has touched anything, once.
   let touched = false; for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => { touched = true; }, { once: true, capture: true });

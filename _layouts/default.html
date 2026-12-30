@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title | escape }} · {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
-  <script>document.documentElement.classList.add("js"); if (location.hash === "#open") document.documentElement.classList.add("open");</script>
+  <script>document.documentElement.classList.add("js"); if (location.hash === "#open") document.documentElement.classList.add("open");
+    // the pencil only shows on aMiu's own devices: opening /desk/ once switches it on there
+    try { if (/\/desk\/$/.test(location.pathname)) localStorage.setItem("amiu-desk", "1"); if (localStorage.getItem("amiu-desk")) document.documentElement.classList.add("mine"); } catch {}</script>{% if page.desk %}
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-title" content="escribo">
+  <link rel="apple-touch-icon" href="{{ '/pencil.png' | relative_url }}">{% endif %}
   <link rel="stylesheet" href="{{ '/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body{% unless page.home %} class="page"{% endunless %}>
@@ -23,7 +28,6 @@
       {% elsif page.home %}<a href="{{ desk }}/file/home" target="_blank" rel="noopener">edit this page</a>
       {% endif %}<a href="{{ desk }}/collection/writings" target="_blank" rel="noopener">all my stories</a>
       <a href="{{ desk }}/collection/poems" target="_blank" rel="noopener">all my poems</a>
-      <small>only aMiu can get in</small>
     </div>
   </details>
   <main>
