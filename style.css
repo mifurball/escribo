@@ -29,6 +29,7 @@ h1, h2 { font-weight: 400; line-height: 1.15; text-wrap: balance; }
 .corners a { min-height: 44px; padding: 0 8px; display: inline-flex; align-items: center; text-decoration: none; }
 .tune { min-height: 44px; padding: 0 12px 2px; display: inline-flex; align-items: center; gap: 7px; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .tune[hidden] { display: none; }
 .tune svg { opacity: .55; } .tune.on svg { opacity: 1; animation: bob 1.94s ease-in-out infinite; } .tune:not(.on) { text-decoration: line-through 2px; text-decoration-skip-ink: none; } @keyframes bob { 50% { transform: translateY(-4px) rotate(-9deg); } } @media (prefers-reduced-motion: reduce) { .tune.on svg { animation: none; } }
+.tunes { position: relative; } .song { position: absolute; left: 50%; top: 36px; translate: -50% 0; white-space: nowrap; font-size: 17px; line-height: 1.2; opacity: .85; pointer-events: none; }
 .tune:focus-visible { outline: 3px dashed currentColor; outline-offset: -2px; border-radius: 14px; }
 .corners a:hover { text-decoration: underline wavy 1.5px; text-underline-offset: 6px; }
 
@@ -121,7 +122,7 @@ body.page { padding-bottom: 66px; }
 footer { text-align: center; padding: 34px 16px 26px; font-size: 20px; }
 
 /* ===== About: a few words, and a cupboard with your picture in it ===== */
-.me { width: min(460px, calc(100% - 48px)); margin: 0 auto; padding: 6px 0 20px; }
+.me { width: min(460px, calc(100% - 48px)); margin: 0 auto; padding: 16px 0 20px; }
 .me h1 { font-size: clamp(38px, 9vw, 46px); text-align: center; text-transform: lowercase; overflow-wrap: break-word; margin-bottom: 20px; }
 .me .words { width: fit-content; max-width: 100%; margin: 0 auto; font-size: 22px; line-height: 1.5; overflow-wrap: break-word; } .me .words p { margin: 0 0 .85em; text-wrap: balance; } .me .words p:only-child { text-align: center; }
 .cupboard { position: relative; width: min(100%, 420px); aspect-ratio: 500 / 700; margin: 6px auto 0; }

@@ -10,7 +10,7 @@
 <body{% unless page.home %} class="page"{% endunless %}>
   <nav class="corners">
     {% if page.home %}<a class="home-only" href="{{ '/writings.html' | relative_url }}">all writings</a><a class="shut" href="#">← close it</a>{% else %}<a href="{{ '/' | relative_url }}#open">← back to the house</a>{% endif %}
-    <button class="tune" type="button" aria-pressed="false" hidden><svg viewBox="0 0 26 28" width="22" height="24" aria-hidden="true"><path d="M9 22V6.5Q16 6 22 3.5V18.5M9 11Q16 10.500 22 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 22.200C8.500 25.500 2.500 26 2.500 22.800C2.600 19.600 8.500 19.200 9 22.200ZM22 18.700C21.500 22 15.500 22.500 15.500 19.300C15.600 16.100 21.500 15.700 22 18.700Z" fill="currentColor"/></svg>music</button>
+    <span class="tunes"><button class="tune" type="button" aria-pressed="false" hidden><svg viewBox="0 0 26 28" width="22" height="24" aria-hidden="true"><path d="M9 22V6.5Q16 6 22 3.5V18.5M9 11Q16 10.500 22 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 22.200C8.500 25.500 2.500 26 2.500 22.800C2.600 19.600 8.500 19.200 9 22.200ZM22 18.700C21.500 22 15.500 22.500 15.500 19.300C15.600 16.100 21.500 15.700 22 18.700Z" fill="currentColor"/></svg>music</button><span class="song" title="the song that is playing"></span></span>
     <a href="{{ '/about.html' | relative_url }}">about</a>
   </nav>
   <main>
@@ -20,6 +20,7 @@
   <script src="{{ '/crayon.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script src="{{ '/things.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script src="{{ '/squirrel.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script src="{{ '/songs.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script src="{{ '/sound.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script src="{{ '/play.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script src="{{ '/house.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
