@@ -78,7 +78,5 @@ for (const [x, y, id] of [[L.hr + 1, Math.max(L.hr + 1, up), 8], [W - L.hr - 2, 
   for (const h of [c, ...set.querySelectorAll(".stretch, .edge")]) { const held = on => set.classList.toggle("held", !!(on || grab || pull)); h.addEventListener("pointerenter", () => held(true)); h.addEventListener("pointerdown", () => held(true)); h.addEventListener("pointerleave", () => held(false)); for (const k of ends) h.addEventListener(k, () => held(false)); }
   $(".stretch").addEventListener("keydown", e => { const d = { ArrowUp: 20, ArrowLeft: 20, ArrowDown: -20, ArrowRight: -20 }[e.key]; if (d) { e.preventDefault(); if (L.s === MIN && d < 0) smallest(); to(L.s + d); keep(); } });
   addEventListener("resize", () => { at = [0, 0]; set.style.translate = ""; if (open) { resize(size); put(0, 0); big(); } });
-  draw(); document.fonts?.ready.then(draw); // it whispers while Miu talks
-  let was = null; const soft = yes => { try { if (yes && playing) { was = yt.getVolume(); yt.setVolume(Math.min(was, 12)); } else if (!yes && was !== null) { yt.setVolume(was); was = null; } } catch {} };
-  return { draw, off, soft };
+  draw(); document.fonts?.ready.then(draw); return { draw, off };
 })();
