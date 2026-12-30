@@ -7,36 +7,19 @@
 
   const TILE = ["#e58a79", "#f0b1a4", "#e9a08f", "#dc7a6a"];
   const heart = (p, x, y, r) => p.bez([x, y + r], [x - r * 2, y - r * .3, x - r * .9, y - r * 1.7, x, y - r * .5], [x + r * .9, y - r * 1.7, x + r * 2, y - r * .3, x, y + r]);
-  // an acorn, r = half its width
-  const nut = (p, x, y, r, rot, id, z) => {
-    const c = Math.cos(rot), s = Math.sin(rot), m = q => q.map(([a, b]) => [x + (a * c - b * s) * r, y + (a * s + b * c) * r]), k = { w: z || Math.max(1.6, r * .16), amp: Math.min(1, r * .06) };
-    if (!z) p.line(m([[0, -.7], [.12, -1.25]]), id, { ...k, w: k.w * 1.5 });
-    p.shape(m(p.bez([-.72, -.2], [-.76, .5, -.3, .9, 0, 1.15], [.3, .9, .76, .5, .72, -.2])), id + 1, { fill: "#e9b57f", ...k }); p.shape(m(p.bez([-.92, -.15], [-.95, -.7, -.4, -.86, 0, -.86], [.4, -.86, .95, -.7, .92, -.15], [.4, 0, -.4, 0, -.92, -.15])), id + 2, { fill: "#c07c57", ...k });
-  };
+  // a chestnut, r = half its width
+  const nut = (p, x, y, r, rot, id) => Things(p).nut(x, y, r, rot, id);
 
   // ----- drawings, chosen with data-draw="name" -----
   const draws = {
-    // hand-lettered name. Used only while the site is called aMiu.
-    name(p, w, h) {
-      const s = h / 128, m = q => q.map(([x, y]) => [x * s + (w - 366 * s) / 2, y * s + 6 * s]), k = { w: 5.2 * s, amp: 1.1 * s };
-      const L = (i, ...a) => p.line(m(p.bez(...a)), i, k);
-      L(1, [62, 58], [42, 38, 12, 50, 12, 78], [12, 106, 48, 106, 60, 74]); L(2, [63, 50], [60, 76, 58, 102, 76, 101], [90, 100, 90, 84, 79, 86]);
-      L(3, [108, 88], [96, 84, 92, 104, 106, 104], [124, 104, 122, 54, 128, 18], [136, 46, 146, 70, 155, 86], [166, 66, 176, 42, 186, 16], [190, 52, 188, 80, 197, 97], [206, 110, 222, 98, 211, 88]);
-      L(4, [236, 58], [226, 52, 232, 42, 240, 49], [240, 74, 232, 100, 250, 101], [264, 101, 264, 86, 253, 87]);
-      p.shape(m(p.star(241, 24, 11, .2)), 5, { fill: color, w: 1.5 * s, amp: .5 });
-      L(6, [280, 60], [268, 60, 272, 42, 285, 51], [292, 66, 280, 101, 304, 101], [324, 100, 331, 72, 331, 50]); L(7, [331, 50], [330, 76, 328, 101, 345, 101], [360, 100, 358, 84, 347, 87]);
-    },
     wave(p, w, h) { const n = Math.round(w / 9), q = []; for (let i = 0; i <= n * 4; i++) q.push([2 + (w - 4) * i / n / 4, h / 2 + Math.sin(i / 4 * TAU) * h * .26]); p.line(q, 3, { w: 2.2, amp: .5 }); },
-    // little things that float about while the house turns
-    yarn(p, w, h) { const r = w * .34, x = w * .44, y = h * .42; p.line(p.bez([x + r * .5, y + r * .8], [w * .9, h * .8, w * .5, h * .98, w * .96, h * .92]), 1, { w: 2.6 }); p.shape(p.ell(x, y, r), 2, { fill: "#c3b1e0", w: 3 }); for (const [a, k] of [[.5, .35], [.5, .7], [-.8, .5], [-.8, .15], [1.8, .6]]) p.line(p.ell(x, y, r * .96, r * k, .3, 2.8, a), 3 + a * 7 + k * 9, { w: 1.8, amp: .6 }); },
-    key(p, w, h) { p.line([[w * .42, h * .5], [w * .94, h * .5]], 1, { w: 4 }); for (const x of [.76, .9]) p.line([[w * x, h * .5], [w * x, h * .7]], 2 + x, { w: 3.4 }); p.shape(p.bez([w * .24, h * .78], [-w * .1, h * .4, w * .1, h * .1, w * .24, h * .36], [w * .38, h * .1, w * .58, h * .4, w * .24, h * .78]), 4, { fill: "#f4d28c", w: 3 }); },
-    mug(p, w, h) { p.line(p.ell(w * .7, h * .62, w * .17, h * .15, -1.6, 1.6), 1, { w: 4 }); p.shape(p.bez([w * .16, h * .4], [w * .18, h * .7, w * .2, h * .92, w * .3, h * .94], [w * .4, h * .96, w * .56, h * .96, w * .62, h * .92], [w * .7, h * .8, w * .7, h * .6, w * .72, h * .4]), 2, { fill: "#c9d66e", w: 3 }); for (const x of [.34, .52]) p.line(p.bez([w * x, h * .3], [w * (x - .08), h * .2, w * (x + .08), h * .14, w * x, h * .04]), 3 + x, { w: 2.2 }); },
+    snack(p, w, h, el) { const all = Object.keys(SNACKS); Things(p)[el.dataset.snack || all[el.dataset.n % all.length]](w / 2, h * .52, w * .4, 0, 5); },
+    ears(p, w, h) { p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, h * .8); p.ctx.clip(); p.o.w = 2.6; Squirrel(p).face(([x, y]) => [w / 2 + x * w * .8, h * .72 + y * w * .8], 5); p.ctx.restore(); },
     // sun and moon, the bowl of nuts, and the stars that come out at night
     sun(p, w, h) { const m = w / 2; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, r = i % 2 ? .47 : .43; p.line([[m + Math.cos(a) * w * .33, m + Math.sin(a) * w * .33], [m + Math.cos(a) * w * r, m + Math.sin(a) * w * r]], i, { w: 3 }); } p.shape(p.ell(m, m, w * .26), 20, { fill: "#f7d27a", w: 3 }); for (const s of [-1, 1]) { p.shape(p.ell(m + s * w * .09, m - w * .03, w * .02), 21 + s, { fill: color, w: 1 }); p.shape(p.ell(m + s * w * .15, m + w * .05, w * .035, w * .025), 25 + s, { fill: "#f2a093", stroke: null }); } p.line(p.bez([m - w * .06, m + w * .05], [m - w * .03, m + w * .1, m + w * .03, m + w * .1, m + w * .06, m + w * .05]), 30, { w: 2.2 }); },
     moon(p, w, h) { const m = w / 2; p.shape(p.bez([w * .6, h * .1], [w * .2, h * .06, w * .06, h * .5, w * .26, h * .76], [w * .44, h * .98, w * .8, h * .9, w * .88, h * .66], [w * .62, h * .74, w * .38, h * .5, w * .6, h * .1]), 1, { fill: "#f7e3a6", w: 3 }); p.line(p.bez([w * .24, h * .5], [w * .27, h * .54, w * .32, h * .54, w * .35, h * .5]), 3, { w: 2.2 }); p.shape(p.star(w * .8, h * .28, w * .09, .2), 5, { fill: "#f7e3a6", w: 2 }); },
     stars(p, w, h) { for (let i = 0; i < w * h / 9000; i++) { const x = hash(i) * w, y = hash(i + .5) * h, r = 2.5 + hash(i + .2) * 6; if (Math.abs(x - w / 2) < 270 && y < 140) continue; r > 6.5 ? p.shape(p.star(x, y, r, hash(i)), i, { fill: "#f7e3a6", w: 1.4, amp: .4 }) : p.shape(p.ell(x, y, r * .35), i, { fill: "#fbf3d2", stroke: null, amp: .2 }); } },
-    treat(p, w, h) { for (const [x, y, r] of [[.3, .42, -.5], [.52, .34, .2], [.72, .43, .7], [.42, .5, .1], [.62, .52, -.3]]) nut(p, w * x, h * y, w * .13, r, 20 + x * 90); p.shape(p.bez([w * .08, h * .54], [w * .12, h * .8, w * .26, h * .94, w * .5, h * .94], [w * .74, h * .94, w * .88, h * .8, w * .92, h * .54], [w * .7, h * .62, w * .3, h * .62, w * .08, h * .54]), 1, { fill: "#e9eef8", w: 3 }); for (let i = 0; i < 26; i++) { const a = hash(i), b = hash(i + .5); p.shape(p.ell(w * (.2 + a * .6), h * (.66 + b * .2), 1.4 + hash(i + .2) * 2), 50 + i, { fill: "#5f7ec9", stroke: null, amp: 0 }); } },
-    nut(p, w, h) { nut(p, w / 2, h * .5, w * .32, .3, 5); },
+    treat(p, w, h) { const T = Things(p); for (const [n, x, y, r, t] of [["corn", .28, .3, .2, -.5], ["watermelon", .7, .36, .2, .4], ["mango", .5, .26, .17, 0], ["nut", .36, .5, .13, .1], ["rambutan", .6, .5, .15, 0]]) T[n](w * x, h * y, w * r, t, 20 + x * 900); p.shape(p.bez([w * .08, h * .54], [w * .12, h * .8, w * .26, h * .94, w * .5, h * .94], [w * .74, h * .94, w * .88, h * .8, w * .92, h * .54], [w * .7, h * .62, w * .3, h * .62, w * .08, h * .54]), 1, { fill: "#e9eef8", w: 3 }); for (let i = 0; i < 26; i++) { const a = hash(i), b = hash(i + .5); p.shape(p.ell(w * (.2 + a * .6), h * (.66 + b * .2), 1.4 + hash(i + .2) * 2), 50 + i, { fill: "#5f7ec9", stroke: null, amp: 0 }); } },
     // the roof, and the attic where every entry of the year becomes a nut in the jar
     roof(p, w, h, el) {
       const him = Squirrel(p), u = w / 1000, m = w / 2, T = 150 * u, D = Math.max(20, 58 * Math.sqrt(u)); p.o.w = Math.max(2, 4.2 * u);
@@ -73,8 +56,9 @@
       p.ctx.globalAlpha = 1;
       p.shape(p.rect(2, h - f, w - 4, f - 2), 5, { fill: "#dba77f" }); for (let x = w * .13; x < w; x += w * .19) p.line([[x + hash(x) * 14, h - f], [x + hash(x) * 14, h - 2]], 60 + x, { w: p.o.w * .5 });
       return (p, him, L) => {
-        const g = h - f - 360 * k; p.o.w = Math.max(2, 5.4 * k); p.o.amp = 1.3; p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(4, 0, w - 8, h - f); p.ctx.clip(); him.scenes[el.dataset.scene](([x, y]) => [x * k, h - f - (360 - y) * k]);
-        if (L.cover) p.gingham((a, b) => [w * a, g + b * 360 * k * L.cover + Math.sin(a * 12) * 3 * b], 12, 9, 700); p.ctx.restore();
+        const g = h - f - 360 * k; p.o.w = Math.max(2, 5.4 * k); p.o.amp = 1.3; p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(4, 0, w - 8, h - f); p.ctx.clip(); if (L.hide) { const T = Things(p), y = h - f; for (const [i, [a, b, r]] of (L.hide === "nut" || L.hide === "corn" ? [[.28, .11, .11], [.5, .12, .12], [.72, .11, .11], [.4, .29, .11], [.6, .29, .11]] : L.hide === "poop" ? [[.3, .04, .05], [.52, .05, .06], [.7, .04, .05]] : [[.5, .16, .17]]).entries()) T[L.hide](w * a, y - w * b, w * r, (i - 2) * .16, 40 + i * 60); }
+        else him.scenes[el.dataset.scene](([x, y]) => [x * k, h - f - (360 - y) * k]);
+        if (L.cover) p.gingham((a, b) => [w * a + (L.rustle || 0) * b * 9 * Math.sin(a * 3 + 1), g + b * 360 * k * L.cover + Math.sin(a * 12 + (L.rustle || 0) * 2) * (3 + Math.abs(L.rustle || 0) * 5) * b], 12, 9, 700); p.ctx.restore();
         if (L.night) { p.ctx.fillStyle = "rgba(52,50,120,.13)"; p.ctx.fillRect(3, 3, w - 6, h - 6); } p.o.amp = 1.5; p.shape(p.rect(2, 2, w - 4, h - 4), 1, {});
       };
     },
@@ -95,7 +79,7 @@
     // frame around a photo on a reading page
     frame(p, w, h) { p.shape(p.rect(7, 13, w - 14, h - 20), 1, { w: 7, amp: 2.6 }); p.gingham((u, v) => [w / 2 - 52 + u * 104, 3 + v * 26 + u * 4 - 2], 12, 3, 9); },
     sheet(p, w, h) { p.shape(p.rect(6, 6, w - 12, h - 12), 1, { fill: CREAM, w: 4, amp: 2.4 }); },
-    curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); nut(p, w / 2, y - 1, 7, 0, 3); },
+    curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); nut(p, w / 2, y - 1, 8, 0, 3); },
   };
 
   const play = Play({ nut, heart });
@@ -128,7 +112,7 @@
   // ----- opening and closing the house (home page only) -----
   const hero = document.querySelector(".hero");
   if (hero) {
-    const cv = hero.querySelector(".house"), house = window.house = House(cv, cv.dataset.photo);
+    const cv = hero.querySelector(".house"), house = window.house = House(cv, cv.dataset.photo); play.house = house;
     const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) house.reset(); };
     const isOpen = () => location.hash === "#open";
     let busy = false;

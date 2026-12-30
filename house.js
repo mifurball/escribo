@@ -21,6 +21,7 @@ function House(canvas, photo) {
   const roofs = [1, -1].map(s => ({ s, f: (u, v) => spot((u - .5) * 2 * 1.3 * s, EAVE + RH * v, s * 1.12 * bend(v)) }));
   const faces = f => { const a = f(0, 0), b = f(1, 0), c = f(0, 1); return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < -S * S * .02; };
 
+  let full = 0, chew = 0, want = 0;
   let look = [0, 0], eye = null;   // they watch your pointer
   addEventListener("pointermove", e => { eye = [e.clientX, e.clientY, performance.now()]; }, { passive: true });
   const gaze = () => { let g = [Math.sin(bobT / 1700), Math.sin(bobT / 2600) * .4]; if (eye && performance.now() - eye[2] < 4000) { const r = canvas.getBoundingClientRect(); g = [(eye[0] - r.left - r.width / 2) / 220, (eye[1] - r.top - r.height * .6) / 200]; const l = Math.hypot(...g); if (l > 1) g = g.map(v => v / l); } look = look.map((v, i) => v + (g[i] - v) * .25); };
@@ -30,7 +31,7 @@ function House(canvas, photo) {
     if (!W) return;
     const k = Math.min(W / 3.9, HH / 4.55), z = 1 + opening * .12; S = k * z; cx = W / 2; cy = HH * .5 + S * 1.62 + (still.matches ? 0 : Math.sin(bobT / 1300) * 1.5);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, HH);
-    const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = (p.o.fast = lite, p.o.w), dark = document.documentElement.classList.contains("night"), him = Squirrel(p, { look, sway: still.matches ? 0 : Math.sin(bobT / 420), breath: still.matches ? 0 : Math.sin(bobT / 560) }), { bez, ell } = p;
+    const p = pen(ctx, { boil: boil * 101, w: Math.max(2.2, S / 34), amp: Math.max(.9, S / 90) }), lw = (p.o.fast = lite, p.o.w), dark = document.documentElement.classList.contains("night"), him = Squirrel(p, { look, puff: Math.min(1, full + (performance.now() < chew ? .3 * Math.sin(bobT / 70) : 0)), tongue: performance.now() < want ? 1 : 0, sway: still.matches ? 0 : Math.sin(bobT / 420), breath: still.matches ? 0 : Math.sin(bobT / 560) }), { bez, ell } = p;
     const blink = !still.matches && bobT % 3700 < 150, sway = still.matches ? 0 : Math.sin(bobT / 900);
 
     // the rug it stands on
@@ -122,6 +123,7 @@ function House(canvas, photo) {
   return {
     open(f) { if (still.matches) return f(); from = rot; to = Math.round(rot / TAU) * TAU; opening = 0; done = f; },
     reset() { opening = 0; rot = -.55; done = null; size(); },
+    feed() { full = Math.min(1, full + .25); chew = performance.now() + 1500; }, beg() { want = performance.now() + 300; },
     turn(r) { rot = r; vel = 0; draw(); }, draw
   };
 }

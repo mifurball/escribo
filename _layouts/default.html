@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
+  <title>{% if page.title %}{{ page.title | escape }} · {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
   <script>document.documentElement.classList.add("js"); if (location.hash === "#open") document.documentElement.classList.add("open");</script>
   <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
 </head>
@@ -17,6 +17,7 @@
 {% unless page.home %}    <canvas class="track" aria-hidden="true"></canvas>
 {% endunless %}  </main>
   <script src="{{ '/crayon.js' | relative_url }}"></script>
+  <script src="{{ '/things.js' | relative_url }}"></script>
   <script src="{{ '/squirrel.js' | relative_url }}"></script>
   <script src="{{ '/play.js' | relative_url }}"></script>
   {% if page.home %}<script src="{{ '/house.js' | relative_url }}"></script>{% endif %}

@@ -8,7 +8,7 @@ title: all writings
       {% if site.posts.size > 12 %}<label class="find" hidden><span>find one of {{ site.posts.size }}</span><input type="search" autocomplete="off"></label>
       <p class="none" hidden>Nothing here with those letters.</p>{% endif %}
       {% assign months = site.posts | group_by_exp: "post", "post.date | date: '%B %Y'" %}{% for month in months %}<section class="month">
-      <h2>{{ month.name }}{% if month.items.size > 1 %} <span>{{ month.items.size }} pieces</span>{% endif %}</h2>
+      <h2><canvas class="bite" data-draw="snack" data-n="{{ forloop.index0 }}" aria-hidden="true"></canvas>{{ month.name }}{% if month.items.size > 1 %} <span>{{ month.items.size }} pieces</span>{% endif %}</h2>
       <ul class="list">
         {% for post in month.items %}<li><a href="{{ post.url | relative_url }}"><img src="{% include picture.html post=post %}" alt="" loading="lazy"><div><h3>{{ post.title | escape }}</h3><p>{{ post.kind | default: "Story" | escape }}, {{ post.date | date: "%-d %B" }}</p></div></a></li>
         {% endfor %}

@@ -1,4 +1,4 @@
-/* Everything you can play with: he looks at you, gets petted, eats nuts and runs along while you read. */
+/* Everything you can play with: Amiu watches you, gets petted, eats, plays hide-and-seek, does parkour and runs along while you read. */
 function Play({ nut, heart }) {
   const { pen, hash, CREAM, RED, INK, TAU } = Crayon, root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), all = (q, f) => document.querySelectorAll(q).forEach(f), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -12,15 +12,15 @@ function Play({ nut, heart }) {
   const sprite = (kind, s, i = 0) => {
     const c = document.createElement("canvas"), x = c.getContext("2d"), d = Math.min(2, devicePixelRatio || 1); c.className = "fly"; c.width = c.height = s * d; c.style.width = c.style.height = s + "px"; x.scale(d, d); c.setAttribute("aria-hidden", "true");
     const p = pen(x, { w: Math.max(1.6, s / 14), amp: .6 });
-    kind === "heart" ? p.shape(heart(p, s / 2, s * .54, s * .22), i, { fill: "#f2a093" }) : kind === "nut" ? nut(p, s / 2, s * .5, s * .3, .3, i) : p.shape(p.ell(s / 2, s / 2, s * .16, s * .11), i, { fill: ["#e9b57f", "#c07c57", "#f4d28c"][i % 3], w: 1.2 });
+    kind === "heart" ? p.shape(heart(p, s / 2, s * .54, s * .22), i, { fill: "#f2a093" }) : kind !== "crumb" ? Things(p)[kind](s / 2, s / 2, s * .4, 0, i) : p.shape(p.ell(s / 2, s / 2, s * .16, s * .11), i, { fill: ["#e9b57f", "#c07c57", "#f4d28c"][i % 3], w: 1.2 });
     document.body.append(c); return c;
   };
   const burst = (x, y, kind, n) => { if (calm.matches) n = Math.min(n, 1); for (let i = 0; i < n; i++) { const s = kind === "crumb" ? 22 : 24 + Math.random() * 14, c = sprite(kind, s, i), a = -Math.PI / 2 + (Math.random() - .5) * (kind === "crumb" ? 2.6 : 1.7), r = 40 + Math.random() * 60, X = x - s / 2, Y = y - s / 2; c.animate([{ transform: `translate(${X}px,${Y}px) scale(.3)` }, { transform: `translate(${X + Math.cos(a) * r}px,${Y + Math.sin(a) * r}px) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${X + Math.cos(a) * r * 1.3}px,${Y + Math.sin(a) * r + (kind === "crumb" ? 90 : -30)}px) rotate(${(Math.random() - .5) * 200}deg)`, opacity: 0 }], { duration: 800 + Math.random() * 500, easing: "ease-out" }).onfinish = () => c.remove(); } };
-  const say = (x, y, text) => { all(".say", e => e.remove()); const b = document.createElement("div"); b.className = "say"; b.textContent = text; b.setAttribute("aria-hidden", "true"); document.body.append(b); const w = b.offsetWidth; b.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; b.style.top = Math.max(8, y - 52) + "px"; b.animate([{ transform: "scale(.4) rotate(-8deg)", opacity: 0 }, { transform: "scale(1.08) rotate(2deg)", opacity: 1, offset: .12 }, { transform: "none", opacity: 1, offset: .82 }, { transform: "translateY(-10px)", opacity: 0 }], { duration: 1500 }).onfinish = () => b.remove(); };
+  const say = (x, y, text, keep) => { if (!keep) all(".say", e => e.remove()); const b = document.createElement("div"); b.className = "say"; b.textContent = text; b.setAttribute("aria-hidden", "true"); document.body.append(b); const w = b.offsetWidth; b.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; b.style.top = Math.max(8, y - 52) + "px"; b.animate([{ transform: "scale(.4) rotate(-8deg)", opacity: 0 }, { transform: "scale(1.08) rotate(2deg)", opacity: 1, offset: .12 }, { transform: "none", opacity: 1, offset: .82 }, { transform: "translateY(-10px)", opacity: 0 }], { duration: 1500 }).onfinish = () => b.remove(); };
 
   // ----- him, wherever he is: every canvas with a _stage gets redrawn while you can see it -----
-  const WHERE = { rail: "napping along the curtain rail", tube: "looking out of a paper roll on top of the fridge", hello: "saying hello, very close", wardrobe: "climbing out of the jumpers in the wardrobe", bed: "stretched out on the bed beside a book", shelf: "sitting on the shelf above a vase", dinner: "eating a squash", blanket: "asleep in a ball on a blue blanket", curtains: "peeping over the curtains", jumper: "sitting in a jumper in a green bag", armrest: "asleep on the arm of the desk chair", lap: "being petted on a lap", held: "held in one hand", sofa: "on the sofa while somebody waves", towel: "asleep on a pink towel", highfive: "giving a high five", fleece: "being petted on a pink blanket", quilt: "tucked in under a flowery quilt", cap: "sitting on an orange cap with his tongue out", fruit: "walking past a bowl of fruit", glove: "on a boxing glove with his tongue out", hoodie: "living in a hoodie" };
-  const rooms = [...document.querySelectorAll("canvas[data-scene]")], put = (el, s) => { el.dataset.scene = s; el.setAttribute("aria-label", "The squirrel, " + WHERE[s]); };
+  const WHERE = { rail: "napping along the curtain rail", tube: "looking out of a paper roll on top of the fridge", hello: "saying hello, very close", wardrobe: "climbing out of the jumpers in the wardrobe", bed: "stretched out on the bed beside a book", shelf: "sitting on the shelf above a vase", dinner: "eating a squash", blanket: "asleep in a ball on a blue blanket", curtains: "peeping over the curtains", jumper: "sitting in a jumper in a green bag", armrest: "asleep on the arm of the desk chair", lap: "being petted on a lap", held: "held in one hand", sofa: "on the sofa while somebody waves", towel: "asleep on a pink towel", highfive: "giving a high five", fleece: "being petted on a pink blanket", quilt: "tucked in under a flowery quilt", cap: "sitting on an orange cap with his tongue out", fruit: "walking past a bowl of fruit", glove: "on a boxing glove with his tongue out", hoodie: "living in a hoodie", nest: "in his nest of stolen cloth, face masks and toilet paper", door: "lying along the top of a door", bookcase: "sitting on top of the bookcase", desk: "asleep beside a laptop while somebody types", bite: "biting a finger, gently" };
+  const rooms = [...document.querySelectorAll("canvas[data-scene]")], put = (el, s) => { el.dataset.scene = s; el.setAttribute("aria-label", "Amiu, " + WHERE[s]); };
   const deck = Object.keys(WHERE).sort(() => Math.random() - .5); rooms.forEach((el, i) => put(el, deck[i % deck.length]));   // he is never where you left him
   const lives = new Map(), life = el => { if (!lives.has(el)) lives.set(el, { seed: Math.random() * 9e3, see: false, look: [0, 0], puff: 0, fed: 0, awake: 0, tongue: 0, hop: 0, pet: 0, petted: 0, chew: 0, cover: 0 }); return lives.get(el); };
   const mood = Squirrel(pen(document.createElement("canvas").getContext("2d"))).mood;
@@ -31,38 +31,64 @@ function Play({ nut, heart }) {
     s.look = s.look.map((v, i) => v + (g[i] - v) * .35);
     const eating = now < s.chew, asleep = (m.shut || night()) && now > s.awake;
     return { look: s.look, shut: now < s.pet || (asleep && !eating) || (k && t % 4100 < 150), breath: k * Math.sin(t / (asleep ? 900 : 520)), sway: k * Math.sin(t / (now < s.pet || now < s.awake ? 130 : 620)), hop: k * Math.max(0, Math.sin(Math.min(1, (now - s.hop) / 420) * Math.PI)) * (now - s.hop < 420 ? 1 : 0),
-      tongue: now < s.tongue ? 1 : asleep || eating ? 0 : m.tongue ? .55 + .45 * Math.sin(t / 380) : 0, puff: eating ? .5 + s.fed * .17 + k * .3 * Math.sin(now / 70) : Math.min(1, s.fed * .34), cover: s.cover, night: night() };
+      tongue: now < s.tongue ? 1 : asleep || eating ? 0 : m.tongue ? .55 + .45 * Math.sin(t / 380) : 0, puff: eating ? .5 + s.fed * .17 + k * .3 * Math.sin(now / 70) : Math.min(1, s.fed * .34), cover: s.cover, night: night(), hide: s.hide, rustle: k * (now < s.rustle ? Math.sin(now / 45) : 0) };
   };
   const drop = (el, s) => { if (s.busy) return; s.busy = 1; const t0 = performance.now(), T = calm.matches ? 1 : 520; const f = now => { const u = (now - t0) / T; s.cover = u < 1 ? u : u < 1.6 ? 1 : 2.6 - u; if (u >= 1.2 && s.busy === 1) { s.busy = 2; s.fed = 0; const used = rooms.map(r => r.dataset.scene); put(el, pick(deck.filter(d => !used.includes(d)))); } if (u < 2.6) requestAnimationFrame(f); else { s.cover = 0; s.busy = 0; s.hop = performance.now(); } }; requestAnimationFrame(f); };   // a cloth comes down, and he is somewhere else
-  const feed = el => {
-    const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (s.busy) return; s.fed++; s.chew = now + 1500; s.awake = now + 4000; burst(x, y + 10, "crumb", 9);
-    if (s.fed < 3) say(x, y - r.width * .26, pick(["crunch crunch", "nom nom nom", "more?", "mine!"])); else { say(x, y - r.width * .26, pick(["so full!", "no room left!", "best day ever"])); setTimeout(() => { burst(x, y, "heart", 7); if (el.dataset.scene) drop(el, s); else s.fed = 0; }, 1500); }
+  const YUM = { nut: ["for later!", "to the stash!"], corn: ["CORN!!", "corn corn corn"], cucumber: ["crunch crunch", "so fresh!"], watermelon: ["slurp!", "drippy!"], rambutan: ["hairy. yum.", "peel it for me?"], mango: ["mmmango!", "sticky paws"], potato: ["nom nom nom", "sweet!"], cake: ["so fluffy!", "cake!!"], rice: ["one grain at a time", "nom nom"] };
+  const feed = (el, food = "nut") => {
+    const s = life(el), now = performance.now(), [x, y, r] = centre(el); if (s.busy || game) return; s.fed++; s.chew = now + 1500; s.awake = now + 4000; burst(x, y + 10, "crumb", 9);
+    if (s.fed < 3) say(x, y - r.width * .26, pick(YUM[food])); else { say(x, y - r.width * .26, pick(["so full!", "no room left!", "best day ever"])); setTimeout(() => { burst(x, y, "heart", 7); if (el.dataset.scene) drop(el, s); else s.fed = 0; }, 1500); }
   };
   const poke = el => {
+    if (game && el.dataset.scene) return peek(el);
     const s = life(el), now = performance.now(), [x, y, r] = centre(el), asleep = (mood[el.dataset.scene]?.shut || night()) && now > s.awake; s.hop = now;
     if (asleep) { s.awake = now + 3500; say(x, y - r.width * .26, pick(["?!", "who's there?", "five more minutes"])); return; }
-    s.awake = now + 3000; const what = pick([0, 1, 2]); if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got nuts?"]));
+    s.awake = now + 3000; const what = pick([0, 1, 2, 3]); if (what === 3) { bite(el, x, y - r.width * .26); return; } if (what === 0) { s.tongue = now + 1200; say(x, y - r.width * .26, pick(["bleh!", "hehe"])); } else if (what === 1) { burst(x, y, "heart", 5); } else say(x, y - r.width * .26, pick(["chip!", "squeak!", "again!", "got corn?"]));
   };
+  const bite = (el, x, y) => { say(x, y, pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
+
+  // ----- "Miumiu!": every room gets covered with a cloth, and he is behind one of them -----
+  let game = null; const call = document.querySelector(".call"), heard = document.querySelector("#heard");
+  const FOUND = { nut: "just his chestnuts", corn: "his secret corn", poop: "oh. a present.", mask: "so that's where my mask went!", roll: "the toilet paper!" };
+  const cloth = (s, to, ms, f) => { const a = s.cover, t0 = performance.now(), go = now => { const u = Math.min(1, (now - t0) / (calm.matches ? 1 : ms)); s.cover = a + (to - a) * u; u < 1 ? requestAnimationFrame(go) : f?.(); }; requestAnimationFrame(go); };
+  const label = t => call.querySelector("span").textContent = t, tell = t => heard.textContent = t;
+  function hide() {
+    game = { el: pick(rooms), n: 0, over: false }; const kinds = Object.keys(FOUND);
+    rooms.forEach((el, i) => { const s = life(el); s.busy = 1; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Lift the cloth in room " + (i + 1)); setTimeout(() => cloth(s, 1, 420, () => { s.hide = el === game?.el ? null : kinds[(i * 3 + Math.floor(Math.random() * 2)) % 5]; }), i * 45); });
+    label("where is he?"); tell("Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); say(r.left + r.width / 2, r.top, "Miumiu!");
+  }
+  function clue() {
+    const r = call.getBoundingClientRect(), [x, y] = centre(game.el); say(r.left + r.width / 2, r.top, pick(["Miumiu!", "Miumiuuu!", "MIUMIU!"])); const i = rooms.indexOf(game.el) + 1;
+    setTimeout(() => { if (!game || game.over) return; life(game.el).rustle = performance.now() + 1300; const up = y < 90, down = y > innerHeight - 60; say(x, up ? 120 : down ? innerHeight - 90 : y - 30, up ? "↑ chip!" : down ? "↓ chip!" : "chip!", true); tell("You hear him in room " + i); }, 650);
+  }
+  function peek(el) {
+    const s = life(el), [x, y, r] = centre(el); if (game.over || s.cover < 1 || s.open) return; s.open = true; game.n++; cloth(s, 0, 260);
+    if (el !== game.el) { say(x, y - r.width * .26, FOUND[s.hide]); tell(FOUND[s.hide]); return; }
+    game.over = true; const n = game.n; s.awake = performance.now() + 6000; s.hop = performance.now() + 200; setTimeout(() => { burst(x, y, "heart", 14); say(x, y - r.width * .26, n === 1 ? "first try!!" : pick(["you found me!", "again! again!"])); }, 260); tell("You found Amiu after " + n + (n === 1 ? " try." : " tries.")); label(n === 1 ? "first try!" : `found in ${n}!`);
+    setTimeout(() => { rooms.forEach((o, i) => { const q = life(o), done = () => { q.hide = null; q.open = false; cloth(q, 0, 380, () => { q.busy = 0; }); }; setTimeout(() => o === el ? (q.open = false, q.busy = 0) : q.cover < 1 ? cloth(q, 1, 300, done) : done(), i * 50); o.removeAttribute("tabindex"); o.setAttribute("role", "img"); put(o, o.dataset.scene); }); game = null; setTimeout(() => label("Miumiu!"), 1500); }, 2200);
+  }
+  if (call) { call.addEventListener("click", () => !game ? rooms.some(el => life(el).busy) || hide() : game.over || clue()); rooms.forEach(el => el.addEventListener("keydown", e => { if (game && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); peek(el); } })); }
+
   const alive = [...rooms, ...document.querySelectorAll("canvas[data-draw=ridge], canvas[data-draw=jar]")];
   const eyes = new IntersectionObserver(es => es.forEach(e => life(e.target).see = e.isIntersecting));
   alive.forEach(el => {
     eyes.observe(el); const s = life(el); let px, py;
     el.addEventListener("click", () => poke(el));
-    el.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
+    el.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const d = Math.hypot(e.clientX - (px ?? e.clientX), e.clientY - (py ?? e.clientY)); px = e.clientX; py = e.clientY; const [x, y, r] = centre(el); if (Math.hypot(px - x, py - y) > r.width * .36) return; s.petted += d; if (s.petted > 420) { s.petted = 0; s.pets = (s.pets || 0) + 1; if (s.pets % 4 === 0) { bite(el, x, y - r.width * .26); return; } s.pet = performance.now() + 1100; burst(px, py - 10, "heart", 2); } });
     el.addEventListener("pointerleave", () => { px = py = undefined; s.petted = 0; });
   });
 
-  // ----- the bowl of nuts: drag one to him, or press to throw one -----
+  // ----- the bowl of snacks: drag one to him, or press to throw one -----
   const bowl = document.querySelector(".treat");
   if (bowl) {
-    let c, sx, sy, far; const S = 46, at = (x, y) => c.style.transform = `translate(${x - S / 2}px,${y - S / 2}px)`;
+    let c, sx, sy, far, food; const S = 58, menu = ["nut", ...Object.keys(SNACKS)], next = () => food = pick(menu.filter(f => f !== food)), at = (x, y) => c.style.transform = `translate(${x - S / 2}px,${y - S / 2}px)`;
     const target = (x, y) => { const seen = alive.filter(el => life(el).see).map(el => [el, ...centre(el)]).filter(([, , cy]) => cy > 0 && cy < innerHeight); if (!seen.length) return; if (x === undefined) return pick(seen)[0]; return seen.sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0][0]; };
-    const fly = (n, x, y, el) => { if (!el) return n.remove(); const [X, Y] = centre(el), q = (a, b, r) => `translate(${a - S / 2}px,${b - S / 2}px) rotate(${r}deg)`; n.animate([{ transform: q(x, y, 0) }, { transform: q((x + X) / 2, Math.min(y, Y) - 90, 220) }, { transform: q(X, Y + 12, 420) + " scale(.6)" }], { duration: calm.matches ? 1 : 520, easing: "ease-in-out" }).onfinish = () => { n.remove(); feed(el); }; };
-    bowl.addEventListener("pointerdown", e => { bowl.setPointerCapture(e.pointerId); c = sprite("nut", S); [sx, sy, far] = [e.clientX, e.clientY, 0]; at(sx, sy); });
+    const fly = (n, x, y, el, f) => { if (!el || game) return n.remove(); const [X, Y] = centre(el), q = (a, b, r) => `translate(${a - S / 2}px,${b - S / 2}px) rotate(${r}deg)`; n.animate([{ transform: q(x, y, 0) }, { transform: q((x + X) / 2, Math.min(y, Y) - 90, 220) }, { transform: q(X, Y + 12, 420) + " scale(.6)" }], { duration: calm.matches ? 1 : 520, easing: "ease-in-out" }).onfinish = () => { n.remove(); feed(el, f); }; };
+    bowl.addEventListener("pointerdown", e => { bowl.setPointerCapture(e.pointerId); c = sprite(next(), S); [sx, sy, far] = [e.clientX, e.clientY, 0]; at(sx, sy); });
     bowl.addEventListener("pointermove", e => { if (!c) return; far = Math.max(far, Math.hypot(e.clientX - sx, e.clientY - sy)); at(e.clientX, e.clientY); const el = target(e.clientX, e.clientY); if (el) life(el).tongue = life(el).awake = performance.now() + 300; });
-    const end = e => { if (!c) return; const n = c; c = null; e.type === "pointercancel" ? n.remove() : fly(n, e.clientX, e.clientY, far > 10 ? target(e.clientX, e.clientY) : target()); };
+    const end = e => { if (!c) return; const n = c; c = null; e.type === "pointercancel" ? n.remove() : fly(n, e.clientX, e.clientY, far > 10 ? target(e.clientX, e.clientY) : target(), food); };
     bowl.addEventListener("pointerup", end); bowl.addEventListener("pointercancel", end);
-    bowl.addEventListener("click", e => { if (e.detail) return; const r = bowl.getBoundingClientRect(); fly(sprite("nut", S), r.left + r.width / 2, r.top, target()); });   // from the keyboard
+    bowl.addEventListener("click", e => { if (e.detail) return; const r = bowl.getBoundingClientRect(); fly(sprite(next(), S), r.left + r.width / 2, r.top, target(), food); });   // from the keyboard
   }
 
   // ----- day and night -----
@@ -76,24 +102,66 @@ function Play({ nut, heart }) {
   const bits = [...document.querySelectorAll(".bit")].map((el, i) => {
     const b = { el, x: 0, y: 0, vx: 0, vy: 0, r: 0, i, held: null };
     el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); b.held = [e.clientX - b.x, e.clientY - b.y]; });
-    el.addEventListener("pointermove", e => { if (!b.held) return; const x = e.clientX - b.held[0], y = e.clientY - b.held[1]; b.vx = b.vx * .5 + (x - b.x) * .5; b.vy = b.vy * .5 + (y - b.y) * .5; b.x = x; b.y = y; });
-    const up = () => { if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
+    el.addEventListener("pointermove", e => { if (!b.held) return; const x = e.clientX - b.held[0], y = e.clientY - b.held[1]; b.vx = b.vx * .5 + (x - b.x) * .5; b.vy = b.vy * .5 + (y - b.y) * .5; b.x = x; b.y = y; play.house?.beg(); });
+    const up = () => { if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); play.house.feed(); el.animate([{ scale: 1 }, { scale: 0, offset: .25 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
   });
 
-  // ----- he runs along the bottom of the page while you read, towards a nut -----
-  const track = document.querySelector(".track"), R = { x: 0, v: 0, dir: 1, step: 0, hop: 0, end: 0, w: 0 };
+  // ----- he runs along the bottom of the page while you read, unrolling the toilet paper on his way to a snack -----
+  const track = document.querySelector(".track"), R = { x: 0, v: 0, dir: 1, step: 0, hop: 0, end: 0, w: 0, food: pick(Object.keys(SNACKS)), moved: performance.now() };
   if (track) { track.addEventListener("click", () => { R.hop = performance.now(); const r = track.getBoundingClientRect(); burst(R.px || 60, r.top + 10, "heart", 4); }); }
   function runner(now, dt) {
     const w = track.offsetWidth, h = track.offsetHeight, d = Math.min(2, devicePixelRatio || 1), ctx = track.getContext("2d"); if (!w) return; if (R.w !== w) { R.w = w; track.width = w * d; track.height = h * d; }
     const room = root.scrollHeight - innerHeight, goal = room < 40 ? 1 : Math.min(1, scrollY / (room - 4)), go = goal - R.x, S = h * .47;
-    R.v = calm.matches ? go : Math.max(-.0011 * dt, Math.min(.0011 * dt, go * .09)); R.x += R.v; const fast = Math.abs(R.v) * w > .35; if (fast) R.dir = R.v > 0 ? 1 : -1; R.step += Math.abs(R.v) * w / (S * 1.7);
+    R.v = calm.matches ? go : Math.max(-.0011 * dt, Math.min(.0011 * dt, go * .09)); R.x += R.v; const fast = Math.abs(R.v) * w > .35; if (fast) R.moved = now; if (fast) R.dir = R.v > 0 ? 1 : -1; R.step += Math.abs(R.v) * w / (S * 1.7);
     if (R.x > .985) R.end ||= now; else R.end = 0; const ate = R.end && now - R.end > 500;
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); const p = pen(ctx, { color: INK, w: 1.9, amp: .6, boil: calm.matches ? 0 : Math.floor(now / 260) % 3 * 101 }), y = h - 9;
     const X = R.px = S * 2.1 + (w - S * 4.7) * R.x, hop = now - R.hop < 420 ? Math.sin((now - R.hop) / 420 * Math.PI) * h * .3 : 0;
-    p.line(Array.from({ length: Math.ceil(w / 14) + 1 }, (_, i) => [i * 14, y + 2 + Math.sin(i * .7) * 1.2]), 1, { w: 1.6 }); if (!ate) nut(p, w - S * .75, y - S * .34, S * .34, .2, 5);
-    const him = Squirrel(p, { shut: !fast && now % 3900 < 150, puff: ate ? .6 + (now - R.end < 2600 ? .35 * Math.sin(now / 70) : .4) : 0, sway: calm.matches ? 0 : Math.sin(now / 300) }), m = him.at(q => q, X, y - hop, S * .8, 0, R.dir);
+    p.line(Array.from({ length: Math.ceil(w / 14) + 1 }, (_, i) => [i * 14, y + 2 + Math.sin(i * .7) * 1.2]), 1, { w: 1.6 }); const T = Things(p), tail = X - S * 1.5 * R.dir; p.shape([[S * .8, y - 6], ...Array.from({ length: 9 }, (_, i) => [S * .8 + (Math.max(S * .9, tail) - S * .8) * i / 8, y - 6 - Math.sin(i * 1.3) * 1.5]), ...Array.from({ length: 9 }, (_, i) => [S * .8 + (Math.max(S * .9, tail) - S * .8) * (8 - i) / 8, y])], 3, { fill: CREAM, w: 1.1 }); for (let x = S * 1.5; x < tail - 6; x += S * .9) p.line([[x, y - 6], [x, y]], 40 + Math.round(x), { w: .8 }); T.roll(S * .55, y - S * .5, S * .5, 0, 4); if (!ate) T[R.food](w - S * .8, y - S * .5, S * .5, 0, 5);
+    const him = Squirrel(p, { shut: !fast && (now - Math.max(R.moved, pt.t, R.hop, R.end + 3000) > 9000 || now % 3900 < 150), puff: ate ? .6 + (now - R.end < 2600 ? .35 * Math.sin(now / 70) : .4) : 0, sway: calm.matches ? 0 : Math.sin(now / 300) }), m = him.at(q => q, X, y - hop, S * .8, 0, R.dir);
     fast ? him.run(m, 20, R.step) : him.lying(m, 20, { tail: [[-1.05, -.3], [-1.5, -.4, -1.3, -1.0, -1.7, -1.1], [-1.9, -1.14, -2.0, -1.0, -1.96, -.86]] });
   }
+
+  // ----- parkour: he hops from ledge to ledge over the whole page, and leaves things behind -----
+  const P = document.querySelector(".hero") && { el: document.createElement("canvas"), on: null, u: .5, x: 0, y: 0, mode: "sit", next: 0, t0: 0, dir: 1, step: 0, drawn: 0, left: [], hop: 0 };
+  if (P) {
+    P.S = innerWidth < 760 ? 23 : 33; P.w = P.S * 5.4; P.h = P.S * 3.6; const d = P.d = Math.min(2, devicePixelRatio || 1); P.el.className = "amiu"; P.el.width = P.w * d; P.el.height = P.h * d; P.el.style.width = P.w + "px"; P.el.style.height = P.h + "px"; P.el.setAttribute("aria-hidden", "true"); main.append(P.el);
+    P.el.addEventListener("click", () => { const r = P.el.getBoundingClientRect(), x = r.left + r.width / 2, now = performance.now(); if (Math.random() < .4) bite(P.el, x, r.top + 20); else { burst(x, r.top + r.height * .6, "heart", 4); say(x, r.top + 20, pick(["catch me!", "too slow!", "wheee!"])); } P.next = now + 350; P.nap = 0; P.leap = true; });
+  }
+  const LEDGE = ".hero .word, .hero .cta, .hang, .room, .step, .week, .inside .more .cta";
+  const ledges = () => [...document.querySelectorAll(LEDGE)].filter(e => { if (!e.offsetParent || (e.matches(".word") && e.offsetTop > document.querySelector(".word").offsetTop + 9)) return; const r = e.getBoundingClientRect(); return r.top > P.h * .75 && r.top < innerHeight - 40; });
+  const on_ = (e, u) => { const r = e.getBoundingClientRect(), k = e.matches(".word") ? .24 : e.matches(".hang") ? .16 : 0; return [r.left + scrollX + r.width * u, r.top + scrollY + r.height * k]; };
+  const leave = () => {
+    const kind = pick(["poop", "poop", "nut", "corn"]), c = sprite(kind, kind === "poop" ? 24 : 32, P.left.length), x = P.x - P.dir * P.S * 1.1; c.classList.remove("fly"); c.classList.add("left"); c.style.left = x - 14 + "px"; c.style.top = P.y - (kind === "poop" ? 17 : 27) + "px"; main.append(c); P.left.push(c); if (P.left.length > 7) P.left.shift().remove();
+    c.animate([{ scale: 0, translate: "0 -14px" }, { scale: 1.2, offset: .6 }, { scale: 1 }], 350);
+    c.addEventListener("click", () => { const r = c.getBoundingClientRect(); P.left = P.left.filter(q => q !== c); if (kind === "poop") { burst(r.left + 12, r.top + 12, "crumb", 5); say(r.left + 12, r.top, pick(["oops.", "wasn't me", "all clean!", "that's a raisin"])); } else say(r.left + 12, r.top, pick(["hey! mine!", "my stash!", "put that back!"])); c.remove(); });
+  };
+  function parkour(now, dt) {
+    const shown = P.on?.offsetParent, r = shown && P.on.getBoundingClientRect(), away = !shown || r.top < -20 || r.top > innerHeight + 20;
+    P.el.style.visibility = game ? "hidden" : ""; if (game) { P.mode = "sit"; P.on = null; P.next = now + 700; return; }
+    if (P.home !== root.classList.contains("open")) { P.home = root.classList.contains("open"); P.left.forEach(c => c.remove()); P.left = []; P.on = null; P.next = now + (P.home ? 1500 : 900); P.mode = "sit"; P.el.style.visibility = "hidden"; return; }
+    if (!P.on && now < P.next) { P.el.style.visibility = "hidden"; return; }
+    const idle = now - Math.max(pt.t, P.seen || 0) > 25000 || night();
+    if (P.mode === "sit" && (now > P.next || (away && now > P.next - 3000)) && !(idle && P.on && !away)) {
+      const all = ledges(), wide = !away && !P.leap && r.width > P.S * 7 && Math.random() < .5; P.next = now + 2600 + Math.random() * 3600;
+      if (wide && !calm.matches) { P.mode = "run"; P.to = P.u < .5 ? .6 + Math.random() * .28 : .12 + Math.random() * .28; P.dir = P.to > P.u ? 1 : -1; }
+      else if (all.length) {
+        P.leap = false; const far = all.filter(e => e !== P.on), e = pick(far.length ? far : all), W = e.getBoundingClientRect().width, u = W > P.S * 6 ? .15 + Math.random() * .7 : .5; let a = P.on && !away ? [P.x, P.y] : null; const b = on_(e, u); if (!a) a = [b[0] < innerWidth / 2 ? -P.w : innerWidth + P.w, b[1] - 60];
+        P.on = e; P.u = u; if (calm.matches) { [P.x, P.y] = b; } else { P.mode = "jump"; P.a = a; P.t0 = now; P.T = 480 + Math.min(600, Math.hypot(b[0] - a[0], b[1] - a[1]) * .75); P.up = 50 + Math.abs(b[0] - a[0]) * .16 + Math.max(0, a[1] - b[1]) * .12; P.dir = b[0] >= a[0] ? 1 : -1; }
+      }
+    }
+    if (!P.on) { P.el.style.visibility = "hidden"; return; }
+    let tilt = 0, air = 0;
+    if (P.mode === "jump") { const u = Math.min(1, (now - P.t0) / P.T), b = on_(P.on, P.u), arc = v => P.a[1] + (b[1] - P.a[1]) * v - Math.sin(v * Math.PI) * P.up; P.x = P.a[0] + (b[0] - P.a[0]) * u; P.y = arc(u); air = 1; tilt = Math.max(-.8, Math.min(.8, Math.atan2(arc(u + .03) - arc(u - .03), Math.max(20, Math.abs(b[0] - P.a[0]) * .06)))); if (u === 1) { P.mode = "sit"; P.hop = now; if (P.on.matches(".hang")) { const h = hangs.find(h => h.el === P.on); if (h) h.v += P.dir * 3; } else if (P.on.matches(".word")) P.on.animate([{ translate: "0 0" }, { translate: "0 7px" }, { translate: "0 0" }], 260); else if (Math.random() < .4) leave(); } }
+    else { if (P.mode === "run") { const W = P.on.getBoundingClientRect().width; P.u += P.dir * dt * .26 / W; P.step += dt * .26 / (P.S * 1.7); if ((P.to - P.u) * P.dir <= 0) { P.mode = "sit"; if (Math.random() < .5 && !P.on.matches(".word")) leave(); } } [P.x, P.y] = on_(P.on, P.u); }
+    P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8).toFixed(1)}px)`;
+    if (P.mode === "sit" && now - P.drawn < 70) return; P.drawn = now;
+    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: calm.matches ? 0 : Math.floor(now / 260) % 3 * 101 }), nap = idle && P.mode === "sit", q = Math.max(0, 1 - (now - P.hop) / 220) * .22;
+    let look = [(pt.x - P.x + scrollX) / 200, (pt.y - P.y + scrollY) / 200]; const l = Math.hypot(...look); if (l > 1) look = look.map(v => v / l);
+    const him = Squirrel(p, { look, shut: nap || (now + 900) % 3700 < 150, sway: calm.matches ? 0 : Math.sin(now / 330), breath: calm.matches ? 0 : Math.sin(now / (nap ? 900 : 500)) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * (1 + q) * P.dir, P.h - 8 + b * k * (1 - q)];
+    if (air) him.run(him.at(m, 0, -.5, 1, tilt), 20, .02); else if (P.mode === "run") him.run(m, 20, P.step); else if (nap || P.on.matches(".hang, .cta")) him.lying(him.at(m, .3, 0, .9), 20); else him.facing(him.at(m, -.3, 0, 1.15), 20);
+    if (nap && now - (P.zz || 0) > 2600) { P.zz = now; const r = P.el.getBoundingClientRect(); say(r.left + r.width * .8, r.top + r.height * .5, "z z z", true); }
+  }
+  on(window, "scroll", () => { if (P) P.seen = performance.now(); }, { passive: true });
 
   // ----- one clock for all of it -----
   let last = 0, acc2 = 0, turn = 0;
@@ -104,6 +172,7 @@ function Play({ nut, heart }) {
     const t0 = performance.now(), b = calm.matches ? 0 : Math.floor(now / 260) % 3 * 101;
     for (let i = 0; i < alive.length && performance.now() - t0 < 4; i++) { const el = alive[turn = (turn + 1) % alive.length], s = life(el); if (!s.see || !el._stage || now - (s.drawn || 0) < (calm.matches ? 120 : 60)) continue; s.drawn = now; el._stage(how(el, s, now), b); }
     if (track && acc2 > 40) { runner(now, acc2); acc2 = 0; }
+    if (P) parkour(now, dt);
     if (calm.matches) return;
     if (hangs.length) { const d = Math.max(-60, Math.min(60, scrollY - sy0)); sy0 = scrollY; for (const h of hangs) { h.v += d * .012 * h.g; if (Math.abs(h.a) + Math.abs(h.v) < .02) { if (h.a) { h.a = h.v = 0; h.el.style.transform = ""; } continue; } h.v += -h.a * .028 * h.g; h.v *= .965; h.a = Math.max(-16, Math.min(16, h.a + h.v)); h.el.style.transform = `rotate(${h.a.toFixed(2)}deg)`; } }
     if (bits.length && bits[0].el.offsetParent) for (const b of bits) {
@@ -113,5 +182,5 @@ function Play({ nut, heart }) {
     }
   };
   on(window, "resize", () => bits.forEach(b => b.box = null)); requestAnimationFrame(tick);
-  return { burst, feed, poke, rooms };
+  const play = { burst, feed, poke, rooms, house: null, get game() { return game; } }; return play;
 }

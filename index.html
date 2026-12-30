@@ -11,14 +11,18 @@ home: true
     <section class="hero">
       <canvas class="stars" data-draw="stars" aria-hidden="true"></canvas>
       <button class="sky" type="button" aria-pressed="false" aria-label="Night time"><canvas data-draw="sun" aria-hidden="true"></canvas><canvas data-draw="moon" aria-hidden="true"></canvas></button>
-      <h1>{% if site.title == "aMiu" %}<canvas data-draw="name" aria-hidden="true"></canvas><span>aMiu</span>{% else %}{{ site.title | escape }}{% endif %}</h1>
+      {% assign words = site.title | split: " " %}<h1><span class="unseen">{{ site.title | escape }}</span>{% for word in words %}<span class="word" aria-hidden="true">{% assign letters = word | split: "" %}{% for l in letters %}<i>{{ l | escape }}</i>{% endfor %}</span> {% endfor %}</h1>
       <p class="tagline">{{ home.tagline | escape }}</p>
-      <canvas class="house"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn crooked little house, slowly turning. A squirrel looks out over the half door and another naps on the roof"></canvas>
+      <canvas class="house"{% if home.picture and home.picture != "" %} data-photo="{{ home.picture | relative_url | escape }}"{% endif %} role="img" aria-label="A hand-drawn crooked little house, slowly turning. Amiu the squirrel looks out over the half door and naps on the roof"></canvas>
       <a class="cta" href="#open">come in →<canvas data-draw="wave" aria-hidden="true"></canvas></a>
-      <canvas class="bit" data-draw="yarn" style="left:12%;top:26%;width:62px;height:62px" aria-hidden="true"></canvas>
-      <canvas class="bit far" data-draw="mug" style="left:21%;top:68%;width:52px;height:56px" aria-hidden="true"></canvas>
-      <canvas class="bit" data-draw="key" style="right:12%;top:30%;width:64px;height:42px;transform:rotate(-24deg)" aria-hidden="true"></canvas>
-      <canvas class="bit far" data-draw="nut" style="right:21%;top:70%;width:46px;height:54px" aria-hidden="true"></canvas>
+      <canvas class="bit" data-draw="snack" data-snack="corn" style="left:9%;top:24%;width:74px;height:74px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="snack" data-snack="rambutan" style="left:20%;top:45%;width:60px;height:60px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="snack" data-snack="watermelon" style="left:8%;top:64%;width:74px;height:74px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="snack" data-snack="rice" style="left:20%;top:82%;width:64px;height:64px" aria-hidden="true"></canvas>
+      <canvas class="bit" data-draw="snack" data-snack="mango" style="right:10%;top:22%;width:68px;height:68px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="snack" data-snack="cucumber" style="right:20%;top:42%;width:66px;height:66px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="snack" data-snack="potato" style="right:9%;top:72%;width:72px;height:72px" aria-hidden="true"></canvas>
+      <canvas class="bit far" data-draw="snack" data-snack="cake" style="right:21%;top:83%;width:62px;height:62px" aria-hidden="true"></canvas>
     </section>
 
     <section class="inside" aria-label="Writings">
@@ -33,7 +37,7 @@ home: true
         </div>
         <div class="rooms">
           {% for room in rooms %}{% assign r = room | split: ":" %}{% assign post = site.posts[forloop.index0] %}<div class="room">
-            <canvas data-draw="room" data-scene="{{ r[0] }}" data-i="{{ forloop.index0 }}" role="img" aria-label="The squirrel, {{ r[1] }}"></canvas>
+            <canvas data-draw="room" data-scene="{{ r[0] }}" data-i="{{ forloop.index0 }}" role="img" aria-label="Amiu, {{ r[1] }}"></canvas>
             {% if post %}{% include piece.html post=post i=forloop.index0 %}{% endif %}
           </div>
           {% endfor %}
@@ -50,6 +54,8 @@ home: true
           <p>{{ home.week_caption | escape }}</p>
         </div>
       </div>
-      <button class="treat" type="button" aria-label="Give the squirrel a nut" title="Drag a nut to him"><canvas data-draw="treat" aria-hidden="true"></canvas><span>feed me!</span></button>
-      <footer>written and squirreled away by {{ site.title | escape }}</footer>
+      <button class="call" type="button"><canvas data-draw="ears" aria-hidden="true"></canvas><span>Miumiu!</span></button>
+      <p class="unseen" id="heard" aria-live="polite"></p>
+      <button class="treat" type="button" aria-label="Give Amiu a snack" title="Drag a snack to him"><canvas data-draw="treat" aria-hidden="true"></canvas><span>feed me!</span></button>
+      <footer>written with Amiu, who mostly napped</footer>
     </section>

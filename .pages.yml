@@ -33,7 +33,7 @@ content:
         type: text
       - name: picture
         label: Picture
-        description: Optional. Without one, a drawing of the squirrel is used.
+        description: Optional. Without one, a drawing of Amiu is used.
         type: image
       - name: picture_description
         label: Describe the picture
@@ -71,7 +71,7 @@ content:
         type: text
       - name: picture
         label: Picture
-        description: Optional. Without one, a drawing of the squirrel is used.
+        description: Optional. Without one, a drawing of Amiu is used.
         type: image
       - name: picture_description
         label: Describe the picture
@@ -93,9 +93,9 @@ content:
     path: _data/home.yml
     fields:
       - { name: tagline, label: Line under your name, type: string }
-      - { name: goal, label: Entries you want to write this year, description: Every entry puts one nut in the jar in the attic., type: number }
+      - { name: goal, label: Entries you want to write this year, description: Every entry puts one chestnut in the jar in the attic., type: number }
       - { name: goal_year, label: Year of the goal, description: Leave empty to take the jar away., type: number }
-      - { name: picture, label: Picture on the back of the house, description: "Optional. Without one, the squirrel climbs up it.", type: image }
+      - { name: picture, label: Picture on the back of the house, description: "Optional. Without one, Amiu climbs up it.", type: image }
       - { name: picture_description, type: string, hidden: true }
       - { name: week_picture, label: Picture of the week, type: image }
       - { name: week_description, label: Describe the picture of the week, type: string }

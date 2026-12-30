@@ -1,6 +1,6 @@
 # Settings for the whole site. You rarely need to touch this file.
-title: aMiu
-description: A small observatory for stories, poems and other curiosities.
+title: escribo con amiu
+description: A small house for stories, poems and other curiosities.
 url: https://mifurball.github.io
 # If you ever rename the GitHub repository, change this to match.
 baseurl: /escribo
