@@ -3,7 +3,7 @@
    NOM is for a recording of him really eating: put the file in art/ and write its name here, such as "art/nom.mp3". While it is empty, he gets a pretend munch. */
 const Sound = (() => {
   const NOM = "";
-  const MIU = "art/miu-voice.wav?v=2", MIU_LOUD = 1.8;   // the real Miu, recorded by aMiu: heard when somebody pets him or calls "Miumiu!". Empty the name to turn it off
+  const MIU = "art/miu-voice.wav?v=3", MIU_LOUD = 1.8, PACE = 1.07;   // the real Miu, recorded by aMiu: heard when somebody pets him or calls "Miumiu!". Empty the name to turn it off
   const LOUD = .8, find = () => document.querySelector(".tune"), KEY = "amiu-hush", Audio = window.AudioContext || window.webkitAudioContext;
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
   if (!Audio) return { fx() {} };
@@ -149,7 +149,7 @@ const Sound = (() => {
     run(t) { FX.squeak(t); for (let i = 0; i < 10; i++) b.hiss(t + .2 + i * .065, .03, 1100, .28 * (1 - i / 11)); },
     snore(t) { b.hiss(t, .9, 420, .12); }
   };
-  // his own voice, the whole recording at its real speed. aMiu: once when he is petted or fed, two or three times when he is called. While he talks, more pets don't pile up.
+  // his own voice at its real speed: the first 85% of the recording, because the end has a noise in it. PACE is how many seconds pass between one take and the next. aMiu: once when he is petted or fed, two or three times when he is called. While he talks, more pets don't pile up.
   // It has its own way out, apart from the music: he is heard with the music off and with the radio on, and both go quiet while he talks
   const file = MIU ? fetch(new URL(MIU, document.querySelector("script[src*='sound.js']").src)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()) : Promise.reject(); file.catch(() => {});
   let mouth, way, voice, asked = false, said = [];
@@ -162,7 +162,7 @@ const Sound = (() => {
       let t = mouth.currentTime + .03; said = [];   // the recording begins with half a second of quiet: the first time he answers sooner
       for (let i = 0; i < times; i++) { const s = mouth.createBufferSource(), g = mouth.createGain(), skip = i ? 0 : .38; s.buffer = v; g.gain.value = MIU_LOUD * (i ? .85 + Math.random() * .15 : 1); s.connect(g);
         if (sleepy) { const f = mouth.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2100; f.Q.value = .3; s.playbackRate.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(MIU_LOUD * .36, t + .25); g.connect(f); f.connect(way); } else g.connect(way);   // petted in his sleep: softer, slower, lower, half under the blanket
-        s.start(t, skip); said.push(s); t += v.duration - skip + .05 + Math.random() * .2; }
+        s.start(t, skip); said.push(s); t += PACE - skip + Math.random() * .2; }
       said[said.length - 1].onended = () => { said = []; duck(false); }; }, () => { asked = false; }); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) shush(); });
   const hold = yes => { if (held === yes) return; held = yes; if (yes) { hush(); setTimeout(show, 900); } else if (on && ctx) play(); };   // the radio asks for silence
