@@ -74,6 +74,7 @@ const drawSite = () => {
         if (L.night) { p.ctx.fillStyle = "rgba(52,50,120,.13)"; p.ctx.fillRect(3, 3, w - 6, h - 6); } p.o.amp = 1.5; p.shape(p.rect(2, 2, w - 4, h - 4), 1, {});
       };
     },
+    letter(p, w, h) { p.o.w = 1.7; p.o.amp = .5; p.shape(p.rect(2, 3, w - 4, h - 6), 1, { fill: "#fbeec8" }); p.line([[3, 4], [w / 2, h * .58], [w - 3, 4]], 2); },
     // the about page: a cupboard that opens (el._open: 0 shut, 1 wide open), with your picture inside
     cupboard(p, w, h, el) {
       const u = w / 500, P = q => q.map(([x, y]) => [x * u, y * u]), W = 6.4 * u, sh = (q, i, fill = CREAM, k) => p.shape(P(q), i, { fill, w: W, amp: 1.9, ...k });
@@ -152,6 +153,10 @@ const drawSite = () => {
     b.addEventListener("click", () => { wide = !wide; b.setAttribute("aria-pressed", wide); b.setAttribute("aria-label", wide ? "Shut the cupboard doors" : "Open the cupboard doors"); swing(wide ? 1 : 0); if (wide) { const r = cup.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .45, "heart", 7); } });
     b.addEventListener("pointerenter", () => { if (!wide) swing(.42); }); b.addEventListener("pointerleave", () => { if (!wide) swing(.3); });
   }
+  // the contact line: the address only appears when somebody asks for it, and goes away on the next click
+  document.querySelectorAll(".contact").forEach(box => { const b = box.querySelector("button"), out = box.querySelector("span"); b.addEventListener("click", () => {
+    if (out.firstChild) { out.textContent = ""; b.setAttribute("aria-expanded", "false"); return; }
+    const to = atob([...b.dataset.to].reverse().join("")), a = document.createElement("a"); a.href = "mailto:" + to; a.textContent = to; out.append(a); b.setAttribute("aria-expanded", "true"); }); });
   // the title's letters bob like little boats, and hop when you touch them. Read aloud, it is still one title
   const name = document.querySelector(".me h1");
   if (name && !name.querySelector("b")) {

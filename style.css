@@ -128,6 +128,10 @@ body { transition: background-color .8s; }
 body.page { padding-bottom: 66px; }
 
 footer { text-align: center; padding: 34px 16px 26px; font-size: 20px; }
+/* The contact line: tiny, and the address only shows after a click. Its room is kept free, so nothing jumps */
+.contact { text-align: center; font-size: 16px; line-height: 1.4; margin-top: 4px; } html:not(.js) .contact { display: none; }
+.contact button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 14px 4px; cursor: pointer; opacity: .8; } .contact button:hover, .contact button[aria-expanded="true"] { opacity: 1; }
+.contact canvas { display: inline-block; width: 22px; height: 17px; vertical-align: -3px; margin-right: 6px; } .contact span { display: block; min-height: 1.4em; user-select: text; } .contact a { color: inherit; }
 
 /* ===== About: a few words, and a cupboard with your picture in it ===== */
 .me { width: min(460px, calc(100% - 48px)); margin: 0 auto; padding: 16px 0 20px; }
