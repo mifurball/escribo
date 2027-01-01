@@ -359,7 +359,7 @@ function Play({ nut, heart }) {
     if (C.bit && C.stage === "go") { const q = C.bit.el.getBoundingClientRect(); C.at = [q.left + q.width / 2, q.top + q.height / 2]; }
     let pose = "run"; if (C.stage === "eat") { pose = "sit"; if (now - C.t0 > (C.greet ? 2600 : 1150)) { if (!C.el) return finish(); C.stage = "back"; C.v = 0; } }
     if (C.stage !== "eat") {
-      const [tx, ty] = C.stage === "back" ? spotOf(C.el) : [C.at[0], C.at[1] + P.S * .8], dx = tx + scrollX - P.x, dy = ty + scrollY - P.y, l = Math.hypot(dx, dy), top = C.stage === "back" ? 1 : 1.7; C.v = Math.min(top, C.v + dt * .006); const go = Math.min(l, C.v * dt); if (Math.abs(dx) > 6) P.dir = dx > 0 ? 1 : -1; if (l > .5) { P.x += dx / l * go; P.y += dy / l * go; } C.run = (C.run || 0) + go; C.slope = l > 20 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx)))) : 0;
+      const [tx, ty] = C.stage === "back" ? spotOf(C.el) : [C.at[0], C.at[1] + P.S * .8], dx = tx + scrollX - P.x, dy = ty + scrollY - P.y, l = Math.hypot(dx, dy), top = C.stage === "back" ? 1 : C.trot ? .6 : 1.7; C.v = Math.min(top, C.v + dt * .006); const go = Math.min(l, C.v * dt); if (Math.abs(dx) > 6) P.dir = dx > 0 ? 1 : -1; if (l > .5) { P.x += dx / l * go; P.y += dy / l * go; } C.run = (C.run || 0) + go; C.slope = l > 20 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx)))) : 0;
       if (l < P.S * .5) {
         if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; if (food) feed(el, food); return; }
         if (C.food === "sock") { const right = P.dir > 0, to = scrollX + (right ? innerWidth + P.w : -P.w); C.got(); finish(); P.here = false; P.loot = P.back = true; P.hops = 0; P.flee = { t0: now + 160, a: [P.x, P.y], b: to, T: Math.abs(to - P.x) / .62 }; say(P.x - scrollX, P.y - scrollY - P.S * 2.6, pick(["mine now!", "just one!", "nobody saw that"])); fx("run"); return; }
@@ -371,18 +371,20 @@ function Play({ nut, heart }) {
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { puff: pose === "sit" && !C.greet ? .6 + .35 * Math.sin(now / 60) : C.stage === "back" ? .8 : 0, sway: Math.sin(now / 110), ...nerves(now, 0) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k];
     pose === "run" ? him.run(him.at(m, 0, -.35, 1, C.slope * .7), 20, C.run / (k * 2.4)) : him.facing(him.at(m, -.3, 0, 1.15), 20, { tongue: C.greet ? .6 : 0 });
   }
-  const GIMME = ["gimme!", "mine mine mine", "so close!", "wait for me!", "hey! come back!", "almost...!", "lower! lower!", "pleeease", "my legs are short!"];
+  const GIMME = ["gimme!", "mine mine mine", "so close!", "wait for me!", "hey! come back!", "almost...!", "lower! lower!", "pleeease", "my legs are short!"], HUNTING = ["*sniff sniff*", "hm? where did it go?", "it was right here", "I can smell it", "wait... catching my breath", "over there!"];
   function follow(C, now, dt) {
     const k = P.S, [fx, fy] = [C.at[0] + scrollX, C.at[1] + scrollY], side = P.x <= fx ? 1 : -1, tx = fx - side * k * .5, ty = fy + k * 2.5, dx = tx - P.x, dy = ty - P.y, l = Math.hypot(dx, dy) || 1;
-    // he speeds up and brakes like somebody on a waxed floor: a quick hand makes him slide past
-    const want = Math.min(1.05, l * .0065), e = 1 - Math.exp(-dt / 130); C.vx += (dx / l * want - C.vx) * e; C.vy += (dy / l * want - C.vy) * e; P.x += C.vx * dt; P.y += C.vy * dt;
-    const v = Math.hypot(C.vx, C.vy), close = l < k * 1.3 && v < .3; if (close ? Math.abs(fx - P.x) > k * .35 : Math.abs(C.vx) > .05) P.dir = (close ? fx - P.x : C.vx) > 0 ? 1 : -1; C.run = (C.run || 0) + v * dt;
-    if (!close) C.leap = now; const u = ((now - C.leap) % 620) / 620, up = close && now - C.leap > 120 && u < .62 ? Math.sin(u / .62 * Math.PI) : 0, hop = close ? up * k * 1.15 : Math.abs(Math.sin(C.run / 62)) * 11;
-    if (now - C.said > 1700) { C.said = now + Math.random() * 900; say(P.x - scrollX, Math.min(C.at[1] - 44, P.y - scrollY - k * 2.2 - hop), pick(GIMME)); }
-    if (close && now - C.moved > 3200) { C.hold = false; C.v = .6; }   // held still too long: his
+    // aMiu: he was never as fast as a hand that hides things from him. So he trots, stops to sniff out where it went, and trots on
+    const far = l > k * 4; C.trot ||= now + 1300; if (far && !C.rest && now > C.trot) { C.rest = now + 550 + Math.random() * 450; if (now - C.said > 900) { C.said = now; say(P.x - scrollX, P.y - scrollY - k * 2.2, pick(HUNTING)); } } if (C.rest && (now > C.rest || !far)) { C.rest = 0; C.trot = now + 1100 + Math.random() * 1100; }
+    const want = C.rest ? 0 : Math.min(.13 + innerWidth * .0001, l * .004), e = 1 - Math.exp(-dt / (C.rest ? 90 : 190)); C.vx += (dx / l * want - C.vx) * e; C.vy += (dy / l * want - C.vy) * e; P.x += C.vx * dt; P.y += C.vy * dt;
+    const v = Math.hypot(C.vx, C.vy), close = l < k * 1.3 && v < .14, sit = close || (C.rest && v < .06); if (sit ? Math.abs(fx - P.x) > k * .35 : Math.abs(C.vx) > .03) P.dir = (sit ? fx - P.x : C.vx) > 0 ? 1 : -1; C.run = (C.run || 0) + v * dt;
+    // close by: a wiggle of the behind, then a jump that is not quite high enough
+    if (!close) C.leap = now; const u = ((now - C.leap) % 1150) / 1150, up = close && u > .42 && u < .9 ? Math.sin((u - .42) / .48 * Math.PI) : 0, wiggle = close && u < .42 ? Math.sin(u * 46) * .09 : C.rest ? Math.sin(now / 110) * .03 : 0, hop = close ? up * k * 1.1 : sit ? 0 : Math.abs(Math.sin(C.run / 30)) * k * .42;
+    if (now - C.said > 2300) { C.said = now + Math.random() * 1200; say(P.x - scrollX, Math.min(C.at[1] - 44, P.y - scrollY - k * 2.2 - hop), pick(GIMME)); }
+    if (close && now - Math.max(C.moved, C.leap) > 4200) { C.hold = false; C.v = .2; }   // held still too long: his
     P.el.style.visibility = ""; P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8 - hop).toFixed(1)}px)`;
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { look: [.2, -1], sway: Math.sin(now / 90), ...nerves(now, 0) }), m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k], slope = Math.max(-1.1, Math.min(1.1, Math.atan2(C.vy, Math.abs(C.vx) + .02)));
-    close ? him.facing(him.at(m, -.3, 0, 1.15 + up * .06), 20, { tongue: up ? 0 : .7 }) : him.run(him.at(m, 0, -.35, 1, slope * .7), 20, C.run / (k * 2.4));
+    sit ? him.facing(him.at(m, -.3, 0, 1.15 + up * .06, wiggle), 20, { tongue: close && !up ? .7 : 0 }) : him.run(him.at(m, 0, -.35, 1, slope * .7), 20, C.run / (k * 2.4));
   }
   const seenAt = { get: () => { try { return +localStorage.getItem("amiu-seen") || 0; } catch { return 0; } }, set: () => { try { localStorage.setItem("amiu-seen", Date.now()); } catch {} } }, AWAY = 30 * 60000;   // half an hour away counts as coming home
   const back = () => { const t = seenAt.get(), away = t && Date.now() - t > AWAY; if (away && !P) return; seenAt.set(); if (away) setTimeout(greet, 1500); };
