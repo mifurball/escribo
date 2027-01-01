@@ -183,10 +183,27 @@ const drawSite = () => {
   const hero = document.querySelector(".hero");
   if (hero) {
     const cv = hero.querySelector(".house"), house = window.house = House(cv, cv.dataset.photo); play.house = house;
-    const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) house.reset(); };
+    const show = open => { root.classList.toggle("open", open); scrollTo(0, 0); if (!open) { house.reset(); rooms.classList.remove("flown"); } };
+    // coming in: the house grows until you are through its front door, and the rooms were behind it all along
+    const rooms = document.querySelector(".inside"), paper = new Image(); paper.src = new URL("art/paper.jpg", document.querySelector('link[href*="style.css"]').href);
+    const fly = then => {
+      const r = cv.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, k = Math.min(2.5, Math.sqrt(4e6 / (vw * vh))), way = house.door(Math.min(2.5, k * 1.2)).map(([x, y]) => [x + r.left, y + r.top]);
+      const xs = way.map(q => q[0]), ys = way.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+      const front = document.createElement("canvas"), dusk = document.createElement("div"), g = front.getContext("2d"), look = getComputedStyle(document.body); front.className = dusk.className = "flight"; front.width = vw * k; front.height = vh * k; g.scale(k, k);
+      g.fillStyle = look.backgroundColor; g.fillRect(0, 0, vw, vh);
+      if (paper.naturalWidth) { const t = g.createPattern(paper, "repeat"), z = 560 / paper.naturalWidth; t.setTransform(new DOMMatrix([z, 0, 0, z, 0, -scrollY])); if (look.backgroundBlendMode === "multiply") g.globalCompositeOperation = "multiply"; g.fillStyle = t; g.fillRect(0, 0, vw, vh); g.globalCompositeOperation = "source-over"; }
+      for (const c of [hero.querySelector(".stars"), cv]) { const b = c.getBoundingClientRect(); if (!b.width || !c.width) continue; g.globalAlpha = +getComputedStyle(c).opacity; g.drawImage(c, b.left, b.top, b.width, b.height); } g.globalAlpha = 1;
+      g.globalCompositeOperation = "destination-out"; g.beginPath(); way.forEach(q => g.lineTo(...q)); g.fill();
+      dusk.style.background = "#7a4a43"; front.style.transformOrigin = `${x}px ${y}px`; document.body.append(dusk, front); rooms.classList.add("flown"); then();
+      const far = 1.5 * Math.max(x / (x1 - x), (vw - x) / (x1 - x), y / (y1 - y), (vh - y) / (y1 - y)), T = 1700, near = .4, ease = u => u * u * (3 - 2 * u), steps = Array.from({ length: 25 }, (_, i) => i / 24), top = rooms.getBoundingClientRect().top;
+      rooms.style.transformOrigin = `${x}px ${y - top}px`;
+      const runs = [rooms.animate(steps.map(u => ({ transform: `scale(${near ** (1 - ease(u))})` })), { duration: T, fill: "backwards" }), front.animate(steps.map(u => ({ transform: `scale(${far ** ease(u)})`, opacity: u > .85 ? (1 - u) / .15 : 1 })), { duration: T, fill: "both" }), dusk.animate([{ opacity: 1 }, { opacity: 0, offset: .55 }, { opacity: 0 }], { duration: T, fill: "both" })];
+      const land = () => { removeEventListener("pointerdown", land, true); removeEventListener("keydown", land, true); runs.forEach(a => a.cancel()); front.remove(); dusk.remove(); rooms.style.transformOrigin = ""; };
+      addEventListener("pointerdown", land, true); addEventListener("keydown", land, true); runs[1].finished.then(land, () => {});   // a tap skips it
+    };
     const isOpen = () => location.hash === "#open";
     let busy = false;
-    const open = e => { e?.preventDefault(); if (busy) return; busy = true; const r = cv.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .6, "heart", 12); hero.classList.add("leaving"); house.open(() => { busy = false; hero.classList.remove("leaving"); location.hash = "open"; show(true); }); };
+    const open = e => { e?.preventDefault(); if (busy) return; busy = true; const r = cv.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .6, "heart", 12); hero.classList.add("leaving"); house.open(() => { busy = false; const inside = () => { hero.classList.remove("leaving"); location.hash = "open"; show(true); }; calm.matches || !hero.isConnected ? inside() : fly(inside); }); };
     cv.addEventListener("open", open);
     hero.querySelector(".cta").addEventListener("click", open);
     const turned = () => hero.isConnected ? show(isOpen()) : removeEventListener("hashchange", turned); addEventListener("hashchange", turned);

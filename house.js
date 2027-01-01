@@ -2,7 +2,7 @@
 function House(canvas, photo) {
   const { pen, CREAM, TAU } = Crayon, ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let rot = -.55, vel = 0, W = 0, HH = 0, dpr = 1, boil = 0, drag = null, opening = 0, from = 0, to = 0, done, last = 0, bobT = 0, img = null;
+  let rot = -.55, vel = 0, W = 0, HH = 0, dpr = 1, boil = 0, drag = null, opening = 0, from = 0, to = 0, done, last = 0, bobT = 0, img = null, ajar = 0, doorway = null;
   const im = new Image(); im.onload = () => { img = im; draw(); }; if (photo) im.src = photo;
 
   const PITCH = .2, sp = Math.sin(PITCH), cp = Math.cos(PITCH), { hash } = Crayon;
@@ -72,9 +72,11 @@ function House(canvas, photo) {
       if (o.k === "front") {
         const arch = (g, y0 = 0) => [[-.36 - g, y0], [-.36 - g, .82], ...ell(0, 0, .36 + g, .4 + g, Math.PI, TAU).map(([x, y]) => [x, .82 - y]), [.36 + g, .82], [.36 + g, y0]].map(m);
         p.shape(arch(.08), id + 20, { fill: WOOD }); const inside = arch(0); p.shape(inside, id + 21, { fill: "#7a4a43" });
-        him.clip(inside, () => { him.fur(put(0, .5, .5), ell(0, 0, .5, .62), id + 22, { n: 40, dir: () => 1.5 }); him.face(put(sway * .015, .8, .54, sway * .04), id + 24, { shut: blink }); });
-        const door = [[-.36, 0], [-.36, .5], [.36, .5], [.36, 0]].map(m); p.shape(door, id + 80, { fill: CARVED }); for (const x of [-.17, .17]) { p.shape([[x - .13, .07], [x + .13, .07], [x + .13, .42], [x - .13, .42]].map(m), id + 82 + x, { fill: "#c4764f", w: lw * .5 }); p.shape([[x, .13], [x + .07, .245], [x, .36], [x - .07, .245]].map(m), id + 90 + x, { w: lw * .45 }); } p.shape(ell(.0, .27, .035).map(m), id + 84, { fill: "#f4d28c", w: lw * .7 });
-        for (const x of [-.15, .15]) him.paw(put(x, .5, .6), id + 86 + x * 40);
+        him.clip(inside, () => { him.fur(put(0, .5 - ajar * 1.25, .5), ell(0, 0, .5, .62), id + 22, { n: 40, dir: () => 1.5 }); him.face(put(sway * .015, .8 - ajar * 1.25, .54, sway * .04), id + 24, { shut: blink }); });
+        doorway = arch(-.015, .015);   // the way in
+        const swing = ([x, y]) => m([-.36 + (x + .36) * (1 - ajar * .96), y]);   // he ducks out of the way, and the half door opens
+        const door = [[-.36, 0], [-.36, .5], [.36, .5], [.36, 0]].map(swing); p.shape(door, id + 80, { fill: CARVED }); for (const x of [-.17, .17]) { p.shape([[x - .13, .07], [x + .13, .07], [x + .13, .42], [x - .13, .42]].map(swing), id + 82 + x, { fill: "#c4764f", w: lw * .5 }); p.shape([[x, .13], [x + .07, .245], [x, .36], [x - .07, .245]].map(swing), id + 90 + x, { w: lw * .45 }); } p.shape(ell(.0, .27, .035).map(swing), id + 84, { fill: "#f4d28c", w: lw * .7 });
+        if (!ajar) for (const x of [-.15, .15]) him.paw(put(x, .5, .6), id + 86 + x * 40);
         p.gingham((u, v) => m([(u - .5) * (1.0 + v * .16), 1.4 - v * .16]), 12, 3, id + 100, {});
         for (let i = 0; i < 8; i++) { const a = -.58 + i * .145; p.shape(ell(a + .0725, 1.24, .0725, .05, Math.PI, TAU).map(([x, y]) => m([x, y])), id + 104 + i, { fill: i % 2 ? CREAM : "#eda193", w: lw * .7 }); }
         for (const x of [-.72, .72]) { const h = .5 + hash(x) * .1; p.line([[x, .2], [x + .01, h]].map(m), id + 120 + x, { w: lw * .7 }); for (let a = 0; a < 6; a++) p.shape(ell(x + Math.cos(a * 1.05) * .07, h + .04 + Math.sin(a * 1.05) * .07, .045).map(m), id + 124 + a + x, { fill: x < 0 ? "#f4d28c" : LILAC, w: lw * .5 }); p.shape(ell(x, h + .04, .035).map(m), id + 131 + x, { fill: p.o.color, w: 1 }); p.shape([[x - .11, .24], [x + .11, .24], [x + .08, 0], [x - .08, 0]].map(m), id + 134 + x, { fill: "#e58a79", w: lw * .8 }); }
@@ -131,7 +133,7 @@ function House(canvas, photo) {
     const dt = Math.min(60, now - last || 16); last = now;
     if (canvas.offsetParent && !document.hidden) {
       acc += dt; bobT += dt; gaze();
-      if (done) { opening = Math.min(1, opening + dt / 750); const u = 1 - (1 - opening) ** 3; rot = from + (to - from) * u; if (opening === 1) { const f = done; done = null; f(); } }
+      if (done) { if (opening < 1) opening = Math.min(1, opening + dt / 700); else ajar = Math.min(1, ajar + dt / 340); const u = 1 - (1 - opening) ** 3; rot = from + (to - from) * u; if (ajar === 1) { const f = done; done = null; f(); } }
       else if (!drag) { vel += ((still.matches ? 0 : .00042) - vel) * .03; rot += vel * dt; }
       if (acc > Math.max(30, Math.min(90, cost * 2))) { acc = 0; const t = performance.now(); // slower devices draw fewer frames
         const b = still.matches ? 0 : Math.floor(now / 260) % 3; boil = b; if (!still.matches || drag || opening || Math.abs(vel) > 1e-5) { draw(); cost = cost * .8 + (performance.now() - t) * .2; if (!lite && cost > 20 && ++slow > 12) { lite = true; size(); } } }
@@ -148,8 +150,9 @@ function House(canvas, photo) {
   canvas.addEventListener("pointercancel", up);
   return {
     open(f) { if (still.matches) return f(); from = rot; to = Math.round(rot / TAU) * TAU; opening = 0; done = f; },
-    reset() { opening = 0; rot = -.55; done = null; size(); },
+    reset() { opening = ajar = 0; rot = -.55; done = null; size(); },
     feed() { full = Math.min(1, full + .25); chew = performance.now() + 1500; }, beg() { want = performance.now() + 300; },
+    door(k) { dpr = k; canvas.width = W * k; canvas.height = HH * k; draw(); return doorway; },   // one sharp picture of it for the flight in, and where the doorway is
     turn(r) { rot = r; vel = 0; draw(); }, draw
   };
 }
