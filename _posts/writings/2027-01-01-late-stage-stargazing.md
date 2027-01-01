@@ -2,6 +2,7 @@
 title: Late-Stage Stargazing
 kind: Story
 summary: Entered 2027 obsessed with the cosmos.
+picture: /art/72d44eee-be14-4132-9cdf-2de6a0d9b8b9.jpeg
 date: 2027-01-01T22:52+07:00
 published: true
 ---
