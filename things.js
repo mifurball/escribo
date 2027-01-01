@@ -1,5 +1,15 @@
 /* Amiu's favourite things: what he eats, what he stashes and what he steals.
    Things(p)[name](x, y, r, turn, id) draws one, about 2r across, around x, y. */
+// aMiu: "since you neutralise the color the food looks fake ... use real image not drawings". So the food is real photos, cut out, in art/food/. Where they come from: art/food/CREDITS.md
+// each one: [file, how wide it is compared to the drawing it replaces, turned by]. Until a photo has loaded (or if it is missing) the drawing stands in for it
+const Food = (() => {
+  const at = new URL("art/food/", document.currentScript?.src || location.href), OF = { nut: ["nut.webp", .95], corn: ["corn.webp", 1.18, -1.05], cucumber: ["cucumber.webp", 1.15], watermelon: ["watermelon.webp", 1.05], rambutan: ["rambutan.webp", 1.05], mango: ["mango.webp", 1.02, -.2], potato: ["potato.webp", 1.12], cake: ["cake.webp", .95], rice: ["rice.webp", 1], dragonfruit: ["dragonfruit.webp", 1.1], shrimp: ["shrimp.webp", 1.05], salmon: ["salmon.webp", 1.05], squash: ["squash.webp"], halfcucumber: ["halfcucumber.webp"], slice: ["slice.webp"], kernel: ["kernel.webp", 1] }, pics = {}, later = [];
+  let left = Object.keys(OF).length; const one = () => { if (!--left) later.splice(0).forEach(f => f()); };
+  for (const n in OF) { const i = new Image(); i.onload = () => { pics[n] = i; one(); }; i.onerror = one; i.src = at + OF[n][0]; }
+  // r is half its longer side; flip: -1 looks the other way
+  const draw = (ctx, n, x, y, r, t = 0, flip = 1) => { const i = pics[n]; if (!i) return false; const [, k = 1, turn = 0] = OF[n], s = 2 * r * k / Math.max(i.naturalWidth, i.naturalHeight), w = i.naturalWidth * s, h = i.naturalHeight * s; ctx.save(); ctx.translate(x, y); ctx.rotate(t + turn); ctx.scale(flip, 1); ctx.imageSmoothingQuality = "high"; ctx.drawImage(i, -w / 2, -h / 2, w, h); ctx.restore(); return true; };
+  return { draw, has: n => !!pics[n], ready: f => left ? later.push(f) : f() };
+})();
 const Things = p => {
   const { ell, bez } = p, { hash, CREAM, TAU } = Crayon;
   const kit = (x, y, r, t = 0, id = 0) => {
@@ -36,6 +46,7 @@ const Things = p => {
     cricket(...a) { const { f, l, dot } = kit(...a), k = { stroke: "#6b4a2c" }; for (const x of [-.1, .2, .44]) l([[x, .2], [x + .1, .44], [x + .02, .66]], 1 + x * 9, k); l(bez([.7, -.2], [.86, -.6, 1.1, -.7, 1.3, -.66]), 6, k); l(bez([.66, -.22], [.74, -.7, .9, -.9, 1.1, -.94]), 7, k); f(bez([-.96, .16], [-.8, -.26, -.1, -.4, .4, -.3], [.6, -.2, .6, .2, .36, .3], [-.1, .4, -.7, .36, -.96, .16]), 8, "#a97c4b", { stroke: "#6b4a2c" }); l(bez([-.7, .04], [-.3, -.14, .1, -.14, .34, -.06]), 9, k); f(ell(.62, -.04, .24, .25), 10, "#8a6238", { stroke: "#6b4a2c" }); dot(.7, -.1, .07, 12, "#2b1b16"); f([[-.06, .1], [-.62, -.74], [-.76, -.66], [-.3, .2]], 13, "#a97c4b", { stroke: "#6b4a2c" }); l([[-.7, -.7], [-.86, .62], [-1.04, .66]], 14, k); },
     crate(...a) { const { f, l, dot } = kit(...a); f([[-.8, -.2], [.8, -.2], [.72, .86], [-.72, .86]], 1, "#e0ad6c"); f([[-.86, -.28], [.6, -.86], [.72, -.62], [-.74, -.06]], 2, "#eac28c"); for (const [x, y] of [[-.44, .1], [-.1, .1], [.24, .1], [.52, .1]]) dot(x, y, .07, 5 + x, "#7d5646"); f(bez([-.3, .34], [-.1, .3, .2, .3, .36, .34], [.38, .5, .36, .6, .34, .66], [.1, .7, -.1, .7, -.3, .66]), 9, CREAM); l(bez([-.18, .5], [-.06, .42, .08, .58, .24, .48]), 12); },
   };
+  for (const n in T) { const drawn = T[n]; T[n] = (x, y, r, t = 0, id = 0) => { if (!Food.draw(p.ctx, n, x, y, r, t)) drawn(x, y, r, t, id); }; }
   return T;
 };
 const SNACKS = { corn: "corn", cucumber: "cucumber", watermelon: "watermelon", rambutan: "rambutan", mango: "mango", potato: "sweet potato", cake: "sponge cake", rice: "rice" };
