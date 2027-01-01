@@ -122,22 +122,11 @@ html:not(.open).js .inside, html.open .hero, html:not(.open) .shut, html.open .c
 .inside { position: relative; isolation: isolate; } .hero { isolation: isolate; } .hero .stars { height: 100%; }
 body { transition: background-color .8s; }
 .night body:not(.page) { --sky: #46538a; background-blend-mode: multiply; color: #fbf3d2; } .night .stars { opacity: 1; } .night .hero h1 { color: #ff9a86; }
-.night .piece, .night .attic .count, .night .week { color: var(--red-text); }
+.night .piece, .night .attic .count { color: var(--red-text); }
 /* he runs along the bottom while you read */
 .track { position: fixed; z-index: 20; left: 0; bottom: 0; width: 100%; max-width: none; height: 66px; background: linear-gradient(transparent, var(--cream) 30%); cursor: pointer; }
 body.page { padding-bottom: 66px; }
 
-/* Picture of the week, on the fridge door: it hangs from its magnet, and swings a little when you touch it */
-.week { position: relative; width: min(760px, calc(100% - 32px)); margin: 36px auto 0; padding: 30px; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 28px; align-items: center; }
-.week > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.week > *:not(canvas) { position: relative; }
-.week h2 { font-size: 36px; margin-bottom: 10px; text-wrap: balance; }
-.week .note { padding-right: 34px; } .week .note canvas { display: block; width: 170px; height: 44px; margin-top: 16px; }
-.stuck { transform-origin: 50% 12px; transform: rotate(-1.6deg); } .stuck img { display: block; width: 100%; }
-.stuck canvas { position: absolute; top: -18px; left: calc(50% - 28px); width: 56px; height: 56px; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) { .stuck { animation: hang 5s ease-in-out infinite alternate; } .stuck:hover, .stuck:active { animation: swing 1.6s ease-out; } }
-@keyframes hang { from { transform: rotate(-1.9deg); } to { transform: rotate(-.9deg); } }
-@keyframes swing { 0% { transform: rotate(-1.6deg); } 18% { transform: rotate(4deg); } 40% { transform: rotate(-4.5deg); } 62% { transform: rotate(1deg); } 82% { transform: rotate(-2.4deg); } 100% { transform: rotate(-1.9deg); } }
 footer { text-align: center; padding: 34px 16px 26px; font-size: 20px; }
 
 /* ===== About: a few words, and a cupboard with your picture in it ===== */
@@ -189,7 +178,7 @@ footer { text-align: center; padding: 34px 16px 26px; font-size: 20px; }
   .home { --over: 4%; width: calc(100% - 36px); } .rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .attic { aspect-ratio: 1000 / 860; } .jar { width: 45%; } .attic p { max-width: 9.5em; text-wrap: balance; } .room { min-height: 210px; padding: 10px 7px; } .hang { width: min(80%, 200px); } .step { height: 90px; } .crate { left: 33%; bottom: 8px; width: 48px; height: 48px; } .tp { left: 58%; bottom: 8px; width: 46px; height: 50px; }
 }
-@media (max-width: 560px) { .piece p { display: none; } .week { grid-template-columns: minmax(0, 1fr); padding: 26px 24px; } .bit.far { display: none; } }
+@media (max-width: 560px) { .piece p { display: none; } body:not(.page) footer { padding-bottom: 92px; } .bit.far { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* the little lines (words are in _data/lines.yml) */

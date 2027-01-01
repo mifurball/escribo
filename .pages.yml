@@ -97,10 +97,6 @@ content:
       - { name: goal_year, label: Year of the goal, description: Leave empty to take the jar away., type: number }
       - { name: picture, label: Picture on the back of the house, description: "Optional. Without one, Amiu climbs up it.", type: image }
       - { name: picture_description, type: string, hidden: true }
-      - { name: week_title, label: Name of the picture of the week, description: "Leave empty for: on the fridge this week", type: string }
-      - { name: week_picture, label: Picture of the week, type: image }
-      - { name: week_description, label: Describe the picture of the week, type: string }
-      - { name: week_caption, label: Words beside the picture of the week, type: text }
 
   - name: radio
     label: Radio
