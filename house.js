@@ -6,7 +6,7 @@ function House(canvas, photo) {
   const im = new Image(); im.onload = () => { img = im; draw(); }; if (photo) im.src = photo;
 
   const PITCH = .2, sp = Math.sin(PITCH), cp = Math.cos(PITCH), { hash } = Crayon;
-  const H = 2.86, F = 1.42, RIM = .16, WALL = "#fcf0da", LILAC = "#c3b1e0", LIME = "#c9d66e", WOOD = "#dba77f";
+  const H = 2.86, F = 1.42, RIM = .16, WALL = "#f8f3e7", LILAC = "#c3b1e0", LIME = "#c9d66e", WOOD = "#dba77f";
   const wx = v => .98 + .03 * v, dz = v => .78 + .03 * v;   // the walls lean out, a little; F is where the ground floor ends
   let S = 100, cx = 0, cy = 0;
   const spot = (x, y, z) => { const c = Math.cos(rot), s = Math.sin(rot); return [cx + S * (x * c + z * s), cy - S * y * cp + S * (z * c - x * s) * sp]; };
@@ -26,17 +26,27 @@ function House(canvas, photo) {
   const gaze = () => { let g = [Math.sin(bobT / 1700), Math.sin(bobT / 2600) * .4]; if (eye && performance.now() - eye[2] < 4000) { const r = canvas.getBoundingClientRect(); g = [(eye[0] - r.left - r.width / 2) / 220, (eye[1] - r.top - r.height * .6) / 200]; const l = Math.hypot(...g); if (l > 1) g = g.map(v => v / l); } look = look.map((v, i) => v + (g[i] - v) * .25); };
 
   // what you see through the balcony doors is aMiu's own home, from the photos: the dark frames, the grey-purple curtains, the red-brown carved wood, the yellow kitchen wall
-  const HOME = { front: [["kitchen", "curtain"], ["bed", "shelf"]], right: [["wardrobe"], ["curtain"]], back: [["shelf", "bed"], ["curtain", "kitchen"]], left: [["curtain"], ["wardrobe"]] }, FRAME = "#55525f", MAUVE = "#8d8296", CARVED = "#b0603f", OAK = "#e0b27c";
+  // downstairs are balconies with dark railings, upstairs deep white window ledges
+  const HOME = { front: [["kitchen", "laundry"], ["ledge", "shelf"]], right: [["wardrobe"], ["roll"]], back: [["laundry", "kitchen"], ["roll", "bed"]], left: [["laundry"], ["shelf"]] }, FRAME = "#4f4d5a", MAUVE = "#8d8296", CARVED = "#b0603f", OAK = "#e6bf8c", PANEL = "#ee8350";
   function home(kind, m, x, y, id, lit, p) {
     const w = p.o.w, T = .52, q = l => l.map(([a, b]) => m([x + a, y + b])), R = (a, b, c, d, i, fill, k) => p.shape(q([[a, b], [c, b], [c, d], [a, d]]), id + i, { fill, w: w * .5, ...k }), L = (l, i, k) => p.line(q(l), id + i, { w: w * .45, ...k }), wall = lit ? "#fbe09a" : "#eef0ee", E = (a, b, r, s, i, fill, k) => p.shape(q(p.ell(a, b, r, s)), id + i, { fill, w: w * .45, ...k });
+    p.o.fast = true;   // small things, drawn with plainer lines so the house keeps turning smoothly
     R(-.34, 0, .34, T + .03, 0, FRAME, { w: w * .8 }); R(-.3, 0, .3, T - .01, 1, wall, { w: w * .4 });
     if (kind === "kitchen") { R(-.3, .28, .1, T - .01, 2, "#f2c230"); R(-.3, 0, .3, .2, 3, "#cfd3da"); L([[.16, .2], [.16, .4]], 4, { w: w * .8, stroke: "#8b93a1" }); L(p.bez([.16, .4], [.16, .47, .06, .47, .06, .38]), 5, { w: w * .8, stroke: "#8b93a1" }); E(-.16, .27, .08, .08, 6, "#4f9a6c"); E(-.05, .26, .065, .065, 7, "#f0dfb8"); for (const d of [-.22, -.12, -.02]) L([[d, .2], [d, .31]], 9 + d * 20, { w: w * .4 }); }
     else if (kind === "bed") { for (const b of [.47, .43, .39]) L([[-.29, b], [.29, b]], 2 + b * 50, { stroke: "#b9bdc6", w: w * .7 }); R(-.28, .1, .28, .33, 30, CARVED); for (const a of [-.19, 0, .19]) R(a - .07, .2, a + .07, .29, 33 + a * 10, "#c4764f", { w: w * .35 }); p.shape(q(p.bez([-.3, 0], [-.3, .2, -.26, .22, -.16, .2], [-.02, .24, .14, .17, .3, .2], [.3, .1, .3, .05, .3, 0])), id + 38, { fill: "#ead9c8", w: w * .55 }); }
-    else if (kind === "shelf") { R(-.26, 0, .0, .45, 2, OAK); R(-.23, .3, -.03, .42, 3, "#fbf3e2", { w: w * .35 }); R(-.23, .16, -.03, .27, 4, "#fbf3e2", { w: w * .35 }); for (const [n, a] of [-.21, -.16, -.11].entries()) R(a, .3, a + .04, .38 + n * .01, 6 + n, ["#7fa9e0", "#f2bd4a", "#e58a79"][n], { w: w * .3 }); p.shape(q([[-.17, .25], [-.07, .25], [-.1, .165], [-.14, .165]]), id + 10, { fill: "#cfe6ee", w: w * .35 }); p.shape(q(p.bez([.06, 0], [.06, .3, .08, .4, .17, .4], [.27, .4, .28, .3, .28, 0])), id + 12, { fill: "#6a6a76", w: w * .5 }); L(p.bez([.11, .02], [.11, .28, .12, .34, .16, .385]), 13, { stroke: "#b067b8", w: w * 1.5 }); }
-    else if (kind === "wardrobe") { R(-.24, 0, .24, .47, 2, "#d0763f"); L([[0, 0], [0, .46]], 3); for (const a of [-.18, -.1, .1, .18]) L([[a, .04], [a + .01, .43]], 5 + a * 20, { stroke: "#b25f30", w: w * .35 }); for (const a of [-.035, .035]) L([[a, .22], [a, .31]], 12 + a * 30, { stroke: "#e9ecf1", w: w * .9 }); }
-    // the curtains he slept on top of: open a little, or nearly shut
-    const open = kind === "curtain" ? [[-.3, -.05], [.1, .3]] : [[-.3, -.24], [.24, .3]]; for (const [s, [a, b]] of open.entries()) { const n = Math.max(1, Math.round((b - a) / .05)); p.shape(q([[a, 0], [b, 0], ...Array.from({ length: n * 2 + 1 }, (_, i) => [b + (a - b) * i / n / 2, T - (i % 2 ? 0 : .025)])]), id + 50 + s, { fill: MAUVE, w: w * .5 }); for (let i = 1; i < n; i++) L([[a + (b - a) * i / n, .02], [a + (b - a) * i / n, T - .03]], 54 + s * 10 + i, { stroke: "#6d6377", w: w * .5 }); }
-    if (kind !== "curtain") L([[0, 0], [0, T - .01]], 80, { stroke: FRAME, w: w * .9 });
+    else if (kind === "shelf") {   // the bookshelf, the red duster, and the cube in its checked cover he liked to sit on
+      R(-.16, .24, .29, .49, 2, OAK); R(-.13, .27, .26, .46, 3, "#fdf9ef", { w: w * .35 }); for (const [n, a] of [-.11, -.065, -.02, .04, .09, .14, .2].entries()) R(a, .27, a + .042, .38 + (n * 7 % 4) * .018, 6 + n, ["#7fa9e0", "#f2bd4a", "#e58a79", CREAM, "#5f6b8c", "#a9c98f", "#c9584e"][n], { w: w * .3 });
+      R(-.04, 0, .24, .18, 20, "#f4f1e8"); for (const a of [.03, .1, .17]) L([[a, .01], [a, .17]], 21 + a * 30, { stroke: "#3c3a44", w: w * .35 }); for (const b of [.06, .12]) L([[-.03, b], [.23, b]], 30 + b * 50, { stroke: "#3c3a44", w: w * .35 });
+      L([[-.2, 0], [-.2, .34]], 40, { stroke: "#8b93a1", w: w * .8 }); p.shape(q(p.bez([-.22, .33], [-.3, .42, -.28, .5, -.2, .5], [-.12, .5, -.1, .42, -.18, .33])), id + 41, { fill: "#d2413f", w: w * .45 }); }
+    else if (kind === "wardrobe") { R(-.28, 0, .06, .48, 2, "#a8502f"); L([[-.11, 0], [-.11, .47]], 3); for (const a of [-.22, -.03]) L([[a, .04], [a + .01, .43]], 5 + a * 20, { stroke: "#7f3820", w: w * .35 }); L([[-.085, .22], [-.085, .31]], 12, { stroke: "#e9ecf1", w: w * .9 }); R(.09, .13, .26, .42, 14, "#e2b04a"); R(.115, .165, .235, .385, 15, "#dcecf0", { w: w * .35 }); L([[.14, .22], [.19, .33]], 16, { stroke: "#fff", w: w * .7 }); }
+    else if (kind === "ledge") {   // blinds half down, and the rubber duck on watch
+      for (const b of [.47, .435, .4, .365, .33]) L([[-.29, b], [.29, b]], 2 + b * 50, { stroke: "#c2c6ce", w: w * .8 }); R(-.3, 0, .3, .11, 20, "#fffdf8"); p.shape(q(p.bez([-.02, .12], [-.05, .2, .02, .2, .06, .19], [.09, .21, .15, .22, .17, .2], [.17, .1, .02, .06, -.02, .12])), id + 21, { fill: "#f9cf3f", w: w * .5 }); E(.045, .235, .045, .045, 22, "#f9cf3f"); p.shape(q([[-.0, .24], [-.045, .225], [.0, .215]]), id + 23, { fill: "#ef8a3c", w: w * .35 }); }
+    else if (kind === "laundry") { L([[-.28, .44], [.28, .44]], 2); for (const [n, [a, c, b]] of [[-.19, "#7fa9e0", .22], [-.03, "#f4f1e8", .2], [.1, "#e58a79", .26]].entries()) p.shape(q([[a - .06, .44], [a + .06, .44], [a + .065, b], [a - .055, b]]), id + 4 + n, { fill: c, w: w * .45 }); }
+    else if (kind === "roll") {   // his Swiss roll bed, up above the curtains
+      E(.07, .37, .13, .115, 2, "#9a6236"); E(.07, .345, .095, .082, 3, "#f8dd84"); L(p.ell(.07, .345, .05, .042, 0, TAU * .8), 4, { stroke: "#dba93f", w: w * .6 }); p.shape(q([[.07, .47], [.12, .515], [.13, .47]]), id + 5, { fill: "#4f9a6c", w: w * .4 }); }
+    const open = kind === "roll" ? [[-.3, -.08], [.22, .3]] : kind === "ledge" ? [[.2, .3]] : kind === "laundry" ? [] : [[-.3, -.25], [.25, .3]]; for (const [s, [a, b]] of open.entries()) { const n = Math.max(1, Math.round((b - a) / .05)); p.shape(q([[a, 0], [b, 0], ...Array.from({ length: n * 2 + 1 }, (_, i) => [b + (a - b) * i / n / 2, T - (i % 2 ? 0 : .025)])]), id + 50 + s, { fill: MAUVE, w: w * .5 }); for (let i = 1; i < n; i++) L([[a + (b - a) * i / n, .02], [a + (b - a) * i / n, T - .03]], 54 + s * 10 + i, { stroke: "#6d6377", w: w * .5 }); }
+    if (kind === "kitchen" || kind === "bed") L([[0, 0], [0, T - .01]], 80, { stroke: FRAME, w: w * .9 });
+    p.o.fast = lite;
   }
 
   let lite = false, slow = 0;   // devices that struggle get plainer lines and fewer pixels
@@ -84,13 +94,16 @@ function House(canvas, photo) {
         onTop = () => { const n = 40, ar = 1.42, ih = Math.min(img.height, img.width / ar), iw = ih * ar, sx = (img.width - iw) / 2, sy = (img.height - ih) * .35; for (let i = 0; i < n; i++) { const a = -.6 + 1.2 * i / n, [x0, y0] = m([a, 1.14]), [x1] = m([a + 1.2 / n, 1.14]), [, y1] = m([a, .3]); if (x1 > x0) ctx.drawImage(img, sx + iw * i / n, sy, iw / n, ih, x0 - .4, y0, x1 - x0 + 1, y1 - y0); } };
       }
       // two floors of balconies, with everything people keep on balconies
+      for (const x of o.x ? [-.53, .53] : [0]) for (const f of [0, 1]) { const y = F + .05 + f * .66, e = .062; p.shape([[x - e, y], [x + e, y], [x + e, y + .6], [x - e, y + .6]].map(m), id + 140 + f * 4 + x * 3, { fill: PANEL, w: lw * .7 }); for (const [b, t] of [[.17, .33], [.45, .54]]) p.shape([[x - e, y + b], [x + e, y + b], [x + e, y + t], [x - e, y + t]].map(m), id + 141 + f * 4 + b + x * 3, { fill: dark && b < .2 ? "#f7d27a" : FRAME, w: lw * .5 }); }
       const wide = o.half(.5), n0 = o.x ? 1 : 2; for (const f of [0, 1]) {
         const y = F + .1 + f * .66; p.line(poly(u => o.f(u, (y - .06) / H), 0, 1), id + 158 + f, { w: lw * .5 });
         for (let c = 0; c < n0; c++) {
           const x = n0 === 1 ? 0 : (c ? .47 : -.47), g = id + 160 + f * 16 + c * 8, a = hash(g); home(HOME[o.k][f][c], m, x, y, g * 7, dark && a > .3, p);
-          // the machine that keeps him cool
-          if (!c) { const ax = o.x ? .56 : 0; p.shape([[ax - .1, y + .2], [ax + .1, y + .2], [ax + .1, y + .36], [ax - .1, y + .36]].map(m), g + 2, { fill: CREAM, w: lw * .6 }); p.line(ell(ax + .01, y + .28, .05).map(m), g + 3, { w: lw * .4 }); }
-          p.shape([[x - .38, y - .05], [x + .38, y - .05], [x + .38, y + .13], [x - .38, y + .13]].map(m), g + 5, { fill: ["#e9a08f", LIME, "#f4d28c", LILAC][(f * 2 + c + walls.indexOf(o)) % 4], w: lw * .8 }); for (const d of [-.24, -.08, .08, .24]) p.line([[x + d, y - .03], [x + d, y + .11]].map(m), g + 6 + d, { w: lw * .4 });
+          if (!f) {   // a balcony: the machine that keeps everybody cool, dark bars, and something left to dry
+            p.shape([[x + .12, y + .35], [x + .29, y + .35], [x + .29, y + .49], [x + .12, y + .49]].map(m), g + 2, { fill: CREAM, w: lw * .5 }); p.line(ell(x + .195, y + .42, .045).map(m), g + 3, { w: lw * .4 });
+            p.shape([[x - .38, y - .06], [x + .38, y - .06], [x + .38, y], [x - .38, y]].map(m), g + 5, { fill: "#fffdf8", w: lw * .7 }); for (let d = -.34; d < .36; d += .085) p.line([[x + d, y], [x + d, y + .17]].map(m), g + 6 + d * 9, { w: lw * .5, stroke: FRAME }); p.line([[x - .37, y + .18], [x + .37, y + .18]].map(m), g + 15, { w: lw * 1.1, stroke: FRAME });
+            const d = a > .5 ? -.2 : .04, W = sway * .012; p.shape([[x + d, y + .195], [x + d + .17, y + .195], [x + d + .17 + W, y + .03], [x + d + W, y + .03]].map(m), g + 16, { fill: [LILAC, LIME, "#f4d28c", "#f0b1a4"][(c + walls.indexOf(o)) % 4], w: lw * .6 });
+          } else p.shape([[x - .38, y - .05], [x + .38, y - .05], [x + .38, y + .02], [x - .38, y + .02]].map(m), g + 5, { fill: "#fffdf8", w: lw * .7 });
         }
       }
     }
