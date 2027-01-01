@@ -38,7 +38,7 @@ function Play({ nut, heart }) {
   const EMPTY = "rail curtains tube dinner bed armrest jumper shelf blanket towel quilt door bookcase mat log basket backpack fuzzy tent mirror wardrobe fruit nest chewer drawer sunbath crickets thief".split(" ");
   const free = list => pick(list.filter(d => !rooms.some(r => r.dataset.scene === d))), tag = el => { if (!game) el.setAttribute("aria-label", life(el).out ? "An empty room. Amiu is somewhere else on this floor" : "Amiu, " + WHERE[el.dataset.scene]); };
   const floors = () => { const out = []; for (const el of rooms) { const y = el.getBoundingClientRect().bottom, q = out.find(q => Math.abs(q.y - y) < 8); q ? q.els.push(el) : out.push({ y, els: [el] }); } return out.map(q => q.els); };
-  const vacate = el => { const s = life(el); s.out = true; s.fed = 0; if (!EMPTY.includes(el.dataset.scene)) put(el, free(EMPTY)); tag(el); }, arrive = el => { const s = life(el); s.out = false; s.hop = performance.now(); tag(el); };
+  const vacate = el => { const s = life(el); s.out = true; s.fed = 0; if (!EMPTY.includes(el.dataset.scene)) put(el, free(EMPTY)); tag(el); }, arrive = el => { all(".scratch", c => c.room === el && c.remove()); const s = life(el); s.out = false; s.hop = performance.now(); tag(el); };
   let settled = 0; const settle = now => {   // checks, now and then, that every floor has exactly one of him
     if (now < settled || game || !rooms[0]?.offsetParent) return; settled = now + 700;
     floors().forEach((f, i) => { if (f.some(el => life(el).busy)) return; const inside = f.filter(el => !life(el).out); if (inside.length > 1) { const stay = f.includes(rooms[0]) ? f.find(el => el.dataset.scene === first) || f.find(el => PERCH[el.dataset.scene]) || inside[0] : f.find(el => el.dataset.scene === homely && !life(el).out) || pick(inside); inside.forEach(el => el !== stay && vacate(el)); } else if (!inside.length) arrive(pick(f)); });
@@ -85,43 +85,44 @@ function Play({ nut, heart }) {
   };
   const bite = (el, x, y, text) => { fx(text ? "grr" : "munch"); say(x, y, text || pick(["chomp!", "*nibble*", "nom! (your finger)"])); if (!calm.matches) el.animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "5px -2px" }, { translate: "-3px" }, { translate: "0" }], 280); };
 
-  // Two growls are a warning. A hand that still comes back gets a proper bite: crayon blood over that part of the screen, which soon fades. It is the visitor's finger; he is fine.
-  let hand = [0, 0]; for (const k of ["pointerdown", "pointermove"]) addEventListener(k, e => { hand = [e.clientX, e.clientY]; }, { capture: true, passive: true });
+  // Two growls are a warning. A hand that still comes back gets a proper bite: that part of the page is scratched, and soon mends.
   const warn = (el, x, y, now) => {
     const s = life(el); s.grr = now - (s.grred || -1e5) < 7000 ? (s.grr || 0) + 1 : 1; s.grred = now; if (now < s.chew) s.chew = Math.max(s.chew, now + 2600);
     if (s.grr < 3) { bite(el, x, y, s.grr === 2 ? pick(["LAST warning!", "I will bite!", "I mean it!"]) : pick(GRR)); return; }
     s.grr = 0; fx("chomp"); say(x, y, pick(["CHOMP!!", "GNASH!!", "CRUNCH!!"])); if (!calm.matches) el.animate([{ transform: "none" }, { transform: "scale(1.07) rotate(-1.5deg)", offset: .25 }, { transform: "scale(1.05) rotate(1.8deg)", offset: .5 }, { transform: "scale(1.07) rotate(-1.2deg)", offset: .7 }, { transform: "none" }], 520);
-    const [cx, cy, box] = centre(el), near = Math.hypot(hand[0] - cx, hand[1] - cy) < box.width * .7; bleed(...(near ? hand : [cx, cy])); setTimeout(() => { if (el.isConnected) { const [a, , q] = centre(el), top = centre(el)[1] - q.width * .26; say(a, top, pick(["told you.", "it was MY dinner.", "sorry. (not sorry)", "you taste salty"])); } }, 1700);
+    // never over him, or it looks as if he is the one who got hurt: he scratches the wall of the empty room next to his
+    const [cx, cy, box] = centre(el), next = floors().find(f => f.includes(el))?.filter(o => life(o).out).map(o => [...centre(o), o]).sort((a, b) => Math.abs(a[0] - cx) - Math.abs(b[0] - cx))[0];
+    scratch(...(next ? [next[0], next[1]] : [cx, cy + box.width]), box.width * .68, next?.[3]); setTimeout(() => { if (el.isConnected) { const [a, , q] = centre(el), top = centre(el)[1] - q.width * .26; say(a, top, pick(["told you.", "it was MY dinner.", "sorry. (not sorry)", "you taste salty"])); } }, 1700);
   };
-  // the blood is a red crayon in a hurry: puddles scribbled in one after another, runny lines, dots, and the same waxy flecks as everything else in the house
-  const bleed = (x, y) => {
-    all(".blood", c => c.remove()); const R = Math.min(310, Math.max(200, innerWidth * .28)), W = R * 2.3, H = R * 2.6, k = Math.min(2, devicePixelRatio || 1), c = document.createElement("canvas"), g = c.getContext("2d"), rnd = Math.random, m = W / 2;
-    c.className = "blood"; c.setAttribute("aria-hidden", "true"); c.width = W * k; c.height = H * k; Object.assign(c.style, { width: W + "px", height: H + "px", left: x - m + "px", top: y - m + "px" }); document.body.append(c); const DEEP = "#b5352b", WAX = "#d8493b", SOFT = "#ee8a78", ink = pen(g, { color: DEEP, w: 3, amp: 1.7 });
-    const puddle = (bx, by, br, id) => {
-      const N = br > 45 ? 9 : 4, arms = Array.from({ length: N }, (_, i) => [(i + rnd() * .5) / N * TAU, (br > 45 ? .08 : .04) + rnd() * (br > 45 ? .4 : .3), (br > 45 ? .2 : .34) + rnd() * .16]), n = Math.max(30, Math.round(br * .9)), p = [];
-      for (let i = 0; i < n; i++) { const a = i / n * TAU; let q = .78; for (const [at, tall, wide] of arms) { const d = Math.abs((a - at + TAU * 1.5) % TAU - Math.PI); q += tall * Math.exp(-((d / wide) ** 2)); } p.push([bx + Math.cos(a) * br * q, by + Math.sin(a) * br * q * .94]); }
-      // the scribble: one line, back and forth, from corner to corner
-      const zig = (turn, gap) => { const out = [], C = Math.cos(turn), S = Math.sin(turn); for (let v = -br * 1.15, f = 1; v < br * 1.15; v += gap * (.75 + rnd() * .5), f = -f) { const u = Math.sqrt(Math.max(0, (br * 1.2) ** 2 - v * v)) * f * (.94 + rnd() * .12); out.push([bx + u * C - v * S, by + u * S + v * C]); } return out; };
-      return { p, id, r: br, x: bx, y: by, a: zig(-.7 + rnd() * .3, Math.max(5, br * .1)), b: zig(.5 + rnd() * .5, Math.max(9, br * .2)), at: Math.hypot(bx - m, by - m) / R * 260, T: 160 + br * 2.4, drip: br < 20 ? [] : Array.from({ length: br > 45 ? 3 : 1 }, (_, i) => [(br > 45 ? i - 1 : 0) * br * .5 + (rnd() - .5) * br * .3, br * .5 + R * (.1 + rnd() * .38), 4.5 + rnd() * 3]) };
-    };
-    const spots = [puddle(m, m, R * .31, 1)]; for (let i = 0; i < 13; i++) { const a = i * 2.4 + rnd() * .6, d = R * (.42 + .5 * Math.sqrt(i / 13)); spots.push(puddle(m + Math.cos(a) * d, m + Math.sin(a) * d, R * (.055 + rnd() * .1), i * 7 + 9)); }
-    const dots = Array.from({ length: 30 }, (_, i) => { const a = rnd() * TAU, d = R * (.38 + rnd() * .66), z = 3 + rnd() * 6; return [m + Math.cos(a) * d, m + Math.sin(a) * d, z, a, d / R * 260 + 60, i]; });
-    const scrawl = (q, u, w, color, alpha) => { const n = (q.length - 1) * u, e = Math.floor(n); if (n <= 0) return; g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = w; g.lineJoin = g.lineCap = "round"; g.beginPath(); g.moveTo(...q[0]); for (let i = 1; i <= e; i++) g.lineTo(...q[i]); if (e < q.length - 1) g.lineTo(q[e][0] + (q[e + 1][0] - q[e][0]) * (n - e), q[e][1] + (q[e + 1][1] - q[e][1]) * (n - e)); g.stroke(); g.globalAlpha = 1; };
-    const shut = q => { g.save(); g.beginPath(); q.forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); g.clip(); };
+  // no blood (aMiu: "he bite so it can be scratched not that blood"): his claws tear the page like paper, curls of it drop off, his two front teeth leave their mark, and then somebody puts a plaster on it
+  const scratch = (x, y, R, room) => {
+    all(".scratch", c => c.remove()); const W = R * 2.3, H = R * 2.6, k = Math.min(2, devicePixelRatio || 1), c = document.createElement("canvas"), g = c.getContext("2d"), rnd = Math.random, m = W / 2;
+    c.className = "scratch"; c.room = room; c.setAttribute("aria-hidden", "true"); c.width = W * k; c.height = H * k; Object.assign(c.style, { width: W + "px", height: H + "px", left: x - m + "px", top: y - m + "px" }); document.body.append(c); const EDGE = "#6f7f9c", PAPER = "#fffdf8", BROWN = "#94714d", ink = pen(g, { color: EDGE, w: 3, amp: 1.2 });
+    // one claw: a rip that is thin at both ends and ragged in between, [from, to] measured from the middle
+    const claw = ([x0, y0], [x1, y1], wide, at, id) => { const n = 26, L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L, ny = (x1 - x0) / L, mid = [], rag = []; for (let i = 0; i <= n; i++) { const u = i / n, b = Math.sin(u * Math.PI) * L * .07; mid.push([m + x0 + (x1 - x0) * u + nx * b, m + y0 + (y1 - y0) * u + ny * b]); rag.push([.75 + rnd() * .5, .75 + rnd() * .5]); } return { mid, rag, nx, ny, wide, at, id, n }; };
+    const claws = []; for (const [i, l] of [.82, 1, .96, .74].entries()) { const o = (i - 1.5) * R * .25; claws.push(claw([o + R * .36 * l, -R * .62 * l + o * .3], [o - R * .36 * l, R * .62 * l + o * .3], R * .034, i * 45, i * 9)); }
+    for (const [i, l] of [.8, 1, .7].entries()) { const o = (i - 1) * R * .2; claws.push(claw([R * .3 - R * .3 * l + o, R * .5 - R * .2 * l - o * .5], [R * .3 + R * .34 * l + o, R * .5 + R * .24 * l - o * .5], R * .024, 430 + i * 45, 50 + i * 9)); }
+    const curls = Array.from({ length: 11 }, (_, i) => { const q = claws[i % claws.length], p = q.mid[6 + Math.floor(rnd() * 16)]; return { x: p[0], y: p[1], at: q.at + 120 + rnd() * 160, vx: (rnd() - .5) * R * .5, up: R * (.3 + rnd() * .5), r: R * (.026 + rnd() * .022), spin: (rnd() - .5) * 9, fill: ["#d0e7f0", "#f6d3a6", PAPER][i % 3], id: 200 + i * 5 }; });
     const draw = t => {
       ink.o.boil = calm.matches ? 0 : Math.floor(t / 260) % 3 * 101; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-      for (const s of spots) for (const [i, [dx, long, w]] of s.drip.entries()) { const u = Math.min(1, Math.max(0, (t - s.at - 240) / 1500)), l = long * (1 - (1 - u) ** 2); if (!u) continue; const X = s.x + dx, Y = s.y + s.r * .35, q = [[X, Y], [X + 1.5, Y + l * .5], [X, Y + l]]; ink.line(q, s.id + i, { w: w + 2.5, stroke: DEEP }); ink.shape(ink.bez([X, Y + l - w * 1.6], [X + w * 1.7, Y + l + w * .6, X + w * 1.1, Y + l + w * 2, X, Y + l + w * 2], [X - w * 1.1, Y + l + w * 2, X - w * 1.7, Y + l + w * .6, X, Y + l - w * 1.6]), s.id + i + 40, { fill: WAX, w: 2 }); ink.line(q, s.id + i, { w, stroke: WAX }); }
-      for (const [a, b, z, r, at, i] of dots) if (t > at) ink.shape(ink.ell(a, b, z * 1.35, z, 0, TAU, r), 300 + i, { fill: i % 3 ? WAX : SOFT, w: 1.8, amp: .8 });
-      for (const s of spots) { const u = Math.min(1, (t - s.at) / s.T); if (u <= 0) continue; shut(s.p); g.globalAlpha = Math.min(1, u * 1.6) * .8; g.fillStyle = SOFT; g.fillRect(s.x - s.r * 2, s.y - s.r * 2, s.r * 4, s.r * 4); g.globalAlpha = 1; scrawl(s.a, u, Math.max(5, s.r * .1), WAX, .95); scrawl(s.b, Math.max(0, u * 1.6 - .6), Math.max(2.5, s.r * .045), DEEP, .5); g.restore(); if (u > .3) ink.shape(s.p, s.id, { w: Math.max(2.4, Math.min(4, s.r * .05)) }); }
-      ink.flecks(W, H, k);
-      if (t > 1500) {   // and a plaster, with love
-        const u = Math.min(1, (t - 1500) / 160), z = R / 270 * (1.5 - .5 * u), at = q => q.map(([a, b]) => { a *= z; b *= z; return [m + a * .913 + b * .408, m - a * .408 + b * .913]; });
-        ink.shape(at([[-56, -18], [-46, -23], [46, -23], [56, -18], [56, 18], [46, 23], [-46, 23], [-56, 18]]), 71, { fill: "#f6d3a6", stroke: "#dc624d", w: 3 }); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) ink.line(at([[s * (24 + i * 4.4), -17], [s * (24 + i * 4.4) - 4, 17]]), 80 + i * 2 + s, { stroke: "#e6b27c", w: 1.4 });
-        ink.shape(at(ink.rect(-20, -22, 40, 44)), 72, { fill: CREAM, stroke: "#dc624d", w: 2.4 }); ink.shape(at([[0, 12], [-12, 0], [-9, -9], [0, -4], [9, -9], [12, 0]]), 73, { fill: SOFT, stroke: DEEP, w: 2 }); ink.flecks(W, H, k);
+      for (const q of claws) {
+        const u = Math.min(1, (t - q.at) / 150); if (u <= 0) continue; const e = Math.max(2, Math.round(q.n * u)), a = [], b = []; for (let i = 0; i <= e; i++) { const w = q.wide * Math.sin(i / e * Math.PI) ** .6, [X, Y] = q.mid[i]; a.push([X + q.nx * w * q.rag[i][0], Y + q.ny * w * q.rag[i][0]]); b.unshift([X - q.nx * w * q.rag[i][1], Y - q.ny * w * q.rag[i][1]]); }
+        ink.shape([...a, ...b], q.id, { fill: PAPER, w: 3, amp: .7 }); if (u === 1) ink.line(q.mid.slice(5, -6).map(([X, Y]) => [X + q.nx * q.wide * .3, Y + q.ny * q.wide * .3]), q.id + 3, { stroke: "#c6d3dd", w: 1.6 });
       }
+      for (const q of curls) { const s = (t - q.at) / 1000; if (s < 0 || s > 2.2) continue; const X = q.x + q.vx * s, Y = q.y - q.up * s + R * 1.15 * s * s, r = q.r, o = Array.from({ length: 15 }, (_, i) => { const a = i * .55 + q.spin * s, d = r * (.35 + i * .065); return [X + Math.cos(a) * d, Y + Math.sin(a) * d * .8]; }); ink.line(o, q.id, { stroke: EDGE, w: R * .03, amp: .4 }); ink.line(o, q.id, { stroke: q.fill, w: R * .017, amp: .4 }); }
+      if (t > 640) {   // the two front teeth
+        const u = Math.min(1, (t - 640) / 110), z = R * .05 * (1.5 - .5 * u), X = m - R * .46, Y = m + R * .34; for (const s of [-1, 1]) { const q = X + s * z * .95; ink.shape(ink.bez([q - z * .75, Y - z], [q - z * .5, Y - z * 1.35, q + z * .5, Y - z * 1.35, q + z * .75, Y - z], [q + z * .8, Y + z * 1.2, q + z * .5, Y + z * 1.5, q, Y + z * 1.5], [q - z * .5, Y + z * 1.5, q - z * .8, Y + z * 1.2, q - z * .75, Y - z]), 120 + s, { fill: PAPER, w: 2.6, amp: .6 }); }
+        for (const a of [-2.5, -2, -1.15, -.65]) ink.line([[X + Math.cos(a) * z * 2.8, Y + Math.sin(a) * z * 2.5], [X + Math.cos(a) * z * 3.7, Y + Math.sin(a) * z * 3.4]], 130 + a * 3, { w: 2.4 });
+      }
+      if (t > 1700) {   // and a plaster, with love: dropped on, then patted down
+        const v = t - 1700, u = Math.min(1, v / 170), z = R / 190 * (1.6 - .6 * u) * (1 + (v > 170 && v < 700 ? Math.sin((v - 170) / 530 * TAU) * .05 : 0)), at = q => q.map(([a, b]) => { a *= z; b *= z; return [m + a * .913 + b * .408, m - a * .408 + b * .913]; });
+        ink.shape(at([[-56, -18], [-46, -23], [46, -23], [56, -18], [56, 18], [46, 23], [-46, 23], [-56, 18]]), 71, { fill: "#f6d3a6", stroke: BROWN, w: 3 }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) for (const d of [-9, 0, 9]) ink.shape(at(ink.ell(s * (29 + i * 6.4), d + (i % 2 ? 4 : -1), 1.1)), 80 + i * 6 + s + d, { fill: "#e6b27c", stroke: null, amp: .2 });
+        ink.shape(at(ink.rect(-20, -22, 40, 44)), 72, { fill: CREAM, stroke: BROWN, w: 2.4 }); ink.shape(at([[0, 12], [-12, 0], [-9, -9], [0, -4], [9, -9], [12, 0]]), 73, { fill: "#f2c4b4", stroke: BROWN, w: 2 });
+      }
+      ink.flecks(W, H, k);
     };
-    const t0 = performance.now(); if (calm.matches) draw(5000); else { let was = 0; const f = now => { if (!c.isConnected) return; if (now - was > 32) { was = now; draw(now - t0); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
-    c.animate([{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], 4600).onfinish = () => c.remove();
+    const t0 = performance.now(); if (calm.matches) draw(5000); else { let was = 0; const f = now => { if (!c.isConnected) return; if (now - was > 32) { was = now; draw(now - t0); } requestAnimationFrame(f); }; requestAnimationFrame(f); } 
+    c.animate([{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], 4600).onfinish = () => c.remove();
   };
 
   // ----- "Miumiu!": every room gets covered with a cloth, and he is behind one of them -----

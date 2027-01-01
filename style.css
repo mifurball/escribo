@@ -89,7 +89,7 @@ html:not(.open).js .inside, html.open .hero, html:not(.open) .shut, html.open .c
 /* ===== Things to play with ===== */
 .room > canvas, .jar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fly, .say { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; max-width: none; }
-.blood { position: fixed; z-index: 59; pointer-events: none; max-width: none; }
+.scratch { position: fixed; z-index: 59; pointer-events: none; max-width: none; }
 .say { padding: 3px 15px 5px; font-weight: 700; font-size: 23px; white-space: nowrap; color: var(--red-text); background: var(--cream); border: 3px solid var(--red); border-radius: 22px 26px 20px 5px / 24px 20px 26px 6px; }
 .sky, .treat, .call { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sky { position: absolute; z-index: 4; width: 84px; height: 84px; }
