@@ -163,9 +163,9 @@ function Play({ nut, heart }) {
     const target = (x, y) => { const seen = alive.filter(el => life(el).see && !life(el).out).map(el => [el, ...centre(el)]).filter(([, , cy]) => cy > 0 && cy < innerHeight); if (!seen.length) return; if (x === undefined) return pick(seen)[0]; return seen.sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0][0]; };
     const fly = (n, x, y, el, f) => { if (!el || game) return n.remove(); const [X, Y] = centre(el), q = (a, b, r) => `translate(${a - S / 2}px,${b - S / 2}px) rotate(${r}deg)`; n.animate([{ transform: q(x, y, 0) }, { transform: q((x + X) / 2, Math.min(y, Y) - 90, 220) }, { transform: q(X, Y + 12, 420) + " scale(.6)" }], { duration: calm.matches ? 1 : 520, easing: "ease-in-out" }).onfinish = () => { n.remove(); feed(el, f); }; };
     bowl.addEventListener("pointerdown", e => { bowl.setPointerCapture(e.pointerId); offering = true; c = sprite(next(), S); [sx, sy, far] = [e.clientX, e.clientY, 0]; at(sx, sy); });
-    bowl.addEventListener("pointermove", e => { if (!c) return; far = Math.max(far, Math.hypot(e.clientX - sx, e.clientY - sy)); at(e.clientX, e.clientY); const el = target(e.clientX, e.clientY); if (el) life(el).tongue = life(el).awake = performance.now() + 300; if (P?.smell?.c === c) P.smell.at = [e.clientX, e.clientY]; else if (far > 10 && performance.now() > (P?.full || 0)) smell(c, food, e.clientX, e.clientY, () => c = null); });
+    bowl.addEventListener("pointermove", e => { if (!c) return; far = Math.max(far, Math.hypot(e.clientX - sx, e.clientY - sy)); at(e.clientX, e.clientY); const el = target(e.clientX, e.clientY); if (el) life(el).tongue = life(el).awake = performance.now() + 300; if (P?.smell?.c === c) lead(e.clientX, e.clientY); else if (far > 10) smell(c, food, e.clientX, e.clientY, () => c = null, true); });
     const toss = (n, x, y) => { const X = Math.max(70, Math.min(innerWidth - 70, innerWidth / 2 + (x - innerWidth / 2) * .45)), Y = Math.max(120, y - 130); if (!smell(n, food, X, Y)) return false; const q = (a, b) => `translate(${a - S / 2}px,${b - S / 2}px)`; n.style.transform = q(X, Y); n.animate([{ transform: q(x, y) }, { transform: q((x + X) / 2, Math.min(y, Y) - 50) }, { transform: q(X, Y) }], { duration: 380, easing: "ease-out" }); return true; };   // it lands in the open, and he smells it
-    const end = e => { offering = false; if (!c) return; const n = c; c = null; if (P?.smell?.c === n) return; if (far <= 10 && e.type !== "pointercancel" && toss(n, e.clientX, e.clientY)) return; e.type === "pointercancel" ? n.remove() : fly(n, e.clientX, e.clientY, far > 10 ? target(e.clientX, e.clientY) : target(), food); };
+    const end = e => { offering = false; if (!c) return; const n = c; c = null; if (P?.smell?.c === n) { P.smell.hold = false; return; } if (far <= 10 && e.type !== "pointercancel" && toss(n, e.clientX, e.clientY)) return; e.type === "pointercancel" ? n.remove() : fly(n, e.clientX, e.clientY, far > 10 ? target(e.clientX, e.clientY) : target(), food); };
     bowl.addEventListener("pointerup", end); bowl.addEventListener("pointercancel", end);
     bowl.addEventListener("click", e => { if (e.detail) return; const r = bowl.getBoundingClientRect(); const n = sprite(next(), S), x = r.left + r.width / 2; if (!toss(n, x, r.top)) fly(n, x, r.top, target(), food); });   // from the keyboard
   }
@@ -182,9 +182,11 @@ function Play({ nut, heart }) {
   // ----- things floating round the closed house: they shy away, and you can throw them -----
   const bits = [...document.querySelectorAll(".bit")].map((el, i) => {
     const b = { el, x: 0, y: 0, vx: 0, vy: 0, r: 0, i, held: null };
-    el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); b.held = [e.clientX - b.x, e.clientY - b.y]; });
-    el.addEventListener("pointermove", e => { if (!b.held) return; const x = e.clientX - b.held[0], y = e.clientY - b.held[1]; b.vx = b.vx * .5 + (x - b.x) * .5; b.vy = b.vy * .5 + (y - b.y) * .5; b.x = x; b.y = y; play.house?.beg(); });
-    const up = () => { if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); play.house.feed(); el.animate([{ scale: 1 }, { scale: 0, offset: .25 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
+    el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); b.held = [e.clientX - b.x, e.clientY - b.y]; b.from = [e.clientX, e.clientY]; offering = true; });
+    el.addEventListener("pointermove", e => { if (!b.held) return; const x = e.clientX - b.held[0], y = e.clientY - b.held[1]; b.vx = b.vx * .5 + (x - b.x) * .5; b.vy = b.vy * .5 + (y - b.y) * .5; b.x = x; b.y = y; play.house?.beg();
+      if (P?.smell?.bit === b) lead(e.clientX, e.clientY); else if (Math.hypot(e.clientX - b.from[0], e.clientY - b.from[1]) > 10 && smell(null, el.dataset.snack, e.clientX, e.clientY, () => { b.held = null; offering = false; gone(b); }, true)) P.smell.bit = b; });
+    const gone = b => { el.animate([{ scale: 1 }, { scale: 0, offset: .1 }, { scale: 0, offset: .8 }, { scale: 1 }], 1600); setTimeout(() => { b.x = b.y = b.vx = b.vy = b.r = 0; }, 450); };
+    const up = () => { offering = false; const C = P?.smell?.bit === b && P.smell; if (C) C.hold = false; if (b.held && play.house) { const h = document.querySelector(".house").getBoundingClientRect(), q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (Math.hypot(x - h.left - h.width / 2, y - h.top - h.height * .55) < Math.min(h.width, h.height) * .36) { b.held = null; burst(x, y, "crumb", 10); say(x, y - 30, pick(YUM[el.dataset.snack])); play.house.feed(); gone(b); if (C) C.lost = true; return; } } if (b.held && Math.hypot(b.vx, b.vy) < 1) { b.vy = -14; b.vx = (Math.random() - .5) * 12; } b.held = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); return b;
   });
 
   // ----- he runs along the bottom of the page while you read, unrolling the toilet paper on his way to a snack -----
@@ -328,11 +330,15 @@ function Play({ nut, heart }) {
   }
   // ----- he smells food from the top of the curtains, and nothing in the house is faster -----
   const spotOf = el => { const r = el.getBoundingClientRect(), [x, y] = PERCH[el.dataset.scene], k = r.width / 500; return [r.left + x * k, r.bottom - Math.max(12, r.width * .045) - (360 - y) * k]; };
-  function smell(c, food, x, y, got) {
-    if (!P || calm.matches || game || heist || swarm || P.flee || P.smell) return false; const now = performance.now();
-    const near = rooms.filter(el => PERCH[el.dataset.scene] && !life(el).out && !life(el).busy && !life(el).cover).map(el => [el, ...spotOf(el)]).filter(([, , b]) => b > 40 && b < innerHeight - 20).sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0], r = !near && P.on && !P.el.style.visibility && P.el.getBoundingClientRect(); if (!near && !(r && r.bottom > 0 && r.top < innerHeight)) return false;
-    const el = near?.[0]; if (el) { const s = life(el); s.busy = 1; s.hop = now; s.awake = now + 6000; say(near[1], near[2] - 40, pick(["*sniff sniff*", "I smell " + ({ nut: "a chestnut", potato: "sweet potato", bottle: "SUGAR", cake: "cake", rice: "rice" }[food] || food) + "!", "FOOD?!"])); P.el.style.visibility = "hidden"; }
-    P.smell = { c, food, got, el, at: [x, y], stage: "sniff", t0: now, v: 0, home: P.home }; return true;
+  // While somebody holds the food he runs after it, wherever the hand goes, and jumps up at it when he is close. Let go and it is his; hold still too long and he takes it
+  const lead = (x, y) => { const C = P.smell; if (Math.hypot(x - C.at[0], y - C.at[1]) > 3) C.moved = performance.now(); C.at = [x, y]; };
+  function smell(c, food, x, y, got, hold) {
+    if (!P || calm.matches || game || heist || swarm || P.smell || (P.flee && !hold)) return false; const now = performance.now();
+    const near = rooms.filter(el => PERCH[el.dataset.scene] && !life(el).out && !life(el).busy && !life(el).cover).map(el => [el, ...spotOf(el)]).filter(([, , b]) => b > 40 && b < innerHeight - 20).sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0], r = !near && (P.on || P.flee) && !P.el.style.visibility && P.el.getBoundingClientRect(), seen = r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; if (!near && !seen && !hold) return false;
+    if (!near && !seen) { P.x = scrollX + (x < innerWidth / 2 ? -P.w : innerWidth + P.w); P.y = scrollY + y + 60; } P.flee = null;
+    const el = near?.[0]; if (el) { const s = life(el); s.busy = 1; s.hop = now; s.awake = now + 6000; P.el.style.visibility = "hidden"; }
+    const nose = near ? [near[1], near[2] - 40] : seen && [r.left + r.width / 2, r.top + 14]; if (nose) say(...nose, pick(["*sniff sniff*", "I smell " + ({ nut: "a chestnut", potato: "sweet potato", bottle: "SUGAR", cake: "cake", rice: "rice" }[food] || food) + "!", "FOOD?!"]));
+    P.smell = { c, food, got, el, hold, at: [x, y], stage: "sniff", t0: now, moved: now, v: 0, vx: 0, vy: 0, said: now, home: P.home }; return true;
   }
   // somebody who has been here before comes back: he runs out to find you
   function greet() { if (!P || calm.matches || game || heist || swarm || P.flee || P.smell || document.hidden) return; const left = Math.random() < .5; P.el.style.visibility = "hidden"; P.x = scrollX + (left ? -P.w : innerWidth + P.w); P.y = scrollY + innerHeight - 110; P.smell = { greet: true, at: [innerWidth / 2, innerHeight - 110], stage: "go", t0: performance.now(), v: 0, home: P.home }; fx("run"); }
@@ -340,18 +346,34 @@ function Play({ nut, heart }) {
     const C = P.smell, s = C.el && life(C.el), finish = () => { P.smell = null; P.full = now + 9000; P.on = null; P.mode = "sit"; if (s) { s.gone = false; s.busy = 0; s.hop = now; P.el.style.visibility = "hidden"; P.next = now + 1500; } else { P.here = true; P.next = 0; } };
     if (game || swarm || heist || C.home !== root.classList.contains("open") || (C.el && !C.el.isConnected)) { C.c?.remove(); if (C.c) C.got?.(); finish(); return; }
     if (C.stage === "sniff") { if (now - C.t0 < 420) return; if (C.el) { const [x, y] = spotOf(C.el); P.x = x + scrollX; P.y = y + scrollY; s.gone = true; } C.stage = "go"; fx("run"); }
+    if (C.lost) { say(P.x - scrollX, P.y - scrollY - P.S * 2.6, pick(["hey!", "that was mine!", "no fair!"])); if (!C.el) return finish(); C.lost = false; C.stage = "back"; C.v = 0; C.food = null; }
+    if (C.hold && C.stage === "go") return follow(C, now, dt);
+    if (C.bit && C.stage === "go") { const q = C.bit.el.getBoundingClientRect(); C.at = [q.left + q.width / 2, q.top + q.height / 2]; }
     let pose = "run"; if (C.stage === "eat") { pose = "sit"; if (now - C.t0 > (C.greet ? 2600 : 1150)) { if (!C.el) return finish(); C.stage = "back"; C.v = 0; } }
     if (C.stage !== "eat") {
       const [tx, ty] = C.stage === "back" ? spotOf(C.el) : [C.at[0], C.at[1] + P.S * .8], dx = tx + scrollX - P.x, dy = ty + scrollY - P.y, l = Math.hypot(dx, dy), top = C.stage === "back" ? 1 : 1.7; C.v = Math.min(top, C.v + dt * .006); const go = Math.min(l, C.v * dt); if (Math.abs(dx) > 6) P.dir = dx > 0 ? 1 : -1; if (l > .5) { P.x += dx / l * go; P.y += dy / l * go; } C.run = (C.run || 0) + go; C.slope = l > 20 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx)))) : 0;
       if (l < P.S * .5) {
-        if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; feed(el, food); return; }
-        C.stage = "eat"; C.t0 = now; const x = P.x - scrollX, y = P.y - scrollY; if (C.greet) { burst(x, y - 30, "heart", 9); fx("squeak"); say(x, y - P.S * 2.6, pick(["you're home!", "you're back!", "there you are!"])); } else { C.c.remove(); C.c = null; C.got?.(); burst(x, y - P.S, "crumb", 10); fx("munch"); say(x, y - P.S * 2.6, pick(["got it!", "MINE!", "too fast for you!", ...YUM[C.food]])); }
+        if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; if (food) feed(el, food); return; }
+        C.stage = "eat"; C.t0 = now; const x = P.x - scrollX, y = P.y - scrollY; if (C.greet) { burst(x, y - 30, "heart", 9); fx("squeak"); say(x, y - P.S * 2.6, pick(["you're home!", "you're back!", "there you are!"])); } else { C.c?.remove(); C.c = null; C.got?.(); burst(x, y - P.S, "crumb", 10); fx("munch"); say(x, y - P.S * 2.6, pick(["got it!", "MINE!", "too fast for you!", ...YUM[C.food]])); }
       }
     }
     const hop = pose === "run" ? Math.abs(Math.sin(C.run / 62)) * 13 : C.greet ? Math.abs(Math.sin((now - C.t0) / 170)) * 16 * Math.max(0, 1 - (now - C.t0) / 1500) : 0;
     P.el.style.visibility = ""; P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8 - hop).toFixed(1)}px)`;
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { puff: pose === "sit" && !C.greet ? .6 + .35 * Math.sin(now / 60) : C.stage === "back" ? .8 : 0, sway: Math.sin(now / 110), ...nerves(now, 0) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k];
     pose === "run" ? him.run(him.at(m, 0, -.35, 1, C.slope * .7), 20, C.run / (k * 2.4)) : him.facing(him.at(m, -.3, 0, 1.15), 20, { tongue: C.greet ? .6 : 0 });
+  }
+  const GIMME = ["gimme!", "mine mine mine", "so close!", "wait for me!", "hey! come back!", "almost...!", "lower! lower!", "pleeease", "my legs are short!"];
+  function follow(C, now, dt) {
+    const k = P.S, [fx, fy] = [C.at[0] + scrollX, C.at[1] + scrollY], side = P.x <= fx ? 1 : -1, tx = fx - side * k * .5, ty = fy + k * 2.5, dx = tx - P.x, dy = ty - P.y, l = Math.hypot(dx, dy) || 1;
+    // he speeds up and brakes like somebody on a waxed floor: a quick hand makes him slide past
+    const want = Math.min(1.05, l * .0065), e = 1 - Math.exp(-dt / 130); C.vx += (dx / l * want - C.vx) * e; C.vy += (dy / l * want - C.vy) * e; P.x += C.vx * dt; P.y += C.vy * dt;
+    const v = Math.hypot(C.vx, C.vy), close = l < k * 1.3 && v < .3; if (close ? Math.abs(fx - P.x) > k * .35 : Math.abs(C.vx) > .05) P.dir = (close ? fx - P.x : C.vx) > 0 ? 1 : -1; C.run = (C.run || 0) + v * dt;
+    if (!close) C.leap = now; const u = ((now - C.leap) % 620) / 620, up = close && now - C.leap > 120 && u < .62 ? Math.sin(u / .62 * Math.PI) : 0, hop = close ? up * k * 1.15 : Math.abs(Math.sin(C.run / 62)) * 11;
+    if (now - C.said > 1700) { C.said = now + Math.random() * 900; say(P.x - scrollX, Math.min(C.at[1] - 44, P.y - scrollY - k * 2.2 - hop), pick(GIMME)); }
+    if (close && now - C.moved > 3200) { C.hold = false; C.v = .6; }   // held still too long: his
+    P.el.style.visibility = ""; P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8 - hop).toFixed(1)}px)`;
+    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), him = Squirrel(p, { look: [.2, -1], sway: Math.sin(now / 90), ...nerves(now, 0) }), m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k], slope = Math.max(-1.1, Math.min(1.1, Math.atan2(C.vy, Math.abs(C.vx) + .02)));
+    close ? him.facing(him.at(m, -.3, 0, 1.15 + up * .06), 20, { tongue: up ? 0 : .7 }) : him.run(him.at(m, 0, -.35, 1, slope * .7), 20, C.run / (k * 2.4));
   }
   const seenAt = { get: () => { try { return +localStorage.getItem("amiu-seen") || 0; } catch { return 0; } }, set: () => { try { localStorage.setItem("amiu-seen", Date.now()); } catch {} } }, AWAY = 30 * 60000;   // half an hour away counts as coming home
   const back = () => { const t = seenAt.get(), away = t && Date.now() - t > AWAY; if (away && !P) return; seenAt.set(); if (away) setTimeout(greet, 1500); };
