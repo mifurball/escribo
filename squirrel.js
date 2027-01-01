@@ -9,6 +9,8 @@ const Squirrel = (p, L = {}) => {
   const clip = (q, f) => { ctx.save(); ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); ctx.clip(); f(); ctx.restore(); };
   // loose hairs, drawn plainly so there can be plenty of them
   const hair = (a, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineCap = "round"; ctx.strokeStyle = color; ctx.lineWidth = w(k); ctx.stroke(); };
+  // a soft one, that bends over at its end
+  const lock = (a, c, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(...c, ...b); ctx.lineCap = "round"; ctx.strokeStyle = color; ctx.lineWidth = w(k); ctx.stroke(); };
   // a patch of fur: fill, outline, then grizzled hairs lying in direction dir(x, y)
   function fur(m, q, id, { n = 60, dir = () => 0, len = .1, fill = COAT, edge = .8 } = {}) { if (L.gone) return;
     const Q = q.map(m); shape(Q, id, { fill, w: w(edge), amp: o.amp * .4 });
@@ -17,14 +19,22 @@ const Squirrel = (p, L = {}) => {
   }
   // his nerves: a nose that never rests, ears that turn by themselves, and all of him stiff when something moves
   const sn = L.sniff || 0, wh = L.whisk || 0, [e0, e1] = L.ear || [0, 0], scare = L.fright || 0, tilt = (q, e, base, k = .3, up = .05) => q.map(([x, y]) => { const h = Math.max(0, -y - base) / k; return [x + e * .08 * h, y - Math.abs(e) * up * h]; });
-  // a brush of a tail along a path. It stands on end when he is frightened
-  function tail(m, path, hw, id, n = 150) { if (L.gone) return; const wag = (L.sway || 0) + (L.flick || 0) * 1.7; hw *= 1 + scare * .45;
-    if (wag) path = path.map(([x, y], i) => { const u = (i / (path.length - 1)) ** 2 * wag * hw; return [x + u * .7, y - u * 1.3]; });
-    const N = path.length - 1, A = [], R = [], nor = i => { const a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-    const wide = u => hw * (.55 + .45 * Math.sin(Math.min(1, u * 1.25) * Math.PI * .6)) * (u > .86 ? Math.sqrt(Math.max(0, 1 - ((u - .86) / .15) ** 2)) : 1);
-    path.forEach((c, i) => { const [a, b] = nor(i), k = wide(i / N) * (1 + (i % 2 ? .08 : -.05)); A.push([c[0] - b * k, c[1] + a * k]); R.push([c[0] + b * k, c[1] - a * k]); });
-    shape([...A, ...R.reverse()].map(m), id, { fill: BACK, w: w(.6), amp: o.amp * .4 });
-    for (let i = 0; i < n; i++) { const u = hash(id + i * 1.7), j = Math.min(N, Math.round(u * N)), c = path[j], [a, b] = nor(j), s = hash(id + i + .4) * 2 - 1, k = wide(u), e = k * (.5 + hash(id + i + .7) * .45), x = c[0] - b * s * k * .85, y = c[1] + a * s * k * .85, d = s * .9; hair(m([x, y]), m([x + (a * .8 - b * d) * e, y + (b * .8 + a * d) * e]), [DARK, PALE, COAT, DARK, PALE, "#d98f5f"][i % 6], i % 6 === 1 ? .5 : .42); }
+  // a big soft bottle brush of a tail along a path: narrow where it leaves him, widest past the middle, with pale frosted tips. aMiu: "he's squirrel not a rat". It stands on end when he is frightened.
+  // hw is how wide the scenes ask for; FLUFF makes all of them bushier at once
+  const FLUFF = 1.85;
+  function tail(m, path, hw, id, n = 150) { if (L.gone) return; const wag = (L.sway || 0) + (L.flick || 0) * 1.7, big = hw > 3 ? hw / 128 : hw;
+    hw *= FLUFF * Math.min(1, .2 / big) ** .75 * (1 + scare * .3); n = Math.round(n * 2.1);
+    if (wag) path = path.map(([x, y], i) => { const u = (i / (path.length - 1)) ** 2 * wag * hw * .6; return [x + u * .7, y - u * 1.3]; });
+    // even steps, so the fluff is as thick in a bend as on a straight piece
+    const far = [0]; path.forEach((q, i) => i && far.push(far[i - 1] + Math.hypot(q[0] - path[i - 1][0], q[1] - path[i - 1][1]))); const all = far[far.length - 1] || 1, N = 44;
+    const P = Array.from({ length: N + 1 }, (_, i) => { const d = all * i / N; let k = 1; while (k < path.length - 1 && far[k] < d) k++; const u = (d - far[k - 1]) / (far[k] - far[k - 1] || 1), a = path[k - 1], b = path[k]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; });
+    const nor = i => { const a = P[Math.max(0, i - 2)], b = P[Math.min(N, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }, tip = Math.min(.34, hw / all);
+    const wide = u => hw * (.42 + .58 * Math.sin(Math.min(1, u / .62) * Math.PI / 2)) * (u > 1 - tip ? Math.sqrt(Math.max(0, 1 - ((u - 1 + tip) / tip) ** 2)) : 1);
+    // tufts all along the edge, leaning towards the tip
+    const A = [], R = []; for (let i = 0; i <= N; i++) { const [a, b] = nor(i), c = P[i]; for (const [s, q] of [[1, A], [-1, R]]) { const t = i % 3 === 2 ? 1.06 + hash(id + i * 3.1 + s) * .1 : .94, k = wide(i / N) * t, f = i % 3 === 2 ? hw * .12 : 0; q.push([c[0] - b * s * k + a * f, c[1] + a * s * k + b * f]); } }
+    shape([...A, ...R.reverse()].map(m), id, { fill: BACK, w: w(.55), amp: o.amp * .35 });
+    for (let i = 0; i < n; i++) { const u = .02 + hash(id + i * 1.7) * .97, j = Math.min(N, Math.round(u * N)), c = P[j], [a, b] = nor(j), s = hash(id + i + .4) * 2 - 1, k = Math.max(wide(u), hw * .3), rim = Math.abs(s) > .55, e = k * (rim ? .36 + hash(id + i + .7) * .24 : .36 + hash(id + i + .7) * .26), x = c[0] - b * s * wide(u) * .84, y = c[1] + a * s * wide(u) * .84, d = s * 1.05;
+      lock(m([x, y]), m([x + (a * .15 - b * d) * e * .6, y + (b * .15 + a * d) * e * .6]), m([x + (a * .95 - b * d * .8) * e, y + (b * .95 + a * d * .8) * e]), (rim ? [PALE, DARK, PALE, COAT, DARK] : [DARK, COAT, DARK, "#d98f5f", PALE])[i % 5], rim ? .46 : .42); }
   }
   // one long side stripe: dark, pale, dark
   const stripes = (m, q, k, id) => { if (L.gone) return; const off = d => q.map(([x, y]) => m([x, y + d])); for (const d of [-1, 1]) line(off(d * k), id + d, { stroke: DARK, w: size(m) * k * 1.15, amp: .5 }); line(off(0), id + 3, { stroke: PALE, w: size(m) * k * .75, amp: .4 }); };
@@ -103,7 +113,7 @@ const Squirrel = (p, L = {}) => {
   }
   // sitting up and facing you, tail along the shelf. Feet on y = 0, about 1.5 tall
   function facing(m, id, k = {}) { if (L.gone) return;
-    tail(m, bez([.3, -.17], [.7, -.3, 1.1, -.12, 1.75, -.22]), .19, id, 170);
+    tail(m, k.tail ? bez(...k.tail) : bez([.3, -.14], [.62, -.02, .96, -.12, 1.0, -.5], [1.03, -.82, .84, -1.1, 1.06, -1.3], [1.14, -1.37, 1.24, -1.34, 1.3, -1.24]), .19, id, 170);
     fur(m, bez([.05, -.82], [.5, -.8, .8, -.44, .74, -.14], [.7, .03, .4, .03, .1, .02]), id + 8, { n: 70, dir: () => 1.9 }); stripes(m, bez([.42, -.66], [.58, -.54, .63, -.38, .6, -.2]), .035, id + 10);
     fur(m, bez([-.32, -.88], [-.6, -.68, -.68, -.2, -.44, -.01], [-.1, .04, .12, .04, .42, -.01], [.64, -.2, .56, -.68, .3, -.88]), id + 14, { n: 130, dir: x => 1.57 - x * .6 });
     shape(bez([-.18, -.78], [-.32, -.5, -.36, -.16, -.2, -.02], [-.06, .02, .08, .02, .2, -.02], [.36, -.16, .3, -.5, .16, -.78]).map(m), id + 15, { fill: PALE, stroke: null });
@@ -330,7 +340,7 @@ const Squirrel = (p, L = {}) => {
     // the biggest yawn in the house
     yawn(b) {
       box(b, 20, -10, 460, 390, 1, "#c9814f"); grain(b, 24, 0, 450, 280, 2, 6); for (const x of [150, 172]) ln(b, [[x, -10], [x, 290]], 10 + x, { w: w(.8) }); ln(b, bez([116, 126], [94, 130, 94, 206, 116, 210]), 14, { stroke: "#8c8a92", w: w(2.6) }); sh(b, ell(116, 238, 9), 15, "#dcd8d2", { w: w(.6) });
-      const m = S(b, 296, 296, 168); tail(m, bez([.3, -.17], [.7, -.3, 1.0, -.1, 1.3, .3]), .17, 20, 90); fur(m, bez([-.36, -.9], [-.86, -.72, -.94, -.2, -.6, 0], [-.2, .05, .2, .05, .6, 0], [.94, -.2, .86, -.72, .36, -.9]), 24, { n: 170, dir: x => 1.57 - x * .6 }); for (const s of [-1, 1]) stripes(m, bez([s * .62, -.68], [s * .76, -.5, s * .78, -.34, s * .7, -.16]), .035, 28 + s * 4);
+      const m = S(b, 296, 296, 168); tail(m, bez([.4, -.2], [.8, -.1, 1.06, -.3, .98, -.7], [.94, -.9, .98, -1.06, 1.14, -1.1]), .17, 20, 130); fur(m, bez([-.36, -.9], [-.86, -.72, -.94, -.2, -.6, 0], [-.2, .05, .2, .05, .6, 0], [.94, -.2, .86, -.72, .36, -.9]), 24, { n: 170, dir: x => 1.57 - x * .6 }); for (const s of [-1, 1]) stripes(m, bez([s * .62, -.68], [s * .76, -.5, s * .78, -.34, s * .7, -.16]), .035, 28 + s * 4);
       shape(bez([-.22, -.76], [-.42, -.46, -.36, -.12, -.16, -.02], [-.06, .02, .06, .02, .16, -.02], [.36, -.12, .42, -.46, .22, -.76]).map(m), 36, { fill: PALE, stroke: null });
       box(b, 60, 292, 460, 34, 40, "#a35f4a"); for (const s of [-1, 1]) paw(at(m, s * .2, .04, 1.1), 44 + s * 8); face(at(m, 0, -.96, .98, .02), 60, { yawn: L.yawn ?? 1, shut: L.shut || (L.yawn ?? 1) > .45, tongue: 0, puff: 0 });
     },
