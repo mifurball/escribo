@@ -198,6 +198,8 @@ footer { text-align: center; padding: 34px 16px 26px; font-size: 20px; }
 .stretch { position: absolute; left: -12px; top: -12px; width: 52px; height: 45px; padding: 0; background: none; border: 0; border-radius: 14px; cursor: nwse-resize; touch-action: none; -webkit-tap-highlight-color: transparent; } i.stretch { left: auto; top: auto; right: -12px; bottom: -12px; width: 46px; height: 46px; }
 .edge { position: absolute; touch-action: none; cursor: ew-resize; left: -8px; top: 36px; bottom: 34px; width: 14px; } .edge[data-x="1"] { left: auto; right: -8px; } .edge[data-y] { cursor: ns-resize; top: auto; bottom: -8px; left: 0; right: 34px; width: auto; height: 17px; }
 .k { position: absolute; width: 44px; height: 42px; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; } .k:active { translate: 0 2px; }
+/* on a phone: the strip on top carries it, the little knob tucks it away */
+.grip { position: absolute; left: 40px; right: 40px; top: -14px; height: 42px; touch-action: none; } .k.fold { right: -8px; top: -12px; width: 46px; height: 42px; }
 .switch:focus-visible, .stretch:focus-visible, .k:focus-visible { outline: 3px dashed currentColor; outline-offset: 1px; } @media (max-width: 480px) { .set { right: 12px; bottom: 118px; } }
 
 /* ===== The pencil: opens the writing screen ===== */
