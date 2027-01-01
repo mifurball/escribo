@@ -194,7 +194,7 @@ const drawSite = () => {
       if (paper.naturalWidth) { const t = g.createPattern(paper, "repeat"), z = 560 / paper.naturalWidth; t.setTransform(new DOMMatrix([z, 0, 0, z, 0, -scrollY])); if (look.backgroundBlendMode === "multiply") g.globalCompositeOperation = "multiply"; g.fillStyle = t; g.fillRect(0, 0, vw, vh); g.globalCompositeOperation = "source-over"; }
       for (const c of [hero.querySelector(".stars"), cv]) { const b = c.getBoundingClientRect(); if (!b.width || !c.width) continue; g.globalAlpha = +getComputedStyle(c).opacity; g.drawImage(c, b.left, b.top, b.width, b.height); } g.globalAlpha = 1;
       g.globalCompositeOperation = "destination-out"; g.beginPath(); way.forEach(q => g.lineTo(...q)); g.fill();
-      dusk.style.background = "#7a4a43"; front.style.transformOrigin = `${x}px ${y}px`; document.body.append(dusk, front); rooms.classList.add("flown"); then();
+      dusk.style.background = Crayon.calm("#7a4a43"); front.style.transformOrigin = `${x}px ${y}px`; document.body.append(dusk, front); rooms.classList.add("flown"); then();
       const far = 1.5 * Math.max(x / (x1 - x), (vw - x) / (x1 - x), y / (y1 - y), (vh - y) / (y1 - y)), T = 1700, near = .4, ease = u => u * u * (3 - 2 * u), steps = Array.from({ length: 25 }, (_, i) => i / 24), top = rooms.getBoundingClientRect().top;
       rooms.style.transformOrigin = `${x}px ${y - top}px`;
       const runs = [rooms.animate(steps.map(u => ({ transform: `scale(${near ** (1 - ease(u))})` })), { duration: T, fill: "backwards" }), front.animate(steps.map(u => ({ transform: `scale(${far ** ease(u)})`, opacity: u > .85 ? (1 - u) / .15 : 1 })), { duration: T, fill: "both" }), dusk.animate([{ opacity: 1 }, { opacity: 0, offset: .55 }, { opacity: 0 }], { duration: T, fill: "both" })];

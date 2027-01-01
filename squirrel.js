@@ -8,9 +8,9 @@ const Squirrel = (p, L = {}) => {
   const w = k => o.w * k, size = m => { const a = m([0, 0]), b = m([1, 0]), c = m([0, 1]); return Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1])); };
   const clip = (q, f) => { ctx.save(); ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); ctx.clip(); f(); ctx.restore(); };
   // loose hairs, drawn plainly so there can be plenty of them
-  const hair = (a, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineCap = "round"; ctx.strokeStyle = color; ctx.lineWidth = w(k); ctx.stroke(); };
+  const hair = (a, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineCap = "round"; ctx.strokeStyle = Crayon.calm(color); ctx.lineWidth = w(k); ctx.stroke(); };
   // a soft one, that bends over at its end
-  const lock = (a, c, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(...c, ...b); ctx.lineCap = "round"; ctx.strokeStyle = color; ctx.lineWidth = w(k); ctx.stroke(); };
+  const lock = (a, c, b, color, k) => { ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(...c, ...b); ctx.lineCap = "round"; ctx.strokeStyle = Crayon.calm(color); ctx.lineWidth = w(k); ctx.stroke(); };
   // a patch of fur: fill, outline, then grizzled hairs lying in direction dir(x, y)
   function fur(m, q, id, { n = 60, dir = () => 0, len = .1, fill = COAT, edge = .8 } = {}) { if (L.gone) return;
     const Q = q.map(m); shape(Q, id, { fill, w: w(edge), amp: o.amp * .4 });
@@ -189,25 +189,25 @@ const Squirrel = (p, L = {}) => {
   const scenes = {
     // on the patterned bolster by the window, with the rubber duck for company
     duck(b) {
-      box(b, 6, -30, 400, 232, 1, FRAMES); const g = rect(20, -16, 372, 204); sh(b, g, 2, "#dfe8ee"); clip(g.map(b), () => { town(b, 20, 400, 128, 70, 300); tower(b, 232, 120, -10, 190, 60); blinds(b, 18, -14, 376, 4, 150); }); ln(b, [...g, g[0]], 190, { w: w(.9) });
-      box(b, -10, 202, 426, 50, 191, "#fffdf8"); box(b, 416, -30, 100, 282, 192, "#8b8894"); duckie(b, 92, 212, 26, 194); for (const [x, y] of [[232, 226], [262, 234]]) sh(b, ell(x, y, 4, 2.6), 200 + x, "#4a3a34", { stroke: null });
+      box(b, 6, 6, 400, 196, 1, FRAMES); const g = rect(20, 20, 372, 168); sh(b, g, 2, "#dfe8ee"); clip(g.map(b), () => { town(b, 20, 400, 128, 70, 300); tower(b, 232, 120, -10, 190, 60); blinds(b, 18, 22, 376, 3, 150); }); ln(b, [...g, g[0]], 190, { w: w(.9) });
+      box(b, -10, 202, 426, 50, 191, "#fffdf8"); box(b, 416, 6, 100, 246, 192, "#8b8894"); duckie(b, 92, 212, 26, 194); for (const [x, y] of [[232, 226], [262, 234]]) sh(b, ell(x, y, 4, 2.6), 200 + x, "#4a3a34", { stroke: null });
       sh(b, bez([-10, 250], [120, 244, 300, 258, 510, 248], [512, 300, 510, 350, 510, 376], [300, 378, 120, 378, -10, 376]), 210, "#c9c7ce"); for (const [x, y] of [[40, 290], [120, 330], [30, 346]]) ln(b, bez([x, y], [x + 40, y - 12, x + 60, y + 8, x + 100, y - 8]), 212 + x, { w: w(.5), stroke: "#8f8c98" });
       const q = bez([196, 376], [214, 310, 256, 262, 330, 250], [400, 240, 470, 262, 486, 310], [492, 340, 486, 364, 480, 376]); sh(b, q, 220, "#f7f4ec"); clip(q.map(b), () => { for (const [i, [x, y]] of [[268, 330], [352, 300], [436, 330], [310, 380], [398, 376]].entries()) { sh(b, [0, 1, 2, 3, 4, 5].map(k => [x + Math.cos(k * 1.047) * 38, y + Math.sin(k * 1.047) * 30]), 224 + i * 9, i % 2 ? "#dbe7ee" : "#5fb0d0", { w: w(.5), stroke: "#4a6f9c" }); for (let k = 0; k < 5; k++) sh(b, ell(x + Math.cos(k * 1.257) * 9, y + Math.sin(k * 1.257) * 8, 5.5, 5), 226 + i * 9 + k, i % 2 ? "#4a6f9c" : "#fffdf8", { stroke: null }); } }); ln(b, q, 220, {});
       lying(S(b, 356, 247, 94), 300);
     },
     // on top of the cube in its checked cover, under the bookshelf
     cube(b) {
-      box(b, 120, -30, 360, 14, 1, WOOD); box(b, 120, -16, 360, 142, 2, "#efe9dd"); for (const x of [120, 466]) box(b, x, -30, 14, 168, 3 + x, WOOD); box(b, 112, 124, 376, 15, 5, WOOD);
-      const C = [PLUM, "#f2bd4a", "#e58a79", BLUE, "#f7f4ec", LIME, "#5f6b8c", "#c9584e"]; for (let i = 0, x = 142; x < 446; i++) { const W = 13 + hash(i + 3) * 13, h = 74 + hash(i + 3.5) * 38, t = i > 9 ? .12 : 0; sh(b, [[x + t * h, 124 - h], [x + W + t * h, 124 - h], [x + W, 124], [x, 124]], 10 + i, C[Math.floor(hash(i + .2) * 8)], { w: w(.6) }); x += W + 1.5; }
-      ln(b, [[62, 372], [64, 92]], 50, { w: w(2), stroke: "#8b93a1" }); box(b, 55, 66, 18, 40, 51, "#8fc07a", { w: w(.7) }); sh(b, bez([56, 68], [30, 40, -6, 10, -4, -30], [40, -50, 100, -50, 130, -30], [124, 10, 100, 44, 74, 68]), 52, "#d2413f"); for (let i = 0; i < 16; i++) ln(b, [[62 + (i - 7.5) * .9, 62], [62 + (i - 7.5) * 8, -20 + Math.abs(i - 7.5) * 3]], 54 + i, { w: w(.4), stroke: "#a02c30" });
+      box(b, 120, 12, 360, 14, 1, WOOD); box(b, 120, 26, 360, 100, 2, "#efe9dd"); for (const x of [120, 466]) box(b, x, 12, 14, 126, 3 + x, WOOD); box(b, 112, 124, 376, 15, 5, WOOD);
+      const C = [PLUM, "#f2bd4a", "#e58a79", BLUE, "#f7f4ec", LIME, "#5f6b8c", "#c9584e"]; for (let i = 0, x = 142; x < 446; i++) { const W = 13 + hash(i + 3) * 13, h = 54 + hash(i + 3.5) * 32, t = i > 9 ? .12 : 0; sh(b, [[x + t * h, 124 - h], [x + W + t * h, 124 - h], [x + W, 124], [x, 124]], 10 + i, C[Math.floor(hash(i + .2) * 8)], { w: w(.6) }); x += W + 1.5; }
+      ln(b, [[62, 372], [64, 92]], 50, { w: w(2), stroke: "#8b93a1" }); box(b, 55, 66, 18, 40, 51, "#8fc07a", { w: w(.7) }); sh(b, bez([56, 68], [34, 54, 8, 38, 10, 16], [40, 4, 90, 4, 116, 16], [112, 38, 96, 54, 74, 68]), 52, "#d2413f"); for (let i = 0; i < 16; i++) ln(b, [[62 + (i - 7.5) * .9, 62], [62 + (i - 7.5) * 6, 20 + Math.abs(i - 7.5) * 1.5]], 54 + i, { w: w(.4), stroke: "#a02c30" });
       const q = bez([182, 376], [178, 330, 176, 280, 184, 244], [250, 226, 370, 226, 432, 242], [440, 290, 438, 340, 434, 376]); sh(b, q, 80, "#f4f1e8"); clip(q.map(b), () => { for (let x = 206; x < 434; x += 30) ln(b, bez([x, 236], [x - 3, 290, x + 3, 330, x, 376]), 82 + x, { w: w(.7), stroke: "#3c3a44" }); for (let y = 272; y < 376; y += 30) ln(b, bez([180, y], [260, y + 9, 350, y + 9, 438, y]), 320 + y, { w: w(.7), stroke: "#3c3a44" }); }); ln(b, q, 80, {}); sh(b, [[236, 286], [258, 284], [260, 318], [240, 320]], 440, "#5f6b8c", { w: w(.6) });
       facing(S(b, 300, 238, 112), 200);
     },
     // flat on the towel at night, with the whole city lit up outside
     lights(b) {
-      box(b, -10, -30, 520, 276, 1, FRAMES); const g = rect(-10, -30, 520, 258), t = L.t ?? 1400; sh(b, g, 2, "#2f3658"); clip(g.map(b), () => {
+      box(b, -10, 8, 520, 238, 1, FRAMES); const g = rect(-10, 22, 520, 206), t = L.t ?? 1400; sh(b, g, 2, "#2f3658"); clip(g.map(b), () => {
         for (let i = 0; i < 90; i++) { const x = 150 + hash(i) * 350, d = hash(i + .4), y = 112 + d * d * 104, a = 3.5 + d * 6.5 + hash(i + .7) * 3; p.ctx.globalAlpha = .55 + .35 * Math.sin(t / 700 + i * 2.1); sh(b, ell(x, y, a, a), 20 + i, ["#f9cf6a", "#ffe6a8", "#f2a25c", "#bcd6ee", "#fffdf0", "#f9cf6a"][i % 6], { stroke: null }); } p.ctx.globalAlpha = 1; tower(b, 20, 124, -20, 240, 130, true); });
-      box(b, -10, 226, 520, 18, 180, FRAMES); ln(b, [[330, -30], [330, 228]], 181, { w: w(2), stroke: FRAMES });
+      box(b, -10, 226, 520, 18, 180, FRAMES); ln(b, [[330, 22], [330, 228]], 181, { w: w(2), stroke: FRAMES });
       sh(b, bez([-10, 262], [80, 244, 200, 258, 300, 248], [380, 242, 460, 256, 510, 248], [512, 300, 510, 350, 510, 376], [300, 378, 120, 378, -10, 376]), 190, "#f3e6cf"); clip(rect(-10, 240, 520, 136).map(b), () => { for (let i = 0; i < 70; i++) { const x = hash(i + 9) * 500, y = 268 + hash(i + 9.5) * 100; ln(b, bez([x, y], [x + 2, y - 7, x + 10, y - 6, x + 9, y + 2]), 200 + i, { w: w(.35), stroke: "#d3b995" }); } ln(b, bez([-10, 312], [80, 306, 150, 322, 200, 372]), 280, { w: w(4), stroke: "#d9744a" }); });
       lying(S(b, 290, 270, 128), 300);
     },
@@ -254,7 +254,7 @@ const Squirrel = (p, L = {}) => {
       ln(b, [[10, 26], [490, 26]], 1, { w: w(2) }); const cloth = (x, W, id, f, ink) => knit(b, bez([x + W * .3, 40], [x + W * .1, 60, x, 80, x, 120], [x - 6, 220, x + 4, 300, x - 4, 372], [x + W * .4, 366, x + W * .7, 376, x + W, 372], [x + W + 6, 280, x + W - 6, 200, x + W, 120], [x + W, 80, x + W * .9, 60, x + W * .7, 40]), id, f, ink);
       for (const x of [86, 226, 400]) ln(b, bez([x, 44], [x, 30, x + 12, 24, x + 4, 14]), 2 + x, { w: w(.9) });
       cloth(20, 130, 10, "#e6ded2", "#c9bba8"); cloth(336, 140, 14, LIME, "#8d9c3e");
-      const m = S(b, 176, 196, 190, Math.PI - .35, 1); crown(at(m, .08, 0, 1, 0), 30); for (const [x, y, r] of [[96, 120, 1.7], [92, 262, 1.2]]) { sh(b, bez([190, y + 14], [160, y - 8, 130, y - 8, 106, y - 10], [100, y + 6, 104, y + 16, 110, y + 20], [140, y + 22, 170, y + 34, 190, y + 44]), 60 + y, COAT); paw(S(b, x + 6, y + 4, 170, r), 70 + y); }
+      const m = S(b, 176, 196, 190, Math.PI - .35, 1); crown(at(m, .08, 0, 1, 0), 30); for (const [x, y, r] of [[96, 120, 1.7], [92, 262, 1.2]]) if (!L.gone) { sh(b, bez([190, y + 14], [160, y - 8, 130, y - 8, 106, y - 10], [100, y + 6, 104, y + 16, 110, y + 20], [140, y + 22, 170, y + 34, 190, y + 44]), 60 + y, COAT); paw(S(b, x + 6, y + 4, 170, r), 70 + y); }
       cloth(206, 148, 18, LILAC, "#8f78bd"); for (const y of [120, 200, 280]) sh(b, bez([210, y], [250, y + 12, 310, y + 10, 350, y - 2], [352, y + 12, 352, y + 20, 350, y + 26], [310, y + 38, 250, y + 40, 208, y + 28]), 90 + y, LIME, { w: w(.5) });
     },
     // guarding the shopping bag and the good jumper

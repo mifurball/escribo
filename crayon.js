@@ -5,6 +5,20 @@ const Crayon = (() => {
   const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   const noise = (id, t) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return (hash(i + id * 57.3) * (1 - u) + hash(i + 1 + id * 57.3) * u) * 2 - 1; };
 
+  // aMiu: "the colors are too much for me, i want it a bit more minimal". So every crayon in the box is calmed here: sky blue, cream, the red line and a soft orange.
+  // Only Amiu keeps his own colours, and the red line. CALM: 0 is the old bright box, 1 is the calmest
+  const CALM = 1, OWN = new Set("#dc624d #fbfaf6 #1d1b19 #bf9a6d #94714d #4b3324 #f8e6c4 #e6be7c #a98668 #ec9f7c #c4705f #2b1b16 #d8493b #b5352b".split(" ")), calmed = new Map();
+  function calm(c) {
+    if (!CALM || typeof c !== "string" || !/^#[0-9a-f]{6}$/i.test(c) || OWN.has(c)) return c; if (calmed.has(c)) return calmed.get(c);
+    const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), hi = Math.max(...v), lo = Math.min(...v), d = hi - lo, l = (hi + lo) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    const h = !d ? 0 : 60 * (hi === v[0] ? ((v[1] - v[2]) / d + 6) % 6 : hi === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4);
+    // what each family of colours becomes: [hue, strongest it may be, how pale]
+    const [H, S, L] = s < .1 ? [204, .12, .88] : h < 14 || h > 335 ? [13, .62, .87] : h < 40 ? [25, .6, .87] : h < 70 ? [41, .68, .92] : h < 165 ? [168, .14, .86] : [l < .3 ? 222 : 202, .36, .88];
+    const ns = Math.min(s, S), nl = l < .3 ? l + .08 : l > L ? l : l + (L - l) * .7, f = n => { const k = (n + H / 30) % 12; return nl - ns * Math.min(nl, 1 - nl) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+    const out = "#" + [f(0), f(8), f(4)].map((q, i) => Math.round((v[i] + (q - v[i]) * CALM) * 255).toString(16).padStart(2, "0")).join("");
+    calmed.set(c, out); return out;
+  }
+
   // The pale flecks that make a line look like wax on rough paper
   let grain;
   function fleckTile() {
@@ -43,9 +57,9 @@ const Crayon = (() => {
     function shape(pts, id, { fill, stroke = o.color, w = o.w, close = true, amp } = {}) {
       const q = rough(pts, id, close, amp);
       trace(q, close);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (fill) { ctx.fillStyle = calm(fill); ctx.fill(); }
       if (stroke) {
-        ctx.lineJoin = ctx.lineCap = "round"; ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); if (o.fast) return;
+        ctx.lineJoin = ctx.lineCap = "round"; ctx.strokeStyle = calm(stroke); ctx.lineWidth = w; ctx.stroke(); if (o.fast) return;
         trace(rough(pts, id + 31, close, amp ?? o.amp * .9), close); ctx.lineWidth = w * .45; ctx.stroke();
       }
     }
@@ -68,7 +82,7 @@ const Crayon = (() => {
         if (!a || !b || !d || !e) continue;
         ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...d); ctx.lineTo(...e); ctx.closePath();
         ctx.fillStyle = CREAM; ctx.fill();
-        if (lv) { ctx.globalAlpha = lv === 2 ? .82 : .45; ctx.fillStyle = c; ctx.fill(); ctx.globalAlpha = 1; }
+        if (lv) { ctx.globalAlpha = lv === 2 ? .5 : .24; ctx.fillStyle = calm(c); ctx.fill(); ctx.globalAlpha = 1; }
       }
       for (const v of [0, 1]) {
         let run = [];
@@ -83,5 +97,5 @@ const Crayon = (() => {
     }
     return { ctx, o, shape, line, ell, rect, bez, star, gingham, flecks, rough };
   }
-  return { pen, noise, hash, CREAM, RED, INK, TAU };
+  return { pen, calm, noise, hash, CREAM, RED, INK, TAU };
 })();
