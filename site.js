@@ -112,7 +112,19 @@ const drawSite = () => {
     },
     // frame around a photo on a reading page
     frame(p, w, h) { p.shape(p.rect(7, 13, w - 14, h - 20), 1, { w: 7, amp: 2.6 }); p.gingham((u, v) => [w / 2 - 52 + u * 104, 3 + v * 26 + u * 4 - 2], 12, 3, 9); },
-    sheet(p, w, h) { p.shape(p.rect(6, 6, w - 12, h - 12), 1, { fill: CREAM, w: 4, amp: 2.4 }); },
+    // the picture of the week hangs on the fridge door, under a heart magnet
+    fridge(p, w, h) {
+      const r = 34, a = 6, b = w - 6, c = h - 6, tall = w < 560, x = b - 30, y0 = tall ? c - 128 : h * .24, y1 = tall ? c - 34 : h * .7;
+      p.shape(p.bez([a + r, a], [w * .4, a - 1, w * .7, a + 2, b - r, a], [b - 6, a, b, a + 6, b, a + r], [b + 1, h * .4, b - 2, h * .7, b, c - r], [b, c - 6, b - 6, c, b - r, c], [w * .7, c + 1, w * .4, c - 2, a + r, c], [a + 6, c, a, c - 6, a, c - r], [a - 1, h * .7, a + 2, h * .4, a, a + r], [a, a + 6, a + 6, a, a + r, a]), 1, { fill: "#d6ebe4", w: 4, amp: 2 });
+      p.shape(p.bez([x - 7, y0 + 7], [x - 7, y0 - 3, x + 7, y0 - 3, x + 7, y0 + 7], [x + 8, y0 + 30, x + 6, y1 - 30, x + 7, y1 - 7], [x + 7, y1 + 3, x - 7, y1 + 3, x - 7, y1 - 7], [x - 6, y1 - 30, x - 8, y0 + 30, x - 7, y0 + 7]), 5, { fill: "#f4d28c", w: 3 });
+      for (const [i, [q, z, l]] of [[a + 14, h * .5, 26], [a + 16, h * .5 + 44, 14]].entries()) p.line([[q, z], [q + 1, z + l]], 8 + i, { w: 3, stroke: CREAM });
+    },
+    magnet(p, w, h) { p.shape(heart(p, w / 2, h / 2, w * .3), 1, { fill: "#e58a79", w: 3 }); p.line([[w * .33, h * .4], [w * .37, h * .33]], 2, { w: 2.6, stroke: CREAM }); },
+    magnets(p, w, h) {
+      const m = h / 2, r = h * .3; p.shape(p.star(r * 1.5, m, r * 1.25, -.15), 1, { fill: "#f7d27a", w: 2.8 });
+      for (let i = 0; i < 5; i++) { const t = i * 1.2566 - 1.4; p.shape(p.ell(r * 5 + Math.cos(t) * r * .68, m + 2 + Math.sin(t) * r * .68, r * .48), 4 + i, { fill: "#c3b1e0", w: 2.4 }); } p.shape(p.ell(r * 5, m + 2, r * .34), 10, { fill: "#f7d27a", w: 2.2 });
+      const q = ([x, y]) => [r * 8.4 + x * r, m + y * r]; p.shape(p.bez(q([.35, -1.15]), [...q([-1.1, -1.1]), ...q([-1.3, .9]), ...q([.5, 1.15])], [...q([-.35, .5]), ...q([-.4, -.6]), ...q([.35, -1.15])]), 12, { fill: "#f7e3a6", w: 2.8 });
+    },
     curl(p, w, h) { const y = h / 2; p.line(p.bez([w * .06, y], [w * .02, y - 9, w * .12, y - 11, w * .12, y], [w * .12, y + 12, w * .32, y + 8, w * .44, y]), 1, { w: 2.6 }); p.line(p.bez([w * .94, y], [w * .98, y - 9, w * .88, y - 11, w * .88, y], [w * .88, y + 12, w * .68, y + 8, w * .56, y]), 2, { w: 2.6 }); nut(p, w / 2, y - 1, 8, 0, 3); },
   };
 

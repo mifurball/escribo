@@ -49,11 +49,12 @@ home: true
       </div>
 
       <div class="week">
-        <canvas data-draw="sheet" aria-hidden="true"></canvas>
-        <img src="{{ home.week_picture | default: '/art/squirrel-rail.png' | relative_url }}" alt="{{ home.week_description | escape }}">
-        <div>
-          <h2>picture of the week</h2>
-          <p>{{ home.week_caption | escape }}</p>
+        <canvas data-draw="fridge" aria-hidden="true"></canvas>
+        <div class="stuck"><img src="{{ home.week_picture | default: '/art/squirrel-rail.png' | relative_url }}" alt="{{ home.week_description | default: 'This week\'s picture' | escape }}"><canvas data-draw="magnet" aria-hidden="true"></canvas></div>
+        <div class="note">
+          <h2>{{ home.week_title | default: 'on the fridge this week' | escape }}</h2>
+          {% if home.week_caption and home.week_caption != "" %}<p>{{ home.week_caption | escape }}</p>{% endif %}
+          <canvas data-draw="magnets" aria-hidden="true"></canvas>
         </div>
       </div>
       {% if site.goatcounter and site.goatcounter != "" %}<p class="visits" data-from="https://{{ site.goatcounter }}.goatcounter.com/counter/TOTAL.json" data-after="100" hidden><canvas data-draw="ticket" aria-hidden="true"></canvas><span></span></p>{% endif %}
