@@ -50,12 +50,12 @@ const Squirrel = (p, L = {}) => {
     const { shut, look, tongue, puff } = { look: [0, 0], tongue: 0, puff: 0, ...L, ...k }, [lx, ly] = look, C = .1 + puff * .15;
     for (const s of [-1, 1]) {
       const f = q => tilt(q, s < 0 ? e0 : e1, .25).map(([x, y]) => m([x * s - lx * .02, y - ly * .02]));
-      shape(f(bez([.21, -.32], [.24, -.48, .34, -.58, .44, -.56], [.52, -.51, .49, -.3, .36, -.2])), id + 1 + s, { fill: COAT, w: w(.8), amp: o.amp * .4 });
+      shape(f(bez([.21, -.32], [.24, -.48, .34, -.58, .44, -.56], [.52, -.51, .49, -.3, .36, -.2])), id + 1 + s, { fill: k.coat || COAT, w: w(.8), amp: o.amp * .4 });
       shape(f(bez([.28, -.31], [.29, -.42, .35, -.51, .42, -.5], [.46, -.45, .43, -.32, .36, -.24])), id + 5 + s, { fill: EAR, stroke: null, amp: .3 });
     }
     // narrow on top, wide at the cheeks
     const h = bez([0, -.41], [.2, -.42, .33, -.36, .37, -.2], [.41, -.1, .43 + C, -.02, .43 + C, .16], [.43 + C, .37, .26, .46, 0, .46]);
-    fur(m, [...h, ...h.map(([x, y]) => [-x, y]).reverse()], id + 9, { n: 130, len: .07, dir: x => -Math.PI / 2 + x * 1.6 });
+    fur(m, [...h, ...h.map(([x, y]) => [-x, y]).reverse()], id + 9, { n: 130, len: .07, dir: x => -Math.PI / 2 + x * 1.6, fill: k.coat || COAT });
     const M = at(m, lx * .045, ly * .035), z = bez([0, .1], [.07, .1, .1, .16, .2, .19], [.3, .2, .36 + C, .2, .34 + C, .29], [.3 + C, .4, .14, .437, 0, .437]);
     shape([...z, ...z.map(([x, y]) => [-x, y]).reverse()].map(m), id + 10, { fill: PALE, stroke: null, amp: .3 });
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = s * (.26 + hash(id + i) * (.06 + C)), y = .24 + hash(id + i + .4) * .13; hair(m([x, y]), m([x + s * .05, y + .025]), i % 3 ? GOLD : BACK, .36); }
@@ -64,6 +64,7 @@ const Squirrel = (p, L = {}) => {
     const nose = q => q.map(([x, y]) => M([x * (1 + sn * .17), y - .02 * sn + (y - .265) * sn * -.1]));
     shape(nose(bez([-.075, .19], [-.05, .13, .05, .13, .075, .19], [.06, .25, .02, .265, 0, .265], [-.02, .265, -.06, .25, -.075, .19])), id + 30, { fill: NOSE, stroke: DARK, w: w(.4), amp: .2 }); if (L.sniff !== undefined) for (const x of [-.034, .034]) shape(ell(0, 0, .013, .009 + Math.max(0, sn) * .007).map(([a, b]) => nose([[x + a, .222 + b]])[0]), id + 33 + x, { fill: DARK, stroke: null, amp: 0 });
     line([[0, .265 - .02 * sn], [0, .315]].map(M), id + 31, { stroke: DARK, w: w(.45), amp: .1 }); line(bez([-.1, .325], [-.05, .355, -.02, .345, 0, .315], [.02, .345, .05, .355, .1, .325]).map(M), id + 32, { stroke: DARK, w: w(.45), amp: .1 });
+    if (k.grump) { for (const s of [-1, 1]) if (!shut) { shape(bez([s * .13, -.1], [s * .2, -.095, s * .3, -.085, s * .4, -.06], [s * .44, -.2, s * .16, -.26, s * .13, -.1]).map(M), id + 64 + s, { fill: k.coat || COAT, stroke: null, amp: .2 }); line(bez([s * .145, -.1], [s * .21, -.098, s * .3, -.088, s * .39, -.062]).map(M), id + 67 + s, { stroke: DARK, w: w(.8), amp: .2 }); } shape(ell(0, .334, .115, .042).map(M), id + 70, { fill: PALE, stroke: null, amp: .1 }); line([[0, .265], [0, .3]].map(M), id + 71, { stroke: DARK, w: w(.45), amp: .1 }); line(bez([-.085, .355], [-.05, .305, .05, .305, .085, .355]).map(M), id + 72, { stroke: DARK, w: w(.55), amp: .1 }); }
     const yawn = k.yawn ?? 0; if (yawn > .05) { const Y = at(M, 0, .19), a = .08 + yawn * .07, d = .05 + yawn * .3; shape(bez([0, .08], [a, .08, a * 1.35, .1 + d * .5, a, .08 + d], [a * .5, .14 + d, -a * .5, .14 + d, -a, .08 + d], [-a * 1.35, .1 + d * .5, -a, .08, 0, .08]).map(Y), id + 60, { fill: "#f0a094", stroke: DARK, w: w(.6), amp: .2 }); shape(ell(0, .1 + d * .5, a * .56, d * .4).map(Y), id + 61, { fill: "#4b2420", stroke: null, amp: .2 }); shape(ell(0, .06 + d * .92, a * .6, d * .17).map(Y), id + 62, { fill: "#f08a7c", stroke: DARK, w: w(.35), amp: .1 }); for (const s of [-.035, .035]) shape(rect(s - .018, .1, .036, .06).map(Y), id + 63 + s, { fill: CREAM, stroke: null, amp: 0 }); }
     for (const s of [-1, 1]) whiskers(M, [[[s * .13, .24], [s * .3, .18, s * .5, .14, s * .74, .02]], [[s * .13, .27], [s * .3, .25, s * .54, .25, s * .78, .18]], [[s * .12, .3], [s * .28, .33, s * .5, .37, s * .7, .38]]], id + 40 + s * 4);
   }
@@ -511,6 +512,61 @@ const Squirrel = (p, L = {}) => {
       ln(b, bez([302, 280], [300, 200, 300, 140, 298, 92], [294, 78, 270, 84, 234, 100]), 70, { w: w(2.6) }); ln(b, bez([302, 280], [300, 200, 300, 140, 298, 92], [294, 78, 270, 84, 234, 100]), 70, { w: w(1.5), stroke: "#f2a59a" });
       fur(m, bez([.02, -.84], [.24, -.9, .46, -.8, .64, -.7], [.7, -.62, .64, -.56, .56, -.58], [.36, -.62, .16, -.64, .02, -.7]), 80, { n: 20, dir: () => .3, close: false }); hand(at(m, .68, -.64, .95, -1.3), 84); profile(at(m, .06, -1.42, .86, .06), 100, { puff: L.puff || .35 + .3 * Math.sin(t / 170) });
     },
+    // washed in the bathroom sink, in two careful hands. He does not like it. Then a soft towel, then the hair dryer, and then he is off. step says how far they are, st for how long
+    shower(b) {
+      const n = L.gone ? -1 : L.step ?? 0, t = L.t === undefined ? 1400 : L.st ?? 1400, soft = v => v * v * (3 - 2 * v), k = (a, z) => soft(Math.max(0, Math.min(1, (t - a) / (z - a)))), STEEL = "#c3c9d4", TOWEL = "#f3cfc4", WHITE = "#fdfbf5";
+      // tiles, a mirror, and the counter he sits on, which is low
+      for (const y of [70, 128, 186, 244]) ln(b, [[-10, y], [510, y]], 1 + y, { w: w(.35), stroke: "#b9cfdc" }); for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) ln(b, [[x * 70 + (y % 2) * 35 - 8, 12 + y * 58], [x * 70 + (y % 2) * 35 - 8, 70 + y * 58]], 300 + y * 9 + x, { w: w(.3), stroke: "#b9cfdc" });
+      sh(b, ell(310, 84, 92, 80), 3, WOOD); sh(b, ell(310, 84, 80, 69), 4, "#e6f2f4", { w: w(.7) }); for (const d of [0, 14]) ln(b, [[258 + d, 98], [292 + d, 48]], 5 + d, { stroke: CREAM, w: w(1.3) });
+      box(b, 158, 306, 360, 74, 8, WOOD); for (const x of [176, 346]) { box(b, x, 318, 156, 52, 9 + x, "#cf9468", { w: w(.7) }); sh(b, ell(x === 176 ? 318 : 360, 344, 5.5), 11 + x, "#f4d28c", { w: w(.6) }); } box(b, 144, 292, 370, 18, 14, "#f4f1e8");
+      // a thick soft mat on the floor
+      sh(b, bez([2, 352], [0, 334, 16, 328, 36, 329], [70, 325, 100, 327, 126, 330], [150, 334, 152, 352, 144, 358], [100, 364, 40, 364, 2, 352]), 16, "#a9c98f"); for (let i = 0; i < 26; i++) { const x = 12 + (i % 13) * 10, y = 340 + (i % 2) * 9 + hash(i + .2) * 3; ln(b, bez([x, y], [x + 1, y - 6, x + 8, y - 6, x + 8, y]), 360 + i, { w: w(.4), stroke: "#6d8f55" }); }
+      // the tap, behind the basin
+      const basin = back => back ? (sh(b, bez([404, 292], [404, 230, 404, 176, 386, 168], [366, 160, 354, 176, 354, 192], [354, 198, 340, 198, 340, 192], [340, 156, 366, 142, 392, 150], [420, 160, 420, 230, 420, 292]), 20, STEEL, { w: w(.8) }), sh(b, ell(435, 286, 9, 8), 21, STEEL, { w: w(.7) }), sh(b, ell(310, 242, 112, 15), 22, "#dfe9ea")) : sh(b, bez([198, 240], [200, 262, 380, 300 - 38, 422, 240], [424, 274, 396, 298, 350, 298], [320, 300, 290, 300, 268, 298], [224, 298, 196, 274, 198, 240]), 23, WHITE);
+      const bottle = () => { box(b, 462, 256, 28, 38, 26, BLUE, { w: w(.8) }); box(b, 471, 242, 10, 14, 27, CREAM, { w: w(.6) }); sh(b, bez([462, 242], [462, 236, 486, 234, 490, 240], [488, 246, 470, 246, 462, 242]), 28, CREAM, { w: w(.6) }); };
+      // a hand from the side, s is -1 for the left one. Open, with the thumb on top
+      const arm = (x, y, s, i, r = 0) => { const q = at(b, x, y, 1, r * s, s); sh(q, bez([290, -26], [180, -26, 110, -22, 62, -18], [30, -16, 6, -12, -2, 0], [2, 16, 26, 24, 56, 25], [110, 26, 190, 26, 290, 28]), i, SKIN); for (const [j, d] of [[0, -2], [1, 8], [2, 17]]) sh(q, bez([40, d - 7], [16, d - 8, -12, d - 7, -16, d], [-12, d + 7, 16, d + 7, 40, d + 6]), i + 2 + j, SKIN, { w: w(.7) }); sh(q, bez([62, -18], [46, -30, 22, -38, 8, -36], [0, -32, 4, -25, 14, -23], [28, -20, 38, -12, 46, -6]), i + 6, SKIN, { w: w(.7) }); sh(q, bez([150, -34], [180, -36, 220, -36, 290, -36], [290, 0, 290, 20, 290, 38], [220, 38, 180, 36, 150, 34], [156, 12, 156, -12, 150, -34]), i + 8, LILAC); };
+      const drop = (x, y, r, i) => sh(b, bez([x, y - r * 1.9], [x + r * .5, y - r, x + r, y - r * .4, x + r, y + r * .2], [x + r, y + r * 1.3, x - r, y + r * 1.3, x - r, y + r * .2], [x - r, y - r * .4, x - r * .5, y - r, x, y - r * 1.9]), i, "#a9d3ea", { stroke: "#6fa3c0", w: w(.45) });
+      const towel = (q, i) => { sh(b, q, i, TOWEL); clip(q.map(b), () => { const xs = q.map(a => a[0]), ys = q.map(a => a[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), X = Math.max(...xs) - x0, Y = Math.max(...ys) - y0; for (let j = 0; j < 46; j++) { const x = x0 + hash(i + j) * X, y = y0 + hash(i + j + .5) * Y; ln(b, bez([x, y], [x + 1, y - 6, x + 8, y - 6, x + 8, y]), 400 + j, { w: w(.35), stroke: "#d69a8c" }); } }); };
+      const dryer = (x, y, r) => { const q = at(b, x, y, 1, r); sh(q, [[10, 12], [34, 12], [30, 66], [12, 66]], 240, LILAC); sh(q, bez([-44, -17], [-20, -24, 20, -28, 40, -22], [58, -14, 58, 14, 40, 20], [20, 25, -20, 20, -44, 15]), 241, LILAC); sh(q, [[-58, -19], [-42, -19], [-42, 17], [-58, 17]], 242, "#8d8296", { w: w(.8) }); sh(q, ell(34, -1, 11), 243, CREAM, { w: w(.6) }); return q; };
+      basin(true); bottle();
+      if (n < 0 || n === 3) { basin(false); towel(bez([196, 286], [200, 270, 250, 268, 276, 274], [290, 280, 288, 292, 284, 298], [250, 304, 210, 302, 196, 286]), 200); }
+      if (n < 0) return;
+      if (n === 0) {
+        // wet, and not amused
+        const sink = Math.sin(t / 900) * 2, WET = "#a98668", m = S(b, 306, 286 + sink, 122, Math.sin(t / 1300) * .02); ln(b, [[347, 196], [346 + Math.sin(t / 90), 246]], 30, { stroke: "#a9d3ea", w: w(2.6) }); ln(b, [[347, 198], [347 + Math.sin(t / 90), 244]], 31, { stroke: "#eef7fb", w: w(.9) });
+        fur(m, bez([-.24, -.84], [-.44, -.6, -.5, -.3, -.5, .1], [-.2, .14, .2, .14, .5, .1], [.5, -.3, .44, -.6, .24, -.84]), 40, { n: 70, len: .16, dir: x => 1.57 - x * .3, fill: WET }); shape(bez([-.15, -.76], [-.24, -.5, -.26, -.2, -.24, .1], [0, .12, .1, .12, .24, .1], [.26, -.2, .24, -.5, .15, -.76]).map(m), 42, { fill: PALE, stroke: null }); for (const [i, x] of [-.13, 0, .12].entries()) line(bez([x, -.56], [x * .9, -.5, x * .7, -.44, x * .5, -.4]).map(m), 43 + i, { stroke: GOLD, w: w(.6), amp: .2 });
+        const f = at(m, 0, -1.06, .95, Math.sin(t / 700) * .03); face(f, 50, { coat: WET, grump: 1, tongue: 0, look: [-.1, .5], puff: .25 });
+        // his fur stuck together in points
+        for (const [i, [x, y, a, l]] of [[-.16, -.37, -.5, .17], [-.03, -.4, -.1, .2], [.1, -.39, .4, .18]].entries()) shape(bez([x - .05, y + .05], [x - .03, y - l * .5, x + a * .1, y - l * .8, x + a * .22, y - l], [x + .05 + a * .05, y - l * .4, x + .06, y - .02, x + .06, y + .05]).map(f), 130 + i, { fill: WET, stroke: DARK, w: w(.4), amp: .2 });
+        for (const [i, [x, y, X, Y]] of [[-.2, -.28, -.16, -.16], [-.06, -.33, -.05, -.2], [.08, -.33, .06, -.19], [.2, -.27, .17, -.15], [-.37, .1, -.33, .22], [.38, .1, .33, .22]].entries()) line(bez([x, y], [x, y + .04, X, Y - .04, X, Y]).map(f), 136 + i, { stroke: BACK, w: w(.8), amp: .2 });
+        arm(276, 232 + sink, -1, 150); arm(338, 232 + sink, 1, 165);
+        basin(false); for (const [i, [x, y, r]] of [[232, 240, 11], [250, 234, 15], [272, 241, 10], [352, 242, 12], [372, 236, 16], [394, 241, 10], [318, 244, 8]].entries()) sh(b, ell(x, y + Math.sin(t / 500 + i) * 1.6, r, r * .92), 180 + i, "#eef7fb", { stroke: "#8fb6cc", w: w(.5) });
+        for (let i = 0; i < 5; i++) { const v = (t / 1300 + i * .23) % 1; if (v < .8) drop([252, 362, 270, 346, 306][i], [206, 204, 226, 224, 216][i] + v * v * 40, 3.4, 190 + i); } for (let i = 0; i < 3; i++) { const v = (t / 4200 + i / 3) % 1, x = 228 + i * 84; if (v > .05 && v < .9) sh(b, ell(x + Math.sin(v * 7 + i) * 9, 220 - v * 130, 5 + i * 2), 196 + i, "#eef7fb", { stroke: "#8fb6cc", w: w(.45) }); }
+      } else if (n === 1) {
+        // a parcel of towel with a face in it, rubbed very softly
+        basin(false); const rub = Math.sin(t / 210) * (t % 2600 < 1700 ? 1 : .15), B = b; b = at(B, 306 + rub * 3, 292, 1, rub * .022); b = (q => ([x, y]) => q([x - 306, y - 292]))(b);
+        towel(bez([222, 292], [196, 236, 204, 150, 250, 104], [282, 76, 332, 76, 362, 104], [410, 150, 416, 236, 392, 292], [350, 306, 262, 306, 222, 292]), 200); sh(b, ell(306, 170, 66, 64), 205, "#dca99b", { w: w(.7) });
+        face(S(b, 306, 176, 124, rub * .05), 50, { shut: L.shut || t % 2600 < 1500, grump: 1, puff: .5, tongue: 0, look: [0, .3] }); towel(bez([216, 210], [250, 236, 360, 238, 398, 208], [412, 240, 408, 270, 392, 292], [350, 306, 262, 306, 222, 292], [206, 264, 206, 236, 216, 210]), 210); ln(b, bez([306, 234], [296, 252, 300, 274, 290, 296]), 216, { w: w(.7), stroke: "#d69a8c" });
+        b = B; arm(238 + rub * 5, 244 - rub * 4, -1, 150); arm(376 + rub * 5, 244 + rub * 4, 1, 165);
+      } else if (n === 2) {
+        // warm air, and he grows, and grows
+        basin(false); towel(bez([170, 292], [200, 280, 420, 280, 436, 292], [440, 302, 400, 306, 300, 306], [220, 306, 176, 304, 170, 292]), 200); const g = .25 + .75 * k(0, 3600), blow = Math.sin(t / 60) * .03, lean = -.05 - .02 * Math.sin(t / 300), m = S(b, 272, 294, 96 + g * 10, lean);
+        // all of it on end: a ball of fluff, combed by the wind
+        const ball = (q, rx, ry, N, l, i, fill) => { const Q = []; for (let j = 0; j < N * 2; j++) { const a = j / N * Math.PI, e = j % 2 ? 1 + l * (.75 + hash(i + j) * .5) * .5 : 1; Q.push([Math.cos(a) * rx * e - (j % 2 ? .07 * g + blow : 0), Math.sin(a) * ry * e]); } Q.push(Q[0]); fur(q, Q, i, { n: 210, len: .15, fill, edge: .5, dir: (x, y) => Math.atan2(y / ry, x / rx) + .15 }); for (let j = 0; j < N * 11; j++) { const a = (j + hash(i + j)) / (N * 11) * TAU, c = Math.cos(a), d = Math.sin(a), e = .84 + hash(i + j + .3) * .16, z = .07 + g * (.05 + hash(i + j + .6) * .12); lock(q([c * rx * e, d * ry * e]), q([c * (rx * e + z * .6), d * (ry * e + z * .5) - .02]), q([c * (rx * e + z) - .1 * g - blow, d * (ry * e + z) + .02]), [COAT, BACK, COAT, GOLD, BACK, COAT, PALE, DARK][Math.floor(hash(i + j * 1.7) * 8)], .5); } };
+        tail(m, bez([-.5, -.16], [-.9, .0, -1.3, -.3, -1.22, -.8], [-1.16, -1.16, -1.3, -1.3, -1.36, -1.46]), .17 + g * .12, 20, 190); ball(at(m, 0, -.56), .56 + g * .34, .58 + g * .08, 30, .1 + g * .1, 40, COAT); shape(ell(0, -.4, .26 + g * .1, .36).map(m), 42, { fill: PALE, stroke: null, amp: .6 }); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, x = Math.cos(a) * (.26 + g * .1), y = -.4 + Math.sin(a) * .36; hair(m([x, y]), m([x * 1.22, y + Math.sin(a) * .07]), i % 2 ? PALE : GOLD, .7); }
+        for (const s of [-1, 1]) hand(at(m, s * .24, -.02, .95), 46 + s * 3); const f = at(m, 0, -1.2, 1, lean); ball(at(f, 0, .06), .44 + g * .2, .42 + g * .14, 28, .1 + g * .1, 48, COAT); face(at(f, 0, .02, .94), 60, { shut: L.shut || t % 3000 < 1300, tongue: 0, puff: .35, look: [.7, 0] });
+        for (let i = 0; i < 26; i++) { const a = Math.PI * (.95 + i / 26 * 1.1), x = Math.cos(a) * .37, y = Math.sin(a) * .36; hair(f([x, y]), f([x * 1.3 - .06 - blow, y * 1.32]), [DARK, GOLD, BACK, PALE][i % 4], .6); }
+        const wob = Math.sin(t / 420) * 8, q = dryer(430, 156 + wob, .1); arm(446, 200 + wob, 1, 165, -.1); for (let i = 0; i < 4; i++) { const v = (t / 520 + i * .25) % 1, y = -16 + i * 10, x = -66 - v * 46; if (v < .85) ln(q, bez([x, y], [x - 8, y - 6, x - 14, y + 6, x - 24, y]), 250 + i, { stroke: "#f2a093", w: w(.8) }); }
+      } else {
+        // dry. gone. down to the mat, a small hop for him, and out of the door
+        arm(430, 250, 1, 165, -.1); const u = Math.max(0, Math.min(1, (t - 250) / 520)), run_ = Math.max(0, (t - 1100) / 1000), F = f => { const v = f < 1 ? f : 1; return [236 - 160 * v, 292 + 56 * v * v - Math.sin(v * Math.PI) * 46]; };
+        if (L.t === undefined || u > 0 && u < 1) { const [x, y] = F(L.t === undefined ? .45 : u); run(at(b, x, y, 92, -.1, -1), 100, .1); for (let i = 1; i < 5; i++) { const [X, Y] = F(Math.max(0, (L.t === undefined ? .45 : u) - i * .1)); shape(ell(X + 30, Y - 50, 2.6).map(b), 90 + i, { fill: "#dc624d", stroke: null, amp: 0 }); } }
+        else if (u === 0) facing(S(b, 250, 294, 92), 100, { look: [-.9, .6] });
+        else if (!run_) { const q = Math.sin((t - 770) / 330 * Math.PI); facing(S(b, 76, 350 + q * 5, 96), 100, { look: [.7, -.4], tongue: .8 }); }
+        else if (run_ < 1.1) run(at(b, 76 - 330 * run_, 350, 100, 0, -1), 100, run_ * 3.2);
+      }
+    },
     // the game: from the top of the closet to a waiting arm, and again, and again
     leap(b) {
       const T = 8200, t = (L.t ?? 1750) % T, k = (a, z) => Math.max(0, Math.min(1, (t - a) / (z - a))), out = k(1500, 2050), soft = v => v * v * (3 - 2 * v), up = soft(k(3500, 4900)), off = soft(k(4950, 5350)), away = soft(k(5300, 6300)), there = out === 1 && off === 0, lift = up - away, ax = -205 * lift, ay = -100 * Math.sin(lift * Math.PI / 2) - 16 * Math.sin(lift * Math.PI), bump = out === 1 ? Math.sin(Math.min(1, k(2050, 2500)) * Math.PI) * 12 : 0;
@@ -600,6 +656,6 @@ const Squirrel = (p, L = {}) => {
     }
   };
   // who is asleep, and who has his tongue out, until something happens
-  const mood = { sunbath: { shut: 1 }, goodbye: { shut: 1 }, armrest: { shut: 1 }, lap: { shut: 1 }, towel: { shut: 1 }, blanket: { shut: 1 }, cap: { tongue: 1 }, glove: { tongue: 1 }, desk: { shut: 1 } };
+  const mood = { sunbath: { shut: 1 }, goodbye: { shut: 1 }, armrest: { shut: 1 }, lap: { shut: 1 }, towel: { shut: 1 }, blanket: { shut: 1 }, cap: { tongue: 1 }, glove: { tongue: 1 }, desk: { shut: 1 }, shower: { awake: 1 } };
   return { mood, face, profile, crown, paw, lying, flat, facing, loaf, run, eating, curled, tail, fur, at, clip, knit, scenes };
 };
