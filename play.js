@@ -125,12 +125,12 @@ function Play({ nut, heart }) {
 
   // ----- "Miumiu!": every room gets covered with a cloth, and he is behind one of them -----
   let game = null; const call = document.querySelector(".call"), heard = document.querySelector("#heard");
-  const FOUND = { nut: "just his chestnuts", corn: "his secret corn", poop: "oh. a present.", mask: "so that's where my mask went!", roll: "the toilet paper!" };
+  const FOUND = { nut: "just his chestnuts", corn: "his secret corn", poop: "oh. a present.", mask: "so that's where my mask went!", roll: "the toilet paper!", sock: "so THAT is where my other sock went!" };
   const cloth = (s, to, ms, f) => { const a = s.cover, t0 = performance.now(), go = now => { const u = Math.min(1, (now - t0) / (calm.matches ? 1 : ms)); s.cover = a + (to - a) * u; u < 1 ? requestAnimationFrame(go) : f?.(); }; requestAnimationFrame(go); };
   const label = t => call.querySelector("span").textContent = t, tell = t => heard.textContent = t;
   function hide() {
     game = { el: pick(rooms), n: 0, over: false }; floors().find(f => f.includes(game.el)).forEach(el => life(el).out = el !== game.el); const kinds = Object.keys(FOUND);
-    rooms.forEach((el, i) => { const s = life(el); s.busy = 1; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Lift the cloth in room " + (i + 1)); setTimeout(() => cloth(s, 1, 420, () => { s.hide = el === game?.el ? null : kinds[(i * 3 + Math.floor(Math.random() * 2)) % 5]; }), i * 45); });
+    rooms.forEach((el, i) => { const s = life(el); s.busy = 1; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Lift the cloth in room " + (i + 1)); setTimeout(() => cloth(s, 1, 420, () => { s.hide = el === game?.el ? null : kinds[(i * 5 + Math.floor(Math.random() * 2)) % kinds.length]; }), i * 45); });
     label("where is he?"); const hint = document.querySelector(".hint"); if (hint) { hint.classList.add("on"); clearTimeout(hint.t); hint.t = setTimeout(() => hint.classList.remove("on"), 5000); } tell((hint ? hint.textContent + " " : "") + "Amiu is hiding behind one of twelve cloths. Call him again for a clue, or lift a cloth."); const r = call.getBoundingClientRect(); say(r.left + r.width / 2, r.top, "Miumiu!");
   }
   function clue() {
@@ -215,10 +215,18 @@ function Play({ nut, heart }) {
   const LEDGE = ".hero .word, .hero .cta, .hang, .room, .step, .week, .inside .more .cta";
   const ledges = () => [...document.querySelectorAll(LEDGE)].filter(e => { if (!e.offsetParent || (e.matches(".word") && e.offsetTop > document.querySelector(".word").offsetTop + 9)) return; const r = e.getBoundingClientRect(); return r.top > P.h * .75 && r.top < innerHeight - 40; });
   const on_ = (e, u) => { const r = e.getBoundingClientRect(), k = e.matches(".word") ? .24 : e.matches(".hang") ? .16 : 0; return [r.left + scrollX + r.width * u, r.top + scrollY + r.height * k]; };
-  const leave = () => {
-    const kind = pick(["poop", "poop", "nut", "corn"]), c = sprite(kind, kind === "poop" ? 24 : 32, P.left.length), x = P.x - P.dir * P.S * 1.1; c.classList.remove("fly"); c.classList.add("left"); c.style.left = x - 14 + "px"; c.style.top = P.y - (kind === "poop" ? 17 : 27) + "px"; P.lane.append(c); P.left.push(c); if (P.left.length > 7) P.left.shift().remove();
+  // he steals socks, one at a time: from the pair by the front door when somebody touches it, and now and then from nobody knows where
+  const pair = document.querySelector(".socks"), unsock = () => { clearTimeout(P.sockless); pair?.classList.remove("one"); };
+  const loot = (p, m, sit) => { const [x, y] = m(sit ? [-.28, -.62] : [1.36, -.26]); Things(p).sock(x, y, P.S * .52, (sit ? .1 : .35) * P.dir, 70); };
+  function swipe() {
+    if (!P || pair.classList.contains("one")) return; const r = pair.getBoundingClientRect(), x = r.left + r.width * .7, y = r.top + r.height / 2, took = () => { pair.classList.add("one"); clearTimeout(P.sockless); P.sockless = setTimeout(unsock, 40000); };
+    if (calm.matches) { took(); say(x, y, "hey, where's the other one?"); return; } if (smell(null, "sock", x, y, took)) P.smell.stage = "go", fx("run"), tell("Amiu runs off with one of your socks.");
+  }
+  if (pair) pair.addEventListener("click", swipe);
+  const leave = found => {
+    const kind = found || pick(["poop", "poop", "nut", "corn"]), c = sprite(kind, kind === "poop" ? 24 : 32, P.left.length), x = P.x - P.dir * P.S * 1.1; c.classList.remove("fly"); c.classList.add("left"); c.style.left = x - 14 + "px"; c.style.top = P.y - (kind === "poop" ? 17 : 27) + "px"; P.lane.append(c); P.left.push(c); if (P.left.length > 7) P.left.shift().remove();
     c.animate([{ scale: 0, translate: "0 -14px" }, { scale: 1.2, offset: .6 }, { scale: 1 }], 350);
-    c.addEventListener("click", () => { const r = c.getBoundingClientRect(); P.left = P.left.filter(q => q !== c); if (kind === "poop") { burst(r.left + 12, r.top + 12, "crumb", 5); say(r.left + 12, r.top, pick(["oops.", "wasn't me", "all clean!", "that's a raisin"])); } else say(r.left + 12, r.top, pick(["hey! mine!", "my stash!", "put that back!"])); c.remove(); });
+    c.addEventListener("click", () => { const r = c.getBoundingClientRect(); P.left = P.left.filter(q => q !== c); if (kind === "poop") { burst(r.left + 12, r.top + 12, "crumb", 5); say(r.left + 12, r.top, pick(["oops.", "wasn't me", "all clean!", "that's a raisin"])); } else { say(r.left + 12, r.top, kind === "sock" ? pick(["hey! my sock!", "I only took one.", "you have another one!", "it was lonely"]) : pick(["hey! mine!", "my stash!", "put that back!"])); if (kind === "sock") unsock(); } c.remove(); });
   };
   // ----- the great toilet paper robbery: from the bed, through the rooms, up to wherever he is building his nest -----
   let heist = null, robAt = Infinity; const tp = document.querySelector(".tp");
@@ -326,7 +334,7 @@ function Play({ nut, heart }) {
   function dash(now) {
     const F = P.flee, u = Math.max(0, Math.min(1, (now - F.t0) / F.T)); if (u === 1) { P.el.style.visibility = "hidden"; if (now > F.t0 + F.T + 4200) { P.flee = null; P.on = null; P.next = 0; P.back = true; } return; }
     P.x = F.a[0] + (F.b - F.a[0]) * u; P.y = F.a[1] - (u ? 0 : Math.sin(Math.max(0, 1 - (F.t0 - now) / 160) * Math.PI) * 26); P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8).toFixed(1)}px)`;
-    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), k = P.S; Squirrel(p, {}).run(([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k], 20, Math.abs(P.x - F.a[0]) / (k * 2.4));
+    const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: Math.floor(now / 260) % 3 * 101 }), k = P.S; const m = ([a, b]) => [P.w / 2 + a * k * P.dir, P.h - 8 + b * k]; Squirrel(p, {}).run(m, 20, Math.abs(P.x - F.a[0]) / (k * 2.4)); if (P.loot) loot(p, m);
   }
   // ----- he smells food from the top of the curtains, and nothing in the house is faster -----
   const spotOf = el => { const r = el.getBoundingClientRect(), [x, y] = PERCH[el.dataset.scene], k = r.width / 500; return [r.left + x * k, r.bottom - Math.max(12, r.width * .045) - (360 - y) * k]; };
@@ -334,10 +342,10 @@ function Play({ nut, heart }) {
   const lead = (x, y) => { const C = P.smell; if (Math.hypot(x - C.at[0], y - C.at[1]) > 3) C.moved = performance.now(); C.at = [x, y]; };
   function smell(c, food, x, y, got, hold) {
     if (!P || calm.matches || game || heist || swarm || P.smell || (P.flee && !hold)) return false; const now = performance.now();
-    const near = rooms.filter(el => PERCH[el.dataset.scene] && !life(el).out && !life(el).busy && !life(el).cover).map(el => [el, ...spotOf(el)]).filter(([, , b]) => b > 40 && b < innerHeight - 20).sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0], r = !near && (P.on || P.flee) && !P.el.style.visibility && P.el.getBoundingClientRect(), seen = r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; if (!near && !seen && !hold) return false;
+    const near = food !== "sock" && rooms.filter(el => PERCH[el.dataset.scene] && !life(el).out && !life(el).busy && !life(el).cover).map(el => [el, ...spotOf(el)]).filter(([, , b]) => b > 40 && b < innerHeight - 20).sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y))[0], r = !near && (P.on || P.flee) && !P.el.style.visibility && P.el.getBoundingClientRect(), seen = r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; if (!near && !seen && !hold && food !== "sock") return false;
     if (!near && !seen) { P.x = scrollX + (x < innerWidth / 2 ? -P.w : innerWidth + P.w); P.y = scrollY + y + 60; } P.flee = null;
     const el = near?.[0]; if (el) { const s = life(el); s.busy = 1; s.hop = now; s.awake = now + 6000; P.el.style.visibility = "hidden"; }
-    const nose = near ? [near[1], near[2] - 40] : seen && [r.left + r.width / 2, r.top + 14]; if (nose) say(...nose, pick(["*sniff sniff*", "I smell " + ({ nut: "a chestnut", potato: "sweet potato", bottle: "SUGAR", cake: "cake", rice: "rice" }[food] || food) + "!", "FOOD?!"]));
+    const nose = near ? [near[1], near[2] - 40] : seen && [r.left + r.width / 2, r.top + 14]; if (nose) say(...nose, food === "sock" ? pick(["ooh, socks!", "is that... a sock?", "SOCK!"]) : pick(["*sniff sniff*", "I smell " + ({ nut: "a chestnut", potato: "sweet potato", bottle: "SUGAR", cake: "cake", rice: "rice" }[food] || food) + "!", "FOOD?!"]));
     P.smell = { c, food, got, el, hold, at: [x, y], stage: "sniff", t0: now, moved: now, v: 0, vx: 0, vy: 0, said: now, home: P.home }; return true;
   }
   // somebody who has been here before comes back: he runs out to find you
@@ -354,6 +362,7 @@ function Play({ nut, heart }) {
       const [tx, ty] = C.stage === "back" ? spotOf(C.el) : [C.at[0], C.at[1] + P.S * .8], dx = tx + scrollX - P.x, dy = ty + scrollY - P.y, l = Math.hypot(dx, dy), top = C.stage === "back" ? 1 : 1.7; C.v = Math.min(top, C.v + dt * .006); const go = Math.min(l, C.v * dt); if (Math.abs(dx) > 6) P.dir = dx > 0 ? 1 : -1; if (l > .5) { P.x += dx / l * go; P.y += dy / l * go; } C.run = (C.run || 0) + go; C.slope = l > 20 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx)))) : 0;
       if (l < P.S * .5) {
         if (C.stage === "back") { const el = C.el, food = C.food; finish(); P.el.style.visibility = "hidden"; if (food) feed(el, food); return; }
+        if (C.food === "sock") { const right = P.dir > 0, to = scrollX + (right ? innerWidth + P.w : -P.w); C.got(); finish(); P.here = false; P.loot = P.back = true; P.hops = 0; P.flee = { t0: now + 160, a: [P.x, P.y], b: to, T: Math.abs(to - P.x) / .62 }; say(P.x - scrollX, P.y - scrollY - P.S * 2.6, pick(["mine now!", "just one!", "nobody saw that"])); fx("run"); return; }
         C.stage = "eat"; C.t0 = now; const x = P.x - scrollX, y = P.y - scrollY; if (C.greet) { burst(x, y - 30, "heart", 9); fx("squeak"); say(x, y - P.S * 2.6, pick(["you're home!", "you're back!", "there you are!"])); } else { C.c?.remove(); C.c = null; C.got?.(); burst(x, y - P.S, "crumb", 10); fx("munch"); say(x, y - P.S * 2.6, pick(["got it!", "MINE!", "too fast for you!", ...YUM[C.food]])); }
       }
     }
@@ -398,19 +407,19 @@ function Play({ nut, heart }) {
       if (wide && !calm.matches) { P.mode = "run"; P.to = P.u < .5 ? .6 + Math.random() * .28 : .12 + Math.random() * .28; P.dir = P.to > P.u ? 1 : -1; }
       else if (all.length) {
         P.leap = false; const far = all.filter(e => e !== P.on), e = P.sniff ? all.map(e => { const r = e.getBoundingClientRect(); return [Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), r.top - pt.y), e]; }).sort((a, b) => a[0] - b[0])[0][1] : pick(far.length ? far : all), W = e.getBoundingClientRect().width, u = P.sniff && W > P.S * 6 ? Math.max(.12, Math.min(.88, (pt.x - e.getBoundingClientRect().left) / W)) : W > P.S * 6 ? .15 + Math.random() * .7 : .5; let a = P.on && !away ? [P.x, P.y] : null; const b = on_(e, u); if (!a && P.here) a = [P.x, P.y]; P.here = false; if (!a) a = [b[0] < innerWidth / 2 ? -P.w : innerWidth + P.w, b[1] - 60];
-        P.on = e; P.u = u; if (calm.matches) { [P.x, P.y] = b; } else { P.mode = "jump"; P.a = a; P.t0 = now; P.T = 480 + Math.min(600, Math.hypot(b[0] - a[0], b[1] - a[1]) * .75); if (wild) P.T *= .55; P.up = 50 + Math.abs(b[0] - a[0]) * .16 + Math.max(0, a[1] - b[1]) * .12; P.dir = b[0] >= a[0] ? 1 : -1; }
+        P.on = e; P.u = u; if (calm.matches) { [P.x, P.y] = b; } else { if (!P.loot && !wild && !P.back && !P.sniff && P.mode === "sit" && Math.random() < .12) { P.loot = true; P.hops = 0; } P.mode = "jump"; P.a = a; P.t0 = now; P.T = 480 + Math.min(600, Math.hypot(b[0] - a[0], b[1] - a[1]) * .75); if (wild) P.T *= .55; P.up = 50 + Math.abs(b[0] - a[0]) * .16 + Math.max(0, a[1] - b[1]) * .12; P.dir = b[0] >= a[0] ? 1 : -1; }
       }
     }
     if (!P.on) { P.el.style.visibility = "hidden"; return; }
     let tilt = 0, air = 0;
-    if (P.mode === "jump") { const u = Math.min(1, (now - P.t0) / P.T), b = on_(P.on, P.u), arc = v => P.a[1] + (b[1] - P.a[1]) * v - Math.sin(v * Math.PI) * P.up; P.x = P.a[0] + (b[0] - P.a[0]) * u; P.y = arc(u); air = 1; tilt = Math.max(-.8, Math.min(.8, Math.atan2(arc(u + .03) - arc(u - .03), Math.max(20, Math.abs(b[0] - P.a[0]) * .06)))); if (u === 1) { P.mode = "sit"; P.hop = now; if (P.back) { P.back = P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, pick(["...safe?", "is it gone?", "phew."])); } if (P.sniff) { P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, pick(["what's that?", "ooh?", "*sniff sniff*", "whatcha doing?"])); } if (P.on.matches(".hang")) { const h = hangs.find(h => h.el === P.on); if (h) h.v += P.dir * 3; } else if (P.on.matches(".word")) P.on.animate([{ translate: "0 0" }, { translate: "0 7px" }, { translate: "0 0" }], 260); else if (Math.random() < .4) leave(); } }
+    if (P.mode === "jump") { const u = Math.min(1, (now - P.t0) / P.T), b = on_(P.on, P.u), arc = v => P.a[1] + (b[1] - P.a[1]) * v - Math.sin(v * Math.PI) * P.up; P.x = P.a[0] + (b[0] - P.a[0]) * u; P.y = arc(u); air = 1; tilt = Math.max(-.8, Math.min(.8, Math.atan2(arc(u + .03) - arc(u - .03), Math.max(20, Math.abs(b[0] - P.a[0]) * .06)))); if (u === 1) { P.mode = "sit"; P.hop = now; if (P.back) { P.back = P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, P.loot ? pick(["what sock?", "I found this.", "it followed me"]) : pick(["...safe?", "is it gone?", "phew."])); } if (P.sniff) { P.sniff = false; const r = P.el.getBoundingClientRect(); say(r.left + r.width / 2, r.top + 14, pick(["what's that?", "ooh?", "*sniff sniff*", "whatcha doing?"])); } if (P.loot && ++P.hops > 2) { P.loot = false; leave("sock"); } if (P.on.matches(".hang")) { const h = hangs.find(h => h.el === P.on); if (h) h.v += P.dir * 3; } else if (P.on.matches(".word")) P.on.animate([{ translate: "0 0" }, { translate: "0 7px" }, { translate: "0 0" }], 260); else if (Math.random() < .4) leave(); } }
     else { if (P.mode === "run") { const W = P.on.getBoundingClientRect().width; P.u += P.dir * dt * .26 / W; P.step += dt * .26 / (P.S * 1.7); if ((P.to - P.u) * P.dir <= 0) { P.mode = "sit"; if (Math.random() < .5 && !P.on.matches(".word")) leave(); } } [P.x, P.y] = on_(P.on, P.u); }
     P.el.style.transform = `translate(${(P.x - P.w / 2).toFixed(1)}px,${(P.y - P.h + 8).toFixed(1)}px)`;
     if (P.mode === "sit" && now - P.drawn < 70) return; P.drawn = now;
     const ctx = P.el.getContext("2d"), d = P.d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, P.w, P.h); const p = pen(ctx, { w: 2, amp: .7, boil: calm.matches ? 0 : Math.floor(now / 260) % 3 * 101 }), nap = P.dozing = idle && P.mode === "sit", q = Math.max(0, 1 - (now - P.hop) / 220) * .22;
     let look = [(pt.x - P.x + scrollX) / 200, (pt.y - P.y + scrollY) / 200]; const l = Math.hypot(...look); if (l > 1) look = look.map(v => v / l);
     const him = Squirrel(p, { look, shut: nap || (now + 900) % 3700 < 150, sway: calm.matches ? 0 : Math.sin(now / 330), breath: calm.matches ? 0 : Math.sin(now / (nap ? 900 : 500)), ...nerves(now, 400, nap, P.fright || 0) }), k = P.S, m = ([a, b]) => [P.w / 2 + a * k * (1 + q) * P.dir, P.h - 8 + b * k * (1 - q)];
-    if (air) him.run(him.at(m, 0, -.5, 1, tilt), 20, .02); else if (P.mode === "run") him.run(m, 20, P.step); else if (nap || P.on.matches(".hang, .cta")) him.lying(him.at(m, .3, 0, .9), 20); else him.facing(him.at(m, -.3, 0, 1.15), 20);
+    const lying = nap || P.on.matches(".hang, .cta"), M = air ? him.at(m, 0, -.5, 1, tilt) : P.mode === "run" ? m : lying ? him.at(m, .3, 0, .9) : him.at(m, -.3, 0, 1.15); if (air) him.run(M, 20, .02); else if (P.mode === "run") him.run(m, 20, P.step); else if (nap || P.on.matches(".hang, .cta")) him.lying(him.at(m, .3, 0, .9), 20); else him.facing(him.at(m, -.3, 0, 1.15), 20); if (P.loot) loot(p, lying && !air && P.mode !== "run" ? ([a, b]) => M([a - .25, b + .05]) : M, !air && P.mode !== "run" && !lying);
     if (nap && now - (P.zz || 0) > 2600) { P.zz = now; const r = P.el.getBoundingClientRect(); say(r.left + r.width * .8, r.top + r.height * .5, "z z z", true); }
   }
   let sc = [scrollY, 0]; on(window, "scroll", () => { const now = performance.now(), dt = now - sc[1]; if (dt > 0 && dt < 80 && Math.abs(scrollY - sc[0]) / dt > 6) danger(); sc = [scrollY, now]; if (P) P.seen = now; }, { passive: true });

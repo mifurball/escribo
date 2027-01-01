@@ -16,6 +16,7 @@ const drawSite = () => {
     ticket(p, w, h) { p.o.w = 3; const r = 9, m = h / 2; p.shape(p.bez([6, 6], [w * .3, 4, w * .7, 7, w - 6, 5], [w - 5, m - r, w - 5, m - r, w - 5, m - r], [w - 5 - r * 1.3, m - r * .6, w - 5 - r * 1.3, m + r * .6, w - 5, m + r], [w - 5, h - 6, w - 5, h - 6, w - 6, h - 6], [w * .7, h - 4, w * .3, h - 7, 6, h - 5], [5, m + r, 5, m + r, 5, m + r], [5 + r * 1.3, m + r * .6, 5 + r * 1.3, m - r * .6, 5, m - r], [6, 6, 6, 6, 6, 6]), 1, { fill: "#fdf3dc" }); Things(p).nut(38, m, 13, -.2, 20); },
     pencil(p, w, h) { const q = (x, y) => [w * .5 + (x * .72 - y * .69) * w, h * .5 + (x * .69 + y * .72) * w], s = l => l.map(a => q(...a)); p.o.w = 2.1; p.shape(s([[-.4, -.1], [.24, -.1], [.24, .1], [-.4, .1]]), 1, { fill: "#f4d28c" }); p.line(s([[-.38, 0], [.22, 0]]), 2, { w: 1.6 }); p.shape(s([[-.52, -.09], [-.4, -.1], [-.4, .1], [-.52, .09]]), 3, { fill: "#e58a79" }); p.shape(s([[.24, -.1], [.46, 0], [.24, .1]]), 4, { fill: "#fdf3dc" }); p.shape(s([[.37, -.04], [.47, 0], [.37, .04]]), 5, { fill: color, w: 1.6 }); },
     crate(p, w, h) { Things(p).crate(w * .5, h * .5, w * .44, 0, 5); },
+    sock(p, w, h) { Things(p).sock(w * .5, h * .5, w * .44, 0, 5); },
     tp(p, w, h) { Things(p).roll(w * .44, h * .52, w * .42, 0, 5); },
     ears(p, w, h) { p.ctx.save(); p.ctx.beginPath(); p.ctx.rect(0, 0, w, h * .8); p.ctx.clip(); p.o.w = 2.6; Squirrel(p).face(([x, y]) => [w / 2 + x * w * .8, h * .72 + y * w * .8], 5); p.ctx.restore(); },
     // sun and moon, the bowl of nuts, and the stars that come out at night
