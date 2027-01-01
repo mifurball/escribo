@@ -80,17 +80,18 @@ const drawSite = () => {
       for (const x of [112, 344]) sh(p.bez([x, 640], [x - 6, 668, x + 2, 684, x + 14, 686], [x + 22, 688, x + 34, 684, x + 44, 640]), 2 + x);
       sh([[84, 176], [416, 176], [420, 646], [80, 646]], 1); sh(p.bez([60, 176], [58, 150, 70, 146, 96, 146], [150, 148, 200, 132, 250, 134], [300, 132, 350, 148, 404, 146], [430, 146, 442, 150, 440, 176], [320, 182, 180, 170, 60, 176]), 4);
       sh([[104, 518], [396, 516], [394, 616], [106, 618]], 6); sh(p.ell(250, 568, 11), 8, "#f4d28c", { w: W * .8 }); p.line(P([[80, 646], [420, 646]]), 9, { w: W });
-      p.gingham((a, b) => [(306 + a * 62 + b * 5) * u, (508 + b * 44 + Math.sin(a * 6) * 5 * b) * u], 5, 4, 30, { color: "#dc624d" });   // something of his, caught in the drawer
       p.line(P([[16, 690], [130, 687], [260, 691], [390, 687], [486, 690]]), 12, { w: W * .8 });
       const hole = P([[102, 190], [398, 190], [398, 492], [102, 492]]); p.ctx.save(); p.ctx.globalCompositeOperation = "destination-out"; p.ctx.beginPath(); hole.forEach((a, i) => i ? p.ctx.lineTo(...a) : p.ctx.moveTo(...a)); p.ctx.fill(); p.ctx.restore(); p.shape(hole, 14, { w: W, amp: 1.9 });
-      return p => {
-        const a = (el._open ?? .3) * 2.06, c = Math.cos(a), f = Math.sin(a) * 24;
+      return (p, him, L) => {
+        // something of his, caught in the drawer: it stirs in the draught, and now and then something tugs at it from inside
+        const V = L.sway || 0, U = 1 - (L.tug || 0) * .62; p.gingham((a, b) => [(306 + a * 62 + b * (5 + V * 7)) * u, (508 + b * 44 * U + Math.sin(a * 6 + V * 1.6) * 5 * b) * u], 5, 4, 30, { color: "#dc624d" });
+        const beat = 1 + (L.beat || 0) * .16, a = (el._open ?? .3) * 2.06, c = Math.cos(a), f = Math.sin(a) * 24;
         for (const s of [-1, 1]) {
           const H = 250 + s * 148, at = (x, y) => { const k = f * x * (y * 2 - 1); return [H - s * 148 * c * x, 190 + 302 * y + k]; }, box = (x0, y0, x1, y1) => P([at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)]), k = { w: W * .62, amp: 1.2 };
           p.shape(box(0, 0, 1, 1), 60 + s, { fill: CREAM, w: W, amp: 1.7 }); if (Math.abs(c) < .12) continue;
           p.shape(box(.16, .07, .84, .46), 64 + s, k); p.shape(box(.16, .54, .84, .93), 68 + s, k);
-          const [hx, hy] = at(.5, .27), r = 15; p.shape(P(heart(p, 0, 0, r).map(([x, y]) => [hx + x * Math.abs(c), hy + y])), 72 + s, { fill: "#eda193", w: W * .5, amp: .8 });
-          const [lx, ly] = at(.5, .74); for (let i = 0; i < 5; i++) { const t = i * 1.2566 - 1.5708; p.shape(P(p.ell(lx + Math.cos(t) * 12 * Math.abs(c), ly + Math.sin(t) * 12, 8 * Math.abs(c), 8)), 76 + s + i * 2, { fill: "#f4d9ec", w: W * .45, amp: .6 }); } p.shape(P(p.ell(lx, ly, 6 * Math.abs(c), 6)), 88 + s, { fill: "#f4d28c", w: W * .45, amp: .4 });
+          const [hx, hy] = at(.5, .27), r = 15; p.shape(P(heart(p, 0, 0, r * beat).map(([x, y]) => [hx + x * Math.abs(c), hy + y])), 72 + s, { fill: "#eda193", w: W * .5, amp: .8 });
+          const [lx, ly] = at(.5, .74); for (let i = 0; i < 5; i++) { const t = i * 1.2566 - 1.5708 + s * (L.turn || 0); p.shape(P(p.ell(lx + Math.cos(t) * 12 * Math.abs(c), ly + Math.sin(t) * 12, 8 * Math.abs(c), 8)), 76 + s + i * 2, { fill: "#f4d9ec", w: W * .45, amp: .6 }); } p.shape(P(p.ell(lx, ly, 6 * Math.abs(c), 6)), 88 + s, { fill: "#f4d28c", w: W * .45, amp: .4 });
           const [kx, ky] = at(.92, .5); p.shape(P(p.ell(kx, ky, 7 * Math.max(.4, Math.abs(c)), 7)), 90 + s, { fill: "#f4d28c", w: W * .5, amp: .5 });
         }
       };
@@ -133,13 +134,31 @@ const drawSite = () => {
   const vis = document.querySelector(".visits");
   if (vis) fetch(vis.dataset.from, { credentials: "omit" }).then(r => r.ok ? r.json() : 0).then(d => { const n = +String(d.count || "").replace(/\D/g, ""); if (n > +vis.dataset.after) { vis.querySelector("span").textContent = n.toLocaleString("en") + " visits"; vis.hidden = false; } }).catch(() => {});
 
-  // the cupboard on the about page: it stands ajar, and a tap opens or shuts it
-  const cup = document.querySelector(".cupboard");
+  // the cupboard on the about page: it stands ajar, and a tap opens or shuts it. It is never quite still: the doors breathe, the hearts beat,
+  // the flowers turn, and every now and then something in there gives them a nudge. aMiu wants this page calm, so all of it is slow and small
+  const cup = document.querySelector(".cupboard"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   if (cup) {
-    const c = cup.querySelector("canvas"), b = cup.querySelector("button"), calm = matchMedia("(prefers-reduced-motion: reduce)"); let run = 0, wide = false; c._open = .3;
-    const swing = to => { const from = c._open, t0 = performance.now(), me = ++run, step = now => { if (me !== run || !c.isConnected) return; const t = calm.matches ? 1 : Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.exp(-5.5 * t) * Math.cos(t * 8); c._open = t === 1 ? to : from + (to - from) * e; c._stage?.(); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    const c = cup.querySelector("canvas"), b = cup.querySelector("button"); let wide = false, base = .3, from = .3, to = .3, t0 = -1e9, knock = performance.now() + 4500, drawn = 0, seen = true; c._open = .3;
+    const swing = x => { from = base; to = x; t0 = performance.now(); if (calm.matches) { base = c._open = to; c._stage?.(); } };
+    const tick = now => {
+      if (!c.isConnected) return; requestAnimationFrame(tick);
+      if (calm.matches || !seen || document.hidden || !c._stage || now - drawn < 30) return; drawn = now;
+      const t = Math.min(1, (now - t0) / 900); base = t === 1 ? to : from + (to - from) * (1 - Math.exp(-5.5 * t) * Math.cos(t * 8));
+      if (wide && now > knock) knock = now + 4000;
+      const k = (now - knock) / 1000, on = k > 0 && k < 2.6, nudge = on ? .085 * Math.exp(-2.6 * k) * Math.abs(Math.sin(k * 9)) : 0, tug = on ? Math.sin(Math.min(1, k / .35) * Math.PI / 2) * (k < 1.1 ? 1 : Math.exp(-4 * (k - 1.1)) * Math.cos((k - 1.1) * 9)) : 0; if (k >= 2.6) knock = now + 7000 + Math.random() * 6000;
+      c._open = Math.max(.02, base + (wide ? .012 : .035) * Math.sin(now / 1500) + nudge); const q = now / 1000 % 2.4;
+      c._stage({ sway: Math.sin(now / 1100) * .8 + Math.sin(now / 430) * .2, tug, beat: q < .22 ? Math.sin(q / .22 * Math.PI) : q > .3 && q < .56 ? .6 * Math.sin((q - .3) / .26 * Math.PI) : 0, turn: now / 5200 }, Math.floor(now / 480) % 3 * 101);
+    }; requestAnimationFrame(tick);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(cup);
     b.addEventListener("click", () => { wide = !wide; b.setAttribute("aria-pressed", wide); b.setAttribute("aria-label", wide ? "Shut the cupboard doors" : "Open the cupboard doors"); swing(wide ? 1 : 0); if (wide) { const r = cup.getBoundingClientRect(); play.burst(r.left + r.width / 2, r.top + r.height * .45, "heart", 7); } });
     b.addEventListener("pointerenter", () => { if (!wide) swing(.42); }); b.addEventListener("pointerleave", () => { if (!wide) swing(.3); });
+  }
+  // the title's letters bob like little boats, and hop when you touch them. Read aloud, it is still one title
+  const name = document.querySelector(".me h1");
+  if (name && !name.querySelector("b")) {
+    const text = name.textContent.trim(); let i = 0; name.setAttribute("aria-label", text); name.textContent = "";
+    text.split(/\s+/).forEach((word, n) => { if (n) name.append(" "); const q = document.createElement("span"); q.setAttribute("aria-hidden", "true"); for (const l of word) { const e = document.createElement("b"); e.textContent = l; e.style.setProperty("--i", i++); q.append(e); } name.append(q); });
+    name.addEventListener("pointerover", e => { if (e.target.tagName === "B" && !calm.matches) e.target.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "0 -12px", rotate: "-9deg", offset: .35 }, { translate: "0 2px", rotate: "4deg", offset: .7 }, { translate: "0 0", rotate: "0deg" }], { duration: 620, easing: "ease-out" }); });
   }
 
   // Finding one piece among many: type a few letters on the "all writings" page
